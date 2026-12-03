@@ -69,7 +69,7 @@ struct NotificationsView: View {
     private var emptyState: some View {
         VStack(spacing: 16) {
             Image(systemName: "bell.slash")
-                .font(.system(size: 40, weight: .regular))
+                .font(LikemindedTypography.scaled(size: 40, weight: .regular, design: .default, textStyle: .largeTitle))
                 .foregroundStyle(PrototypePalette.subink.opacity(0.6))
 
             Text("All quiet.")
@@ -314,7 +314,7 @@ private struct NotificationRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .regular))
+                .font(LikemindedTypography.scaled(size: 18, weight: .regular, design: .default, textStyle: .body))
                 .foregroundStyle(PrototypePalette.accent)
                 .frame(width: 40, height: 40)
                 .background(PrototypePalette.accentSoft)
@@ -374,7 +374,7 @@ private struct ActivityRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .regular))
+                .font(LikemindedTypography.scaled(size: 18, weight: .regular, design: .default, textStyle: .body))
                 .foregroundStyle(PrototypePalette.accent)
                 .frame(width: 40, height: 40)
                 .background(PrototypePalette.accentSoft)

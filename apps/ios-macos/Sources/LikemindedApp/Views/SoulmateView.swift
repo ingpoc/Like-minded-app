@@ -385,7 +385,7 @@ private struct SoulmateHeroCard: View {
                     .frame(width: 84, height: 84)
                     .overlay(
                         Image(systemName: "heart")
-                            .font(.system(size: 34, weight: .medium))
+                            .font(LikemindedTypography.scaled(size: 34, weight: .medium, design: .default, textStyle: .largeTitle))
                             .foregroundStyle(PrototypePalette.accent)
                     )
                     .shadow(color: PrototypePalette.accent.opacity(0.12), radius: 18, y: 10)
@@ -511,7 +511,7 @@ struct SoulmateMatchDetailView: View {
                             .foregroundStyle(PrototypePalette.accent)
 
                         Text(displayName)
-                            .font(.system(size: 34, weight: .semibold, design: .serif))
+                            .font(LikemindedTypography.largeTitle)
                             .foregroundStyle(PrototypePalette.ink)
 
                         Text(SoulmateMeetingCopy.context(for: match))
@@ -527,7 +527,7 @@ struct SoulmateMatchDetailView: View {
                         .frame(width: 72, height: 72)
                         .overlay(
                             Text(String(displayName.prefix(1)))
-                                .font(.system(size: 28, weight: .semibold, design: .serif))
+                                .font(LikemindedTypography.title)
                                 .foregroundStyle(PrototypePalette.accent)
                         )
                 }
@@ -821,7 +821,7 @@ struct ChatView: View {
                     Task { await send() }
                 } label: {
                     Image(systemName: "arrow.up.circle.fill")
-                        .font(.system(size: 34))
+                        .font(LikemindedTypography.largeTitle)
                         .foregroundStyle(PrototypePalette.accent)
                 }
                 .accessibilityLabel("Send message")

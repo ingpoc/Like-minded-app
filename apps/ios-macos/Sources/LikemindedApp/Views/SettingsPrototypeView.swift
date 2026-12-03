@@ -395,7 +395,7 @@ private struct SoulmateDiscoveryPreferencesView: View {
     private func soulmateFeatureCard(icon: String, title: String, detail: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .semibold))
+                .font(LikemindedTypography.scaled(size: 18, weight: .semibold, design: .default, textStyle: .body))
                 .foregroundStyle(PrototypePalette.accent)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 4) {
@@ -620,7 +620,7 @@ private struct SettingsInfoSheet: View {
                     .fill(PrototypePalette.accentSoft)
                     .frame(width: 44, height: 44)
                 Image(systemName: section.icon)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(LikemindedTypography.scaled(size: 18, weight: .semibold, design: .default, textStyle: .body))
                     .foregroundStyle(PrototypePalette.accent)
             }
 
@@ -719,7 +719,7 @@ private struct SettingsRowLabel: View {
         HStack(spacing: 12) {
             if let icon {
                 Image(systemName: icon)
-                    .font(.system(size: 22, weight: .regular))
+                    .font(LikemindedTypography.scaled(size: 22, weight: .regular, design: .default, textStyle: .title3))
                     .foregroundStyle(PrototypePalette.accent)
             }
 
@@ -766,7 +766,7 @@ private struct SettingsRow: View {
             HStack(spacing: 12) {
                 if let icon {
                     Image(systemName: icon)
-                        .font(.system(size: 22, weight: .regular))
+                        .font(LikemindedTypography.scaled(size: 22, weight: .regular, design: .default, textStyle: .title3))
                         .foregroundStyle(iconColor)
                 }
 

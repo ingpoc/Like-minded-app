@@ -730,7 +730,7 @@ struct PrototypeRadioCard: View {
 enum PrototypeTypography {
     static let eyebrow: Font = {
         #if os(macOS)
-        Font.system(size: 14, weight: .semibold, design: .default).smallCaps()
+        LikemindedTypography.scaled(size: 14, weight: .semibold, design: .default, textStyle: .caption).smallCaps()
         #else
         Font.callout.weight(.semibold).smallCaps()
         #endif

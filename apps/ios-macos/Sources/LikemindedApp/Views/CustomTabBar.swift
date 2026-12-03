@@ -44,11 +44,11 @@ struct CustomTabBar: View {
 
         VStack(spacing: 4) {
             Image(systemName: tab.systemImage)
-                .font(.system(size: 17, weight: .semibold))
+                .font(LikemindedTypography.scaled(size: 17, weight: .semibold, design: .default, textStyle: .body))
                 .symbolVariant(isSelected ? .fill : .none)
 
             Text(tab.rawValue)
-                .font(.system(size: 12, weight: isSelected ? .semibold : .medium, design: .rounded))
+                .font(LikemindedTypography.scaled(size: 14, weight: isSelected ? .semibold : .medium, design: .rounded, textStyle: .caption))
                 .fontWidth(tab == .communities ? .condensed : .standard)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)

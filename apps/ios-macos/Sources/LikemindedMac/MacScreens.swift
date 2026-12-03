@@ -5670,7 +5670,7 @@ struct MacScreenView: View {
     private func signalCard(_ title: String, detail: String, large: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: large ? 10 : 8) {
             Image(systemName: profileSignalIcon(for: title))
-                .font(large ? .title2 : .title3)
+                .font(large ? LikemindedTypography.title2 : LikemindedTypography.title3)
                 .foregroundStyle(MacPalette.accent)
             Text(title)
                 .font(large ? MacType.section : MacType.button)

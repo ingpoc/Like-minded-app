@@ -66,7 +66,10 @@ struct MacScrollCanvas<Content: View>: View {
     @State private var atBottom = false
 
     private var showsCue: Bool {
-        contentHeight > viewportHeight + 8 && !atBottom
+        // A few points of bottom padding is not hidden content. The cue stays
+        // off once the legal line is already on screen (UI-20).
+        guard viewportHeight > 0 else { return false }
+        return contentHeight - viewportHeight > 44 && !atBottom
     }
 
     var body: some View {
@@ -102,7 +105,7 @@ struct MacScrollCanvas<Content: View>: View {
                 .clipped()
                 .scrollIndicators(.visible)
                 .onScrollGeometryChange(for: Bool.self) { geometry in
-                    geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 12
+                    geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 40
                 } action: { _, nowAtBottom in
                     atBottom = nowAtBottom
                 }

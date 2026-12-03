@@ -104,7 +104,8 @@ private struct AuthWelcomeScroller<Content: View>: View {
     @State private var atBottom = false
 
     private var showsCue: Bool {
-        contentHeight > viewportHeight + 8 && !atBottom
+        guard viewportHeight > 0 else { return false }
+        return contentHeight - viewportHeight > 44 && !atBottom
     }
 
     var body: some View {
@@ -139,7 +140,7 @@ private struct AuthWelcomeScroller<Content: View>: View {
                 .clipped()
                 .scrollIndicators(.visible)
                 .onScrollGeometryChange(for: Bool.self) { geometry in
-                    geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 12
+                    geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 40
                 } action: { _, nowAtBottom in
                     atBottom = nowAtBottom
                 }

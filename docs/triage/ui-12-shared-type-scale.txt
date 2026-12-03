@@ -24,6 +24,7 @@ System title styles (.title, .title2, .title3) now use these tokens:
 - NotificationsView.swift (title2)
 - CommunitiesPrototypeView.swift (title, community name)
 - PrototypeComponents.swift aliases display, hero, cardTitle, sectionTitle, and quote
+- CustomTabBar.swift tab icon and label (the label is 14, not 12)
 
 Mac screens go through MacType, which calls LikemindedTypography.scaled:
 - MacScreens.swift (welcome, communities, settings)

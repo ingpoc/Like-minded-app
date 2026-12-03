@@ -310,7 +310,7 @@ private struct CircleHeroCard: View {
                 Label("\(display.members) members", systemImage: "person.2")
                     .contentTransition(.numericText())
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(LikemindedTypography.scaled(size: 14, weight: .semibold, design: .default, textStyle: .caption))
                     .frame(width: 42, height: 42)
                     .background(LikemindedPalette.whiteOverlay(alpha: 0.88))
                     .foregroundStyle(PrototypePalette.ink)
@@ -455,7 +455,7 @@ struct CircleDetailView: View {
                 showCircleOptions = true
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(LikemindedTypography.scaled(size: 16, weight: .semibold, design: .default, textStyle: .body))
                     .foregroundStyle(LikemindedPalette.inverseText)
                     .frame(width: 44, height: 44)
                     .background(LikemindedPalette.blackOverlay(alpha: 0.28))
@@ -880,7 +880,7 @@ struct CommunitiesPrototypeView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "plus.circle.fill")
-                                .font(.system(size: 22, weight: .semibold))
+                                .font(LikemindedTypography.scaled(size: 22, weight: .semibold, design: .default, textStyle: .title3))
                                 .foregroundStyle(PrototypePalette.accent)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Create a community")
@@ -1602,7 +1602,7 @@ struct CommunityDetailView: View {
     ) -> some View {
         HStack(spacing: 14) {
             Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .semibold))
+                .font(LikemindedTypography.scaled(size: 18, weight: .semibold, design: .default, textStyle: .body))
                 .foregroundStyle(PrototypePalette.accent)
                 .frame(width: 40, height: 40)
                 .background(PrototypePalette.accentSoft)

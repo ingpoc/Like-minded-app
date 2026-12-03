@@ -299,7 +299,7 @@ struct VoiceProfileView: View {
                 ForEach(Array(appState.currentPlacement.fitReasons.prefix(3).enumerated()), id: \.offset) { index, reason in
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: ["person.2", "target", "mountain.2"][index])
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(LikemindedTypography.scaled(size: 14, weight: .semibold, design: .default, textStyle: .caption))
                             .foregroundStyle(PrototypePalette.accent)
                             .frame(width: 30, height: 30)
                             .background(PrototypePalette.accentSoft, in: Circle())
@@ -815,7 +815,7 @@ private struct VoiceListeningCard: View {
                 .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: isActive && pulse)
 
             Image(systemName: isFailed ? "mic.slash.fill" : "sparkle")
-                .font(.system(size: 18, weight: .semibold))
+                .font(LikemindedTypography.scaled(size: 18, weight: .semibold, design: .default, textStyle: .body))
                 .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: isFailed ? 0.72 : 0.92))
                 .shadow(color: isFailed ? .clear : PrototypePalette.success, radius: isActive ? 18 : 10)
 

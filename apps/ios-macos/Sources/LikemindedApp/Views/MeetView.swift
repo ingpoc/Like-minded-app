@@ -367,7 +367,7 @@ private struct RSVPRow: View {
     private var identity: some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .semibold))
+                .font(LikemindedTypography.scaled(size: 18, weight: .semibold, design: .default, textStyle: .body))
                 .foregroundStyle(PrototypePalette.accent)
                 .frame(width: 42, height: 42)
                 .background(tint.opacity(0.16))
@@ -452,7 +452,7 @@ private struct PastMeetRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 17, weight: .semibold))
+                .font(LikemindedTypography.scaled(size: 17, weight: .semibold, design: .default, textStyle: .body))
                 .foregroundStyle(PrototypePalette.success)
                 .frame(width: 38, height: 38)
                 .background(PrototypePalette.success.opacity(0.13))
@@ -631,7 +631,7 @@ private struct RecapMetricCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value)
-                .font(.system(size: 24, weight: .semibold, design: .rounded))
+                .font(LikemindedTypography.scaled(size: 24, weight: .semibold, design: .rounded, textStyle: .title2))
                 .foregroundStyle(PrototypePalette.accent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -836,7 +836,7 @@ struct GroupVideoCallView: View {
                                 .frame(width: 36, height: 36)
                                 .overlay(
                                     Text(String(participant.prefix(1)))
-                                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                                        .font(LikemindedTypography.scaled(size: 16, weight: .bold, design: .rounded, textStyle: .body))
                                         .foregroundStyle(LikemindedPalette.inverseText)
                                 )
                             Text(participant)
@@ -902,7 +902,7 @@ private struct VideoTile: View {
                 .overlay {
                     if !isSelfPreview {
                         Text(String(name.prefix(1)))
-                            .font(.system(size: 52, weight: .semibold, design: .serif))
+                            .font(LikemindedTypography.scaled(size: 52, weight: .semibold, design: .serif, textStyle: .largeTitle))
                             .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.75))
                     }
                 }
@@ -949,7 +949,7 @@ private struct CallControl: View {
     var body: some View {
         VStack(spacing: 7) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .bold))
+                .font(LikemindedTypography.scaled(size: 18, weight: .bold, design: .default, textStyle: .body))
                 .foregroundStyle(LikemindedPalette.inverseText)
                 .frame(width: 50, height: 50)
                 .background(isDestructive ? LikemindedPalette.clay : LikemindedPalette.whiteOverlay(alpha: 0.16))
