@@ -167,8 +167,8 @@ struct SecondaryActionButton: View {
     var body: some View {
         Label(title, systemImage: systemImage)
             .font(PrototypeTypography.button)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
             .foregroundStyle(PrototypePalette.ink)
             .padding(.horizontal, 18)
             .padding(.vertical, 16)
@@ -194,7 +194,6 @@ struct StatPill: View {
                 .font(PrototypeTypography.metric)
                 .foregroundStyle(PrototypePalette.ink)
                 .lineLimit(2)
-                .minimumScaleFactor(0.7)
 
             Text(label)
                 .font(PrototypeTypography.metadata)
