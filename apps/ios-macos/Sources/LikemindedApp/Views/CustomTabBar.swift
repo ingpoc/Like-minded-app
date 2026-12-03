@@ -13,9 +13,11 @@ struct CustomTabBar: View {
 
     var body: some View {
         HStack(spacing: 2) {
+            Spacer(minLength: 0)
             ForEach(tabs) { tab in
                 tabButton(tab)
             }
+            Spacer(minLength: 0)
         }
         .padding(4)
         .background(.regularMaterial, in: Capsule())
@@ -51,12 +53,12 @@ struct CustomTabBar: View {
                 .font(LikemindedTypography.scaled(size: 14, weight: isSelected ? .semibold : .medium, design: .rounded, textStyle: .caption))
                 .fontWidth(tab == .communities ? .condensed : .standard)
                 .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                .fixedSize(horizontal: true, vertical: false)
                 .multilineTextAlignment(.center)
-                .allowsTightening(true)
         }
         .foregroundStyle(isSelected ? PrototypePalette.accent : PrototypePalette.subink)
-        .frame(maxWidth: .infinity, minHeight: 48)
+        .padding(.horizontal, 6)
+        .frame(minHeight: 48)
         .background(isSelected ? PrototypePalette.accentSoft.opacity(0.70) : .clear, in: Capsule())
         .contentShape(Capsule())
     }
