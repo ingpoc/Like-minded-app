@@ -1,0 +1,43 @@
+Shared type scale (UI-12)
+
+Owner: apps/ios-macos/Sources/Shared/LikemindedTypography.swift
+One scale for iOS and Mac. Floor is 14 points. Dynamic Type uses LikemindedTypeRuntime.scaleFactor and never goes under that floor.
+
+Tokens
+- compact 14
+- body 14
+- caption 14
+- button 16
+- largeTitle 34 serif
+- title 28 serif
+- title2 22
+- title3 20
+- pageTitle 24 serif
+- iconSmall 14
+- icon 18
+- iconLarge 22
+
+System title styles (.title, .title2, .title3) now use these tokens:
+- AuthAppleSignInButton.swift (title3, Apple mark)
+- MacScreens.swift (title2 and title3 icons)
+- MeetView.swift (title2)
+- NotificationsView.swift (title2)
+- CommunitiesPrototypeView.swift (title, community name)
+- PrototypeComponents.swift aliases display, hero, cardTitle, sectionTitle, and quote
+- CustomTabBar.swift tab icon and label (the label is 14, not 12)
+
+Mac screens go through MacType, which calls LikemindedTypography.scaled:
+- MacScreens.swift (welcome, communities, settings)
+- MacMeetOverviewConceptView.swift (Meet)
+- MacCirclesRoomView.swift (Circles)
+- MacRootView.swift
+- MacDesignSystem.swift
+
+iOS screens that call LikemindedTypography directly:
+- AuthGateView.swift (welcome wordmark, headline, body)
+- AuthTermsFooter.swift (terms line, shared)
+- SocialAuthButtonsView.swift and AuthAppleSignInButton.swift (sign-in)
+- CommunitiesPrototypeView.swift, MeetView.swift, ProfilePrototypeView.swift, SettingsPrototypeView.swift, OnboardingView.swift, SoulmateView.swift
+- PrototypeComponents.swift (iOS type aliases)
+
+Welcome terms are one text run in AuthTermsFooter so the sentence stays in order on both platforms.

@@ -69,7 +69,7 @@ struct NotificationsView: View {
     private var emptyState: some View {
         VStack(spacing: 16) {
             Image(systemName: "bell.slash")
-                .font(.system(size: 40, weight: .regular))
+                .font(LikemindedTypography.scaled(size: 40, weight: .regular, design: .default, textStyle: .largeTitle))
                 .foregroundStyle(PrototypePalette.subink.opacity(0.6))
 
             Text("All quiet.")
@@ -162,7 +162,7 @@ struct NotificationsView: View {
 
             HStack(spacing: 14) {
                 Image(systemName: "bell")
-                    .font(.title2)
+                    .font(LikemindedTypography.title2)
                     .foregroundStyle(PrototypePalette.accent)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Stay in the loop")
@@ -184,7 +184,7 @@ struct NotificationsView: View {
                         .padding(.vertical, 6)
                 }
                 .background(PrototypePalette.accent)
-                .foregroundStyle(.white)
+                .foregroundStyle(LikemindedPalette.inverseText)
                 .clipShape(Capsule(style: .continuous))
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("refresh")
@@ -202,10 +202,10 @@ struct NotificationsView: View {
                 } label: {
                     Text(option)
                         .font(PrototypeTypography.metadata)
-                        .foregroundStyle(selection.wrappedValue == option ? .white : PrototypePalette.ink)
+                        .foregroundStyle(selection.wrappedValue == option ? LikemindedPalette.onAccent : PrototypePalette.ink)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 9)
-                        .background(selection.wrappedValue == option ? PrototypePalette.actionGradient : LinearGradient(colors: [Color.black.opacity(0.05)], startPoint: .top, endPoint: .bottom))
+                        .background(selection.wrappedValue == option ? PrototypePalette.actionGradient : LinearGradient(colors: [LikemindedPalette.blackOverlay(alpha: 0.05)], startPoint: .top, endPoint: .bottom))
                         .clipShape(Capsule(style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -314,7 +314,7 @@ private struct NotificationRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .regular))
+                .font(LikemindedTypography.scaled(size: 18, weight: .regular, design: .default, textStyle: .body))
                 .foregroundStyle(PrototypePalette.accent)
                 .frame(width: 40, height: 40)
                 .background(PrototypePalette.accentSoft)
@@ -374,7 +374,7 @@ private struct ActivityRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
-                .font(.system(size: 18, weight: .regular))
+                .font(LikemindedTypography.scaled(size: 18, weight: .regular, design: .default, textStyle: .body))
                 .foregroundStyle(PrototypePalette.accent)
                 .frame(width: 40, height: 40)
                 .background(PrototypePalette.accentSoft)

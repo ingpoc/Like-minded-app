@@ -5,24 +5,22 @@ struct AuthGateView: View {
     @State private var appleSignInController = AppleSignInController()
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            ConvergenceFieldView(background: PrototypePalette.background)
-                .ignoresSafeArea()
-
+        AuthWelcomeScroller {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Likeminded")
-                        .font(.system(size: 25, weight: .semibold, design: .serif))
+                        .font(LikemindedTypography.pageTitle)
                         .foregroundStyle(PrototypePalette.accent)
+                        .accessibilityIdentifier("auth-wordmark")
 
                     Text("When you meet,\nit matters.")
-                        .font(.system(size: 34, weight: .semibold, design: .serif))
+                        .font(LikemindedTypography.scaled(size: 34, weight: .semibold, design: .serif, textStyle: .largeTitle))
                         .lineSpacing(1)
                         .foregroundStyle(PrototypePalette.ink)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text("AI helps you meet the right people in the right rooms.")
-                        .font(PrototypeTypography.body)
+                        .font(LikemindedTypography.body)
                         .foregroundStyle(PrototypePalette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -48,23 +46,18 @@ struct AuthGateView: View {
                     )
                 }
 
-                Spacer(minLength: 48)
-
-                AuthAppleSignInButton(
-                    style: .accentGreen,
-                    isAuthenticating: appState.isAuthenticating,
-                    accent: PrototypePalette.accent
-                ) {
+                AuthAppleSignInButton(isAuthenticating: appState.isAuthenticating, isActiveProvider: appState.activeAuthProvider == "apple") {
                     Task { await signInWithApple() }
                 }
 
                 SocialAuthButtonsView(
                     isAuthenticating: appState.isAuthenticating,
+                    activeAuthProvider: appState.activeAuthProvider,
                     titleColor: PrototypePalette.ink,
-                    borderColor: Color.black.opacity(0.08),
+                    borderColor: PrototypePalette.line,
                     onGoogleSignIn: { Task { await appState.signInWithGoogle() } },
-                    onMetaMaskSignIn: { Task { await appState.signInWithWallet(.metamask, controller: WalletSignInController()) } },
-                    onSolflareSignIn: { Task { await appState.signInWithWallet(.solflare, controller: WalletSignInController()) } }
+                    onMetaMaskSignIn: { Task { await appState.signInWithWallet(.metamask) } },
+                    onSolflareSignIn: { Task { await appState.signInWithWallet(.solflare) } }
                 )
 
                 AuthTermsFooter(
@@ -72,7 +65,7 @@ struct AuthGateView: View {
                     muted: PrototypePalette.subink
                 )
 
-                if appState.isAuthenticating {
+                if appState.isAuthenticating, appState.activeAuthProvider == "apple" {
                     ProgressView("Signing in")
                         .font(PrototypeTypography.caption)
                         .foregroundStyle(PrototypePalette.subink)
@@ -85,20 +78,99 @@ struct AuthGateView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(24)
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background {
+            ConvergenceFieldView(background: PrototypePalette.background)
+                .ignoresSafeArea()
         }
     }
 
     @MainActor
     private func signInWithApple() async {
-        let result = await appleSignInController.signIn()
-        switch result {
-        case .success(let payload):
-            await appState.signIn(with: payload)
-        case .failure(let error):
-            appState.authError = AppleSignInSupport.userFacingMessage(for: error)
+        await appState.signInWithApple(using: appleSignInController)
+    }
+}
+
+/// Bounded welcome scroller. The cue sits under the scroll view so it
+/// cannot cover a login button or the legal line (UI-17).
+private struct AuthWelcomeScroller<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var contentHeight: CGFloat = 0
+    @State private var viewportHeight: CGFloat = 0
+    @State private var atBottom = false
+
+    private var showsCue: Bool {
+        guard viewportHeight > 0 else { return false }
+        return contentHeight - viewportHeight > 44 && !atBottom
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let barHeight: CGFloat = showsCue ? 36 : 0
+            let scrollToEnd = ProcessInfo.processInfo.arguments.contains("--likeminded-scroll-end")
+            VStack(spacing: 0) {
+                ScrollViewReader { scrollProxy in
+                ScrollView(.vertical, showsIndicators: true) {
+                    content
+                        .padding(.bottom, 16)
+                        .background {
+                            GeometryReader { geometry in
+                                Color.clear.preference(
+                                    key: AuthWelcomeContentHeightKey.self,
+                                    value: geometry.size.height
+                                )
+                            }
+                        }
+                    Color.clear
+                        .frame(height: 1)
+                        .id("auth-scroll-end")
+                }
+                .onAppear {
+                    guard scrollToEnd else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        scrollProxy.scrollTo("auth-scroll-end", anchor: .bottom)
+                    }
+                }
+                }
+                .frame(width: proxy.size.width, height: max(0, proxy.size.height - barHeight), alignment: .top)
+                .clipped()
+                .scrollIndicators(.visible)
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 40
+                } action: { _, nowAtBottom in
+                    atBottom = nowAtBottom
+                }
+                if showsCue {
+                    HStack(spacing: 6) {
+                        Image(systemName: "chevron.down")
+                        Text("Scroll for more")
+                    }
+                    .font(LikemindedTypography.caption)
+                    .foregroundStyle(PrototypePalette.subink)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 36)
+                    .background(PrototypePalette.background)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Scroll for more")
+                    .accessibilityIdentifier("scroll-for-more")
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
+            .onAppear { viewportHeight = proxy.size.height }
+            .onChange(of: proxy.size.height) { _, height in viewportHeight = height }
+            .onPreferenceChange(AuthWelcomeContentHeightKey.self) { contentHeight = $0 }
         }
+    }
+}
+
+private struct AuthWelcomeContentHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }
 
@@ -111,10 +183,10 @@ private struct AuthPromiseRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
             Image(systemName: icon)
-                .font(.system(size: 22, weight: .regular))
+                .font(LikemindedTypography.icon)
                 .foregroundStyle(PrototypePalette.ink)
                 .frame(width: 52, height: 52)
-                .background(Color(red: 0.938, green: 0.890, blue: 0.780))
+                .background(LikemindedPalette.welcomeBackdrop)
                 .clipShape(Circle())
 
             VStack(alignment: .leading, spacing: 4) {
