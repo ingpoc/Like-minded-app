@@ -5,7 +5,7 @@ struct AuthGateView: View {
     @State private var appleSignInController = AppleSignInController()
 
     var body: some View {
-        ScrollView {
+        AuthWelcomeScroller {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Likeminded")
@@ -80,12 +80,9 @@ struct AuthGateView: View {
             }
             .padding(.horizontal, 24)
             .padding(.top, 12)
-            .padding(.bottom, 24)
+            .padding(.bottom, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .scrollIndicators(.visible)
-        // Background ignores the safe area. The wordmark stays in the scroll
-        // view, below the status-bar clock, at larger text (UI-12).
         .background {
             ConvergenceFieldView(background: PrototypePalette.background)
                 .ignoresSafeArea()
@@ -95,6 +92,84 @@ struct AuthGateView: View {
     @MainActor
     private func signInWithApple() async {
         await appState.signInWithApple(using: appleSignInController)
+    }
+}
+
+/// Bounded welcome scroller. The cue sits under the scroll view so it
+/// cannot cover a login button or the legal line (UI-17).
+private struct AuthWelcomeScroller<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var contentHeight: CGFloat = 0
+    @State private var viewportHeight: CGFloat = 0
+    @State private var atBottom = false
+
+    private var showsCue: Bool {
+        contentHeight > viewportHeight + 8 && !atBottom
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let barHeight: CGFloat = showsCue ? 36 : 0
+            let scrollToEnd = ProcessInfo.processInfo.arguments.contains("--likeminded-scroll-end")
+            VStack(spacing: 0) {
+                ScrollViewReader { scrollProxy in
+                ScrollView(.vertical, showsIndicators: true) {
+                    content
+                        .padding(.bottom, 16)
+                        .background {
+                            GeometryReader { geometry in
+                                Color.clear.preference(
+                                    key: AuthWelcomeContentHeightKey.self,
+                                    value: geometry.size.height
+                                )
+                            }
+                        }
+                    Color.clear
+                        .frame(height: 1)
+                        .id("auth-scroll-end")
+                }
+                .onAppear {
+                    guard scrollToEnd else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        scrollProxy.scrollTo("auth-scroll-end", anchor: .bottom)
+                    }
+                }
+                }
+                .frame(width: proxy.size.width, height: max(0, proxy.size.height - barHeight), alignment: .top)
+                .clipped()
+                .scrollIndicators(.visible)
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 12
+                } action: { _, nowAtBottom in
+                    atBottom = nowAtBottom
+                }
+                if showsCue {
+                    HStack(spacing: 6) {
+                        Image(systemName: "chevron.down")
+                        Text("Scroll for more")
+                    }
+                    .font(LikemindedTypography.caption)
+                    .foregroundStyle(PrototypePalette.subink)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 36)
+                    .background(PrototypePalette.background)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Scroll for more")
+                    .accessibilityIdentifier("scroll-for-more")
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
+            .onAppear { viewportHeight = proxy.size.height }
+            .onChange(of: proxy.size.height) { _, height in viewportHeight = height }
+            .onPreferenceChange(AuthWelcomeContentHeightKey.self) { contentHeight = $0 }
+        }
+    }
+}
+
+private struct AuthWelcomeContentHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }
 

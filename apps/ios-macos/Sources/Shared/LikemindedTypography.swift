@@ -66,6 +66,10 @@ enum LikemindedTypography {
     static var body: Font { scaled(size: 14, weight: .regular, design: .default, textStyle: .body) }
     static var caption: Font { scaled(size: 14, weight: .regular, design: .default, textStyle: .callout) }
     static var button: Font { scaled(size: 16, weight: .semibold, design: .default, textStyle: .body) }
+    static var largeTitle: Font { scaled(size: 34, weight: .semibold, design: .serif, textStyle: .largeTitle) }
+    static var title: Font { scaled(size: 28, weight: .semibold, design: .serif, textStyle: .title) }
+    static var title2: Font { scaled(size: 22, weight: .semibold, design: .default, textStyle: .title2) }
+    static var title3: Font { scaled(size: 20, weight: .semibold, design: .default, textStyle: .title3) }
     static var pageTitle: Font { scaled(size: 24, weight: .semibold, design: .serif, textStyle: .title2) }
     static var iconSmall: Font { scaled(size: 14, weight: .semibold, design: .default, textStyle: .callout) }
     static var icon: Font { scaled(size: 18, weight: .semibold, design: .default, textStyle: .body) }

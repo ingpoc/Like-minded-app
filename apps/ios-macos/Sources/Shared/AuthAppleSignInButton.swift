@@ -9,7 +9,7 @@ struct AuthAppleSignInButton: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: "applelogo")
-                    .font(.title3)
+                    .font(LikemindedTypography.title3)
                 Text(isActiveProvider ? "Signing in" : "Sign in with Apple")
                     .font(LikemindedTypography.button)
             }

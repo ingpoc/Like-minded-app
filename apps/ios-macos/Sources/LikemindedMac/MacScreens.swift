@@ -519,8 +519,8 @@ struct MacScreenView: View {
                 .frame(width: 460, alignment: .topLeading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, 56)
-                .padding(.top, 28)
-                .padding(.bottom, 28)
+                .padding(.top, 8)
+                .padding(.bottom, 8)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -567,7 +567,7 @@ struct MacScreenView: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Image(systemName: "calendar.badge.clock")
-                    .font(.title2)
+                    .font(LikemindedTypography.title2)
                     .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.75))
                 Spacer()
             }
@@ -4101,7 +4101,7 @@ struct MacScreenView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 14) {
                     Image(systemName: "bell")
-                        .font(.title2)
+                        .font(LikemindedTypography.title2)
                         .foregroundStyle(MacPalette.accent)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
@@ -4266,7 +4266,7 @@ struct MacScreenView: View {
         let unread = !appState.readNotificationIds.contains(item.id)
         return HStack(spacing: 12) {
             Image(systemName: item.kind == "mention" ? "at" : "bell")
-                .font(.title3)
+                .font(LikemindedTypography.title3)
                 .foregroundStyle(MacPalette.accent)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
@@ -5601,7 +5601,7 @@ struct MacScreenView: View {
     private func featureCard(icon: String, title: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Image(systemName: icon)
-                .font(.title3)
+                .font(LikemindedTypography.title3)
                 .foregroundStyle(MacPalette.accent)
             Text(title)
                 .font(MacType.button)
@@ -5618,7 +5618,7 @@ struct MacScreenView: View {
     private func featureRow(icon: String, title: String, detail: String, accessibilityLabel: String? = nil) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
-                .font(.title3)
+                .font(LikemindedTypography.title3)
                 .foregroundStyle(MacPalette.accent)
                 .frame(width: 44, height: 44)
                 .background(MacPalette.accentSoft.opacity(0.55), in: Circle())

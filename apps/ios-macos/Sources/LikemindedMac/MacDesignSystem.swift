@@ -71,18 +71,35 @@ struct MacScrollCanvas<Content: View>: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // The cue is a sibling under the scroller, not an overlay, so it
-            // cannot cover "Your availability" or a community card (UI-08).
+            // Bound the scroller to the space above the cue. An unbounded
+            // ScrollView grows with its content and the window clips the
+            // last rows under the cue (UI-16).
+            let barHeight: CGFloat = showsCue ? 36 : 0
+            let scrollToEnd = ProcessInfo.processInfo.arguments.contains("--likeminded-scroll-end")
             VStack(spacing: 0) {
+                ScrollViewReader { scrollProxy in
                 ScrollView(.vertical, showsIndicators: true) {
                     content
+                        .padding(.bottom, 20)
                         .background {
                             GeometryReader { geometry in
                                 Color.clear.preference(key: MacScrollContentHeightKey.self, value: geometry.size.height)
                             }
                         }
-                        .background(MacVisibleScroller())
+                        .background { if showsCue { MacVisibleScroller() } }
+                    Color.clear
+                        .frame(height: 1)
+                        .id("mac-scroll-end")
                 }
+                .onAppear {
+                    guard scrollToEnd else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        scrollProxy.scrollTo("mac-scroll-end", anchor: .bottom)
+                    }
+                }
+                }
+                .frame(width: proxy.size.width, height: max(0, proxy.size.height - barHeight), alignment: .top)
+                .clipped()
                 .scrollIndicators(.visible)
                 .onScrollGeometryChange(for: Bool.self) { geometry in
                     geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 12
@@ -90,29 +107,36 @@ struct MacScrollCanvas<Content: View>: View {
                     atBottom = nowAtBottom
                 }
                 if showsCue {
-                    HStack(spacing: 6) {
-                        Image(systemName: "chevron.down")
-                        Text("Scroll for more")
-                    }
-                    .font(MacType.caption)
-                    .foregroundStyle(MacPalette.muted)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 36)
-                    .background(MacPalette.background)
-                    .overlay(alignment: .top) {
-                        Rectangle()
-                            .fill(MacPalette.line)
-                            .frame(height: 1)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Scroll for more")
-                    .accessibilityIdentifier("scroll-for-more")
+                    MacScrollCue()
                 }
             }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
             .onAppear { viewportHeight = proxy.size.height }
             .onChange(of: proxy.size.height) { _, height in viewportHeight = height }
             .onPreferenceChange(MacScrollContentHeightKey.self) { contentHeight = $0 }
         }
+    }
+}
+
+struct MacScrollCue: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "chevron.down")
+            Text("Scroll for more")
+        }
+        .font(MacType.caption)
+        .foregroundStyle(MacPalette.muted)
+        .frame(maxWidth: .infinity)
+        .frame(height: 36)
+        .background(MacPalette.background)
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(MacPalette.line)
+                .frame(height: 1)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Scroll for more")
+        .accessibilityIdentifier("scroll-for-more")
     }
 }
 

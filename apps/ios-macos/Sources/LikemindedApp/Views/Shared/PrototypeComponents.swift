@@ -735,13 +735,13 @@ enum PrototypeTypography {
         Font.callout.weight(.semibold).smallCaps()
         #endif
     }()
-    static let display = Font.system(.largeTitle, design: .serif, weight: .semibold)
+    static let display = LikemindedTypography.largeTitle
     static let pageTitle = LikemindedTypography.pageTitle
-    static let hero = Font.system(.largeTitle, design: .serif, weight: .semibold)
-    static let cardTitle = Font.system(.title, design: .serif, weight: .semibold)
+    static let hero = LikemindedTypography.largeTitle
+    static let cardTitle = LikemindedTypography.title
     static let heroBody = Font.body
-    static let sectionTitle = Font.title2.weight(.semibold)
-    static let quote = Font.title3.weight(.semibold)
+    static let sectionTitle = LikemindedTypography.title2
+    static let quote = LikemindedTypography.title3
     static let metric = Font.headline
     static let body = Font.body
     static let bodyStrong = Font.body.weight(.semibold)

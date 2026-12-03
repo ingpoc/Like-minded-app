@@ -1263,7 +1263,7 @@ struct CommunityDetailView: View {
             .foregroundStyle(LikemindedPalette.inverseText)
 
             Text(display.name)
-                .font(.system(.title, design: .serif).weight(.semibold))
+                .font(LikemindedTypography.title)
                 .foregroundStyle(LikemindedPalette.inverseText)
                 .fixedSize(horizontal: false, vertical: true)
 

@@ -162,7 +162,7 @@ struct NotificationsView: View {
 
             HStack(spacing: 14) {
                 Image(systemName: "bell")
-                    .font(.title2)
+                    .font(LikemindedTypography.title2)
                     .foregroundStyle(PrototypePalette.accent)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Stay in the loop")

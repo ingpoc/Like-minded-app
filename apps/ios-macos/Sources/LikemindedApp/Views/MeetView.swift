@@ -199,7 +199,7 @@ private struct MeetEmptyHeroCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Image(systemName: "calendar.badge.clock")
-                .font(.title2)
+                .font(LikemindedTypography.title2)
                 .foregroundStyle(LikemindedPalette.onAccent)
             Text("No upcoming meetups")
                 .font(PrototypeTypography.cardTitle)
