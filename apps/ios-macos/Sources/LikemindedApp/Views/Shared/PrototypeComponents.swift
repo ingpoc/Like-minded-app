@@ -728,28 +728,22 @@ struct PrototypeRadioCard: View {
 }
 
 enum PrototypeTypography {
-    static let eyebrow: Font = {
-        #if os(macOS)
-        LikemindedTypography.scaled(size: 14, weight: .semibold, design: .default, textStyle: .caption).smallCaps()
-        #else
-        Font.callout.weight(.semibold).smallCaps()
-        #endif
-    }()
+    static let eyebrow = LikemindedTypography.scaled(size: 14, weight: .semibold, design: .default, textStyle: .caption).smallCaps()
     static let display = LikemindedTypography.largeTitle
     static let pageTitle = LikemindedTypography.pageTitle
     static let hero = LikemindedTypography.largeTitle
     static let cardTitle = LikemindedTypography.title
-    static let heroBody = Font.body
+    static let heroBody = LikemindedTypography.body
     static let sectionTitle = LikemindedTypography.title2
     static let quote = LikemindedTypography.title3
-    static let metric = Font.headline
-    static let body = Font.body
-    static let bodyStrong = Font.body.weight(.semibold)
+    static let metric = LikemindedTypography.scaled(size: 17, weight: .semibold, design: .default, textStyle: .headline)
+    static let body = LikemindedTypography.body
+    static let bodyStrong = LikemindedTypography.body.weight(.semibold)
     static let button = LikemindedTypography.button
     static let iconSmall = LikemindedTypography.iconSmall
     static let icon = LikemindedTypography.icon
     static let iconLarge = LikemindedTypography.iconLarge
-    static let metadata = Font.subheadline.weight(.medium)
+    static let metadata = LikemindedTypography.caption.weight(.medium)
     // Existing call sites use `caption` for supporting copy, not tertiary timestamps.
     static let caption = LikemindedTypography.caption
 }

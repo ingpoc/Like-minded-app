@@ -80,7 +80,7 @@ struct RootView: View {
                                     selection: $selection
                                 )
                                 .dynamicTypeSize(.large)
-                                .padding(.horizontal, 8)
+                                .padding(.horizontal, 4)
                                 .padding(.top, 8)
                                 .padding(.bottom, 10)
                                 .background(.ultraThinMaterial)

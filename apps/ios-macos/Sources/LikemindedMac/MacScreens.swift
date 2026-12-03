@@ -2697,7 +2697,7 @@ struct MacScreenView: View {
     private func profileSignalPill(_ item: ProfileSignalLabel) -> some View {
         HStack(spacing: 10) {
             Image(systemName: profileSignalIcon(for: item.title))
-                .font(MacType.iconSmall)
+                .font(LikemindedTypography.title3)
                 .foregroundStyle(MacPalette.accent)
                 .frame(width: 34, height: 34)
                 .background(MacPalette.accentSoft, in: Circle())
@@ -5665,29 +5665,6 @@ struct MacScreenView: View {
         FlowLayout(spacing: 8) {
             ForEach(tags, id: \.self) { MacPill(text: $0, isSelected: false) }
         }
-    }
-
-    private func signalCard(_ title: String, detail: String, large: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: large ? 10 : 8) {
-            Image(systemName: profileSignalIcon(for: title))
-                .font(large ? LikemindedTypography.title2 : LikemindedTypography.title3)
-                .foregroundStyle(MacPalette.accent)
-            Text(title)
-                .font(large ? MacType.section : MacType.button)
-            Text(detail)
-                .font(MacType.small)
-                .foregroundStyle(MacPalette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(large ? 18 : 14)
-        .frame(maxWidth: .infinity, minHeight: large ? 118 : 0, alignment: .leading)
-        .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: large ? 16 : 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: large ? 16 : 14, style: .continuous)
-                .stroke(MacPalette.line, lineWidth: 1)
-        )
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(detail)")
     }
 
     private func profileSignalIcon(for title: String) -> String {
