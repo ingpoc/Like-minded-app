@@ -180,7 +180,11 @@ final class MacAppState: ObservableObject {
         } catch {
             let nsError = error as NSError
             AuthDiagnostics.log("Google sign-in failed domain=\(nsError.domain) code=\(nsError.code)")
-            authError = AuthErrorMessage.userFacing(error)
+            if let google = error as? GoogleSignInError, let message = google.errorDescription {
+                authError = message
+            } else {
+                authError = AuthErrorMessage.userFacing(error)
+            }
         }
     }
 

@@ -5,24 +5,22 @@ struct AuthGateView: View {
     @State private var appleSignInController = AppleSignInController()
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            ConvergenceFieldView(background: PrototypePalette.background)
-                .ignoresSafeArea()
-
+        ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Likeminded")
-                        .font(.system(size: 25, weight: .semibold, design: .serif))
+                        .font(LikemindedTypography.pageTitle)
                         .foregroundStyle(PrototypePalette.accent)
+                        .accessibilityIdentifier("auth-wordmark")
 
                     Text("When you meet,\nit matters.")
-                        .font(.system(size: 34, weight: .semibold, design: .serif))
+                        .font(LikemindedTypography.scaled(size: 34, weight: .semibold, design: .serif, textStyle: .largeTitle))
                         .lineSpacing(1)
                         .foregroundStyle(PrototypePalette.ink)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text("AI helps you meet the right people in the right rooms.")
-                        .font(PrototypeTypography.body)
+                        .font(LikemindedTypography.body)
                         .foregroundStyle(PrototypePalette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -47,8 +45,6 @@ struct AuthGateView: View {
                         accessibilityLabel: "Circle placement"
                     )
                 }
-
-                Spacer(minLength: 48)
 
                 AuthAppleSignInButton(isAuthenticating: appState.isAuthenticating, isActiveProvider: appState.activeAuthProvider == "apple") {
                     Task { await signInWithApple() }
@@ -82,8 +78,17 @@ struct AuthGateView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(24)
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollIndicators(.visible)
+        // Background ignores the safe area. The wordmark stays in the scroll
+        // view, below the status-bar clock, at larger text (UI-12).
+        .background {
+            ConvergenceFieldView(background: PrototypePalette.background)
+                .ignoresSafeArea()
         }
     }
 
@@ -102,7 +107,7 @@ private struct AuthPromiseRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
             Image(systemName: icon)
-                .font(.system(size: 22, weight: .regular))
+                .font(LikemindedTypography.icon)
                 .foregroundStyle(PrototypePalette.ink)
                 .frame(width: 52, height: 52)
                 .background(LikemindedPalette.welcomeBackdrop)

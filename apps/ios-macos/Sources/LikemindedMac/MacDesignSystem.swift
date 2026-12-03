@@ -71,46 +71,64 @@ struct MacScrollCanvas<Content: View>: View {
 
     var body: some View {
         GeometryReader { proxy in
-            ScrollView(.vertical, showsIndicators: true) {
-                content
-                    .background {
-                        GeometryReader { geometry in
-                            Color.clear.preference(key: MacScrollContentHeightKey.self, value: geometry.size.height)
+            // The cue is a sibling under the scroller, not an overlay, so it
+            // cannot cover "Your availability" or a community card (UI-08).
+            VStack(spacing: 0) {
+                ScrollView(.vertical, showsIndicators: true) {
+                    content
+                        .background {
+                            GeometryReader { geometry in
+                                Color.clear.preference(key: MacScrollContentHeightKey.self, value: geometry.size.height)
+                            }
                         }
-                    }
-            }
-            .scrollIndicators(.visible)
-            .onAppear { viewportHeight = proxy.size.height }
-            .onChange(of: proxy.size.height) { _, height in viewportHeight = height }
-            .onPreferenceChange(MacScrollContentHeightKey.self) { contentHeight = $0 }
-            .onScrollGeometryChange(for: Bool.self) { geometry in
-                geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 12
-            } action: { _, nowAtBottom in
-                atBottom = nowAtBottom
-            }
-            .overlay(alignment: .bottom) {
+                        .background(MacVisibleScroller())
+                }
+                .scrollIndicators(.visible)
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 12
+                } action: { _, nowAtBottom in
+                    atBottom = nowAtBottom
+                }
                 if showsCue {
-                    VStack(spacing: 0) {
-                        LinearGradient(
-                            colors: [MacPalette.background.opacity(0), MacPalette.background.opacity(0.94)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                        .frame(height: 20)
-                        HStack(spacing: 6) {
-                            Image(systemName: "chevron.down")
-                            Text("Scroll for more")
-                        }
-                        .font(MacType.caption)
-                        .foregroundStyle(MacPalette.muted)
-                        .padding(.bottom, 8)
+                    HStack(spacing: 6) {
+                        Image(systemName: "chevron.down")
+                        Text("Scroll for more")
                     }
-                    .allowsHitTesting(false)
+                    .font(MacType.caption)
+                    .foregroundStyle(MacPalette.muted)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 36)
+                    .background(MacPalette.background)
+                    .overlay(alignment: .top) {
+                        Rectangle()
+                            .fill(MacPalette.line)
+                            .frame(height: 1)
+                    }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Scroll for more")
                     .accessibilityIdentifier("scroll-for-more")
                 }
             }
+            .onAppear { viewportHeight = proxy.size.height }
+            .onChange(of: proxy.size.height) { _, height in viewportHeight = height }
+            .onPreferenceChange(MacScrollContentHeightKey.self) { contentHeight = $0 }
+        }
+    }
+}
+
+/// Keeps this scroll view's indicator on screen. Overlay scrollers disappear
+/// in a still shot, so Communities would look like it has no scrollbar (UI-08).
+private struct MacVisibleScroller: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        NSView(frame: .zero)
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        DispatchQueue.main.async {
+            guard let scroll = nsView.enclosingScrollView else { return }
+            scroll.scrollerStyle = .legacy
+            scroll.autohidesScrollers = false
+            scroll.hasVerticalScroller = true
         }
     }
 }

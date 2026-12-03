@@ -462,8 +462,7 @@ struct MacScreenView: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
 
-            VStack(alignment: .leading, spacing: 0) {
-            ScrollView(.vertical, showsIndicators: false) {
+            MacScrollCanvas {
                 VStack(alignment: .leading, spacing: 22) {
                     Text("Likeminded")
                         .font(MacType.section)
@@ -508,25 +507,20 @@ struct MacScreenView: View {
                         Text(authError)
                             .font(MacType.small)
                             .foregroundStyle(MacPalette.clay)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+
+                    AuthTermsFooter(
+                        accent: MacPalette.accent,
+                        muted: MacPalette.muted
+                    )
+                    .accessibilityIdentifier("auth-terms-footer")
                 }
-                .frame(width: 430, alignment: .topLeading)
+                .frame(width: 460, alignment: .topLeading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, 56)
                 .padding(.top, 28)
-                .padding(.bottom, 16)
-                }
-
-                // Pin the legal line under the scroll so “More sign-in options”
-                // cannot push Terms off the window (UI-02 / UI-12).
-                AuthTermsFooter(
-                    accent: MacPalette.accent,
-                    muted: MacPalette.muted
-                )
-                .frame(width: 430, alignment: .leading)
-                .padding(.leading, 56)
-                .padding(.top, 4)
-                .padding(.bottom, 24)
-                .accessibilityIdentifier("auth-terms-footer")
+                .padding(.bottom, 28)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

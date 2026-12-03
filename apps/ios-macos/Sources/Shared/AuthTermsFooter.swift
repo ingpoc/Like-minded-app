@@ -8,23 +8,28 @@ struct AuthTermsFooter: View {
     @State private var showPrivacySheet = false
 
     var body: some View {
-        // Single wrapping line so macOS welcome never clips “By continuing…” at the
-        // window edge (legal must stay fully readable under Private by design).
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+        // One text run so larger type wraps in reading order:
+        // "By continuing, you agree to our Terms & Privacy Policy"
+        // and never "you [Terms] agree to our" (UI-12 / UI-16).
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: "lock")
                 .font(LikemindedTypography.caption.weight(.semibold))
-            Text("By continuing, you agree to our")
-                .fixedSize(horizontal: false, vertical: true)
-            Button("Terms & Privacy Policy") {
+                .accessibilityHidden(true)
+            Button {
                 showPrivacySheet = true
                 onPrivacyTap?()
+            } label: {
+                (
+                    Text("By continuing, you agree to our ")
+                    + Text("Terms & Privacy Policy").underline()
+                )
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             }
             .buttonStyle(.plain)
-            .underline()
-            .accessibilityLabel("Terms & Privacy Policy")
+            .accessibilityLabel("By continuing, you agree to our Terms & Privacy Policy")
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("auth-privacy-link")
-            .fixedSize(horizontal: true, vertical: true)
         }
         .font(LikemindedTypography.caption.weight(.medium))
         .foregroundStyle(muted)
