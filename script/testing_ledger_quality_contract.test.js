@@ -497,7 +497,8 @@ test("native navigation and Soulmate heading hierarchy stay cross-platform consi
   assert.match(macData, /case \.soulmateOverview, \.soulmateDiscover: "A slower way to meet someone, shaped by how you connect\."/);
   assert.match(iosProof, /ios_tap_button "Soulmate" "This week’s introduction\."/);
   assert.doesNotMatch(iosProof, /ios_tap_button "Soulmate" "Matches are mutual\."/);
-  assert.match(iosTabBar, /\.font\(\.system\(size: 12,/);
+  assert.match(iosTabBar, /LikemindedTypography\.scaled\(size: 14, weight: isSelected \? \.semibold : \.medium, design: \.rounded, textStyle: \.caption\)/);
+  assert.doesNotMatch(iosTabBar, /\.font\(\.system\(size: 12,/);
   assert.match(macDesign, /static var small: Font \{ LikemindedTypography\.scaled\(size: 16,/);
   assert.match(macRoot, /case \.soulmateOverview, \.soulmateDiscover:\s+return false/);
   assert.match(macRoot, /let tabWidth: CGFloat = 144/);
