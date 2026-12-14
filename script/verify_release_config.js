@@ -64,11 +64,36 @@ assertIncludes("apps/ios-macos/Info/LikemindedMac-Info.plist", macInfo, "$(GOOGL
 assertIncludes("apps/ios-macos/Info/LikemindedMac-Info.plist", macInfo, "$(GOOGLE_REVERSED_CLIENT_ID_MAC)");
 assertIncludes("apps/ios-macos/Info/LikemindedMac-Info.plist", macInfo, "$(PRODUCT_BUNDLE_IDENTIFIER)");
 const macAppState = read("apps/ios-macos/Sources/LikemindedMac/MacAppState.swift");
-assert.match(
-  macAppState,
-  /func deleteAccount\(using controller: AppleSignInController\) async -> Bool \{[\s\S]*?let userId = authSession\?\.userId[\s\S]*?try await client\.deleteAccount\(appleAuthorization: appleAuthorization\)[\s\S]*?UserDefaults\.standard\.removeObject\(forKey: "likeminded\.profile-interview\.\\\(userId\)"\)[\s\S]*?signOut\(\)/,
-  "MacAppState.deleteAccount must capture the user id, delete remotely, clear the local interview, then sign out"
-);
+// Apple credentials are revoked server-side using the stored refresh token.
+// Keep the native contract about cleanup order, not the retired Apple-sheet signature.
+const macDelete = macAppState.match(/func deleteAccount\(\) async -> Bool \{([\s\S]*?)\n    \}\n/)?.[1];
+assert.ok(macDelete, "MacAppState.deleteAccount must expose the single-confirmation flow");
+const macDeleteOrder = [
+  "guard isSignedIn",
+  "let userId = authSession?.userId",
+  "try await client.deleteAccount()",
+  'UserDefaults.standard.removeObject(forKey: "likeminded.profile-interview.\\(userId)")',
+  "signOut()",
+  "return true",
+  "} catch {",
+  "statusCode == 409",
+  "return false",
+];
+let previousMacDeleteStep = -1;
+for (const step of macDeleteOrder) {
+  const at = macDelete.indexOf(step, previousMacDeleteStep + 1);
+  assert.ok(at > previousMacDeleteStep, `Mac account deletion: missing or out-of-order step: ${step}`);
+  previousMacDeleteStep = at;
+}
+const macRemoteDeleteAt = macDelete.indexOf("try await client.deleteAccount()");
+const macDeleteFailureAt = macDelete.indexOf("} catch {");
+for (const cleanup of [/\bsignOut\s*\(/g, /\bremoveObject\s*\(/g]) {
+  const hits = [...macDelete.matchAll(cleanup)];
+  assert.ok(hits.length === 1 && hits[0].index > macRemoteDeleteAt && hits[0].index < macDeleteFailureAt,
+    "Mac account deletion must perform each local cleanup exactly once, only after remote success");
+}
+assert.doesNotMatch(macDelete, /(?:\b(?:self\.)?authSession\s*=(?!=)|SecItemDelete\s*\()/,
+  "Mac account deletion must clear credentials only through the guarded signOut path");
 
 const macAPIClient = read("apps/ios-macos/Sources/LikemindedMac/LikemindedAPIClient.swift");
 assertNotIncludes("LikemindedAPIClient.swift", macAPIClient, "likeminded.profile-interview");
