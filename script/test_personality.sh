@@ -4,7 +4,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PORT="${PORT:-8787}"
+PORT="${PORT:-8794}"
 
 declare -a TESTS=(
   "I love meeting new people and being around groups. I trust quickly and speak directly. I want adventure and new experiences."

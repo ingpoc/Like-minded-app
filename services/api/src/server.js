@@ -95,7 +95,7 @@ function loadLocalEnv() {
 loadLocalEnv();
 
 const HOST = process.env.HOST || "127.0.0.1";
-const PORT = Number(process.env.PORT || 8787);
+const PORT = Number(process.env.PORT || 8794);
 const REALTIME_MODEL = process.env.OPENAI_REALTIME_MODEL || "gpt-realtime-2";
 const REALTIME_VOICE = process.env.OPENAI_REALTIME_VOICE || "marin";
 

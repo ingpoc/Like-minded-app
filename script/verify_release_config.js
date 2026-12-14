@@ -96,6 +96,7 @@ const voiceClient = read("apps/ios-macos/Sources/LikemindedApp/Data/RealtimeVoic
 assertIncludes("RealtimeVoiceClient.swift", voiceClient, "authToken");
 assertIncludes("RealtimeVoiceClient.swift", voiceClient, "Authorization");
 assertNotIncludes("RealtimeVoiceClient.swift", voiceClient, "http://127.0.0.1:8787/v1/realtime/calls");
+assertNotIncludes("RealtimeVoiceClient.swift", voiceClient, "http://127.0.0.1:8798/v1/realtime/calls");
 
 const render = read("render.yaml");
 for (const key of [

@@ -47,6 +47,8 @@ jobs:
         run: command -v rg || (sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep)
       - name: Repo checks
         run: npm run check
+      - name: Validation API port ownership
+        run: bash script/test_validation_api.sh
       - name: Auth tests
         run: npm run test:auth
       - name: API tests

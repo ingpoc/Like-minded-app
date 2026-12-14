@@ -52,7 +52,7 @@ Next-goal: smallest full-session surface (one screen family, endpoint family, or
 
 ## Trigger map (compact)
 
-- **API running** before build/run: `curl -s http://127.0.0.1:8787/health`
+- **API running** before build/run: normal `curl -fsS http://127.0.0.1:8794/health`; seeded `./script/run_validation_api.sh --check`
 - **Seeded native validation**: `npm run dev:api:validation` + `npm run reset:validation-data`; mockup paths from ledger JSON `mockup_ref`, not directory walks
 - **iOS UI**: `@build-ios-app` skill; `Sources/LikemindedApp`; mockups only for visual work
 - **macOS UI**: `@build-macos-app` skill; `Sources/LikemindedMac`; `script/macos_canonical_app.sh` for one binary path
@@ -131,7 +131,7 @@ Do **not** spawn a background worker for these. If a subagent stalls &gt;5 minut
 | `xcodebuild` (either platform) | **No** — one derived-data owner | `cross_platform_validation_lock.sh` |
 | iOS screenshot / `simctl launch` | **No** | `cross_platform_screen_validate.sh` |
 | macOS screenshot / Computer | **No** — one canonical `LikemindedMac` instance | exact testing-ledger card + bundled `@Computer` |
-| `reset:validation-data` | **No** — sole `:8787` owner | lock `seed` |
+| `reset:validation-data` | **No** — sole `:8798` owner | lock `seed` |
 | API contract after `server.js` edit | No | `npm run smoke:mvp` |
 
 Use `./script/cross_platform_validation_lock.sh` for all kills/launches/captures. After parallel UI workers finish, run exact iOS proofs or a source-local macOS batch through bundled `@Computer`.
