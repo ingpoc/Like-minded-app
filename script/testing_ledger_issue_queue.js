@@ -72,7 +72,7 @@ function resolveFixOwner(screenData, platform, controlId, rootCauseClass) {
 
 function inferRootCauseClass(observed, blocker = "") {
   const text = `${observed} ${blocker}`.toLowerCase();
-  if (/8787|health|seed|validation-db|api down|connection refused|dev-auth/.test(text)) {
+  if (/8787|8798|health|seed|validation-db|api down|connection refused|dev-auth/.test(text)) {
     return "env";
   }
   if (/apple id|testflight|livekit|infra|blocked-infra|real-auth unavailable/.test(text)) {

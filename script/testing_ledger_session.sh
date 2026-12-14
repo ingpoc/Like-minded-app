@@ -22,7 +22,7 @@ EOF
 cmd="${1:-preflight}"
 case "$cmd" in
   preflight)
-    curl -fsS http://127.0.0.1:8787/health | head -c 200 || {
+    "$ROOT/script/run_validation_api.sh" --check || {
       echo "Start API: npm run dev:api:validation && npm run reset:validation-data" >&2
       exit 1
     }

@@ -35,7 +35,7 @@ else
   failures=$((failures + 1))
 fi
 
-if curl -fsS http://127.0.0.1:8787/health 2>/dev/null | grep -q '"googleAuth":true'; then
+if curl -fsS "http://127.0.0.1:${PORT:-8794}/health" 2>/dev/null | grep -q '"googleAuth":true'; then
   echo "OK: API googleAuth ready"
 else
   echo "SKIP: start API with GOOGLE_CLIENT_IDS set; /health should show googleAuth:true"

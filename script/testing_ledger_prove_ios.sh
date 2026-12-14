@@ -50,18 +50,12 @@ fi
 echo "$$ prove" > "$LOCK_FILE"
 echo "acquired platform=ios pid=$$ role=prove"
 
+export PORT="${PORT:-8798}"
 ios_validation_api_healthy() {
-  local body
-  body="$(curl -sf "http://127.0.0.1:${PORT:-8787}/health" 2>/dev/null || true)"
-  [[ -n "$body" ]] || return 1
-  printf '%s' "$body" | python3 -c '
-import json, sys
-d = json.load(sys.stdin)
-sys.exit(0 if d.get("status") == "ok" and "validation-db" in (d.get("dbPath") or "") else 1)
-' 2>/dev/null
+  "$ROOT/script/run_validation_api.sh" --check
 }
 
-# Re-check after xcodebuild waits: parallel macOS owners may bounce :8787 mid-prove.
+# Re-check after xcodebuild waits: parallel macOS owners may bounce :8798 mid-prove.
 ios_ensure_validation_api() {
   if ios_validation_api_healthy; then
     return 0
@@ -79,7 +73,7 @@ ios_ensure_validation_api() {
     fi
     sleep 0.5
   done
-  echo "Start: npm run dev:api:validation (validation-db on :8787)" >&2
+  echo "Start: npm run dev:api:validation (validation-db on :8798)" >&2
   return 1
 }
 
@@ -88,11 +82,11 @@ ios_ensure_validation_api || exit 1
 ios_validation_session_token() {
   curl -fsS -X POST -H 'Content-Type: application/json' \
     -d "{\"identityToken\":\"${USER_TOKEN:-validation-gurusharan}\",\"fullName\":\"${LIKEMINDED_VALIDATION_NAME:-Gurusharan Gupta}\"}" \
-    "http://127.0.0.1:${PORT:-8787}/v1/auth/apple" 2>/dev/null \
+    "http://127.0.0.1:${PORT:-8798}/v1/auth/apple" 2>/dev/null \
     | python3 -c 'import json,sys; print(json.load(sys.stdin).get("sessionToken") or "")' 2>/dev/null || true
 }
 
-# Retries across transient :8787 bounce after UI success (parallel platform drains).
+# Retries across transient :8798 bounce after UI success (parallel platform drains).
 ios_fetch_placement_json() {
   local attempt session_token placement_json
   for attempt in 1 2 3 4 5 6; do
@@ -101,7 +95,7 @@ ios_fetch_placement_json() {
     if [[ -n "$session_token" ]]; then
       placement_json="$(curl -fsS \
         -H "Authorization: Bearer $session_token" \
-        "http://127.0.0.1:${PORT:-8787}/v1/me/placement" 2>/dev/null || true)"
+        "http://127.0.0.1:${PORT:-8798}/v1/me/placement" 2>/dev/null || true)"
       if [[ -n "$placement_json" ]]; then
         printf '%s' "$placement_json"
         return 0
@@ -148,7 +142,7 @@ ios_clear_placement_concern() {
     -H "Authorization: Bearer $session_token" \
     -H "Content-Type: application/json" \
     -d '{"message":""}' \
-    "http://127.0.0.1:${PORT:-8787}/v1/me/circles/concern" >/dev/null 2>&1 || true
+    "http://127.0.0.1:${PORT:-8798}/v1/me/circles/concern" >/dev/null 2>&1 || true
 }
 
 command -v idb >/dev/null 2>&1 || {
@@ -938,7 +932,7 @@ ios_launch_app() {
   shift
   "$CROSS_LOCK" with_lock ios-sim env IDB_UDID="$sim_id" BUNDLE_ID="$BUNDLE_ID" bash -c '
     set -euo pipefail
-    SIMCTL_CHILD_LIKEMINDED_API_BASE_URL="http://127.0.0.1:${PORT:-8787}" xcrun simctl launch --terminate-running-process "$IDB_UDID" "$BUNDLE_ID" "$@" >/dev/null
+    SIMCTL_CHILD_LIKEMINDED_API_BASE_URL="http://127.0.0.1:${PORT:-8798}" xcrun simctl launch --terminate-running-process "$IDB_UDID" "$BUNDLE_ID" "$@" >/dev/null
   ' _ "$@"
 }
 
@@ -976,7 +970,7 @@ ios_launch_signed_in() {
   sleep "${IOS_CAPTURE_WAIT:-18}"
   ios_dismiss_account_verification_if_present
 
-  # One recovery for transient :8787 kills during parallel platform drains.
+  # One recovery for transient :8798 kills during parallel platform drains.
   if ios_ui_contains "Could not connect to the server" \
     || { ios_ui_contains "Sign in with Apple" \
       && ! ios_ui_contains "Meet" \
@@ -2652,7 +2646,7 @@ print("%.0f %.0f" % (cx, cy))
         while (( SECONDS < voice_deadline )); do
           profile_json="$(curl -fsS \
             -H "Authorization: Bearer $session_token" \
-            "http://127.0.0.1:${PORT:-8787}/v1/me/profile" 2>/dev/null || true)"
+            "http://127.0.0.1:${PORT:-8798}/v1/me/profile" 2>/dev/null || true)"
           if VOICE_MARKER="$voice_marker" python3 -c '
 import json, os, sys
 try:
@@ -2900,7 +2894,7 @@ print("%.0f %.0f" % (ranked[0][1], ranked[0][2]))
         while (( SECONDS < profile_deadline )); do
           profile_json="$(curl -fsS \
             -H "Authorization: Bearer $session_token" \
-            "http://127.0.0.1:${PORT:-8787}/v1/me/profile" 2>/dev/null || true)"
+            "http://127.0.0.1:${PORT:-8798}/v1/me/profile" 2>/dev/null || true)"
           if CITY="$unique_city" python3 -c '
 import json, os, sys
 try:
@@ -2996,7 +2990,7 @@ raise SystemExit(0 if city == os.environ["CITY"] else 1)
         while (( SECONDS < place_deadline )); do
           placement_json="$(curl -fsS \
             -H "Authorization: Bearer $session_token" \
-            "http://127.0.0.1:${PORT:-8787}/v1/me/placement" 2>/dev/null || true)"
+            "http://127.0.0.1:${PORT:-8798}/v1/me/placement" 2>/dev/null || true)"
           if python3 -c '
 import json, sys
 try:
@@ -3039,7 +3033,7 @@ raise SystemExit(0 if circle.get("id") else 1)
       curl -fsS -X POST \
         -H "Content-Type: application/json" \
         -d "{\"identityToken\":\"${USER_TOKEN:-validation-gurusharan}\",\"fullName\":\"${LIKEMINDED_VALIDATION_NAME:-Gurusharan Gupta}\"}" \
-        "http://127.0.0.1:${PORT:-8787}/v1/auth/apple" 2>/dev/null \
+        "http://127.0.0.1:${PORT:-8798}/v1/auth/apple" 2>/dev/null \
         | python3 -c 'import json,sys; print(json.load(sys.stdin).get("sessionToken") or "")' 2>/dev/null || true
     )"
     if [[ -n "$session_token" ]]; then
@@ -3047,7 +3041,7 @@ raise SystemExit(0 if circle.get("id") else 1)
         -H "Authorization: Bearer $session_token" \
         -H "Content-Type: application/json" \
         -d '{"enabled":true}' \
-        "http://127.0.0.1:${PORT:-8787}/v1/me/soulmate/enable" >/dev/null 2>&1 || true
+        "http://127.0.0.1:${PORT:-8798}/v1/me/soulmate/enable" >/dev/null 2>&1 || true
       echo "OK API soulmate enabled for recap soulmate controls"
       CLICK_OK=$((CLICK_OK + 1))
     else
@@ -3281,7 +3275,7 @@ print("%.0f %.0f" % (ranked[0][1], ranked[0][2]))
         while (( SECONDS < note_deadline )); do
           upcoming_json="$(curl -fsS \
             -H "Authorization: Bearer $session_token" \
-            "http://127.0.0.1:${PORT:-8787}/v1/meetings/upcoming" 2>/dev/null || true)"
+            "http://127.0.0.1:${PORT:-8798}/v1/meetings/upcoming" 2>/dev/null || true)"
           if NOTE="$unique_note" python3 -c '
 import json, os, sys
 try:
@@ -3348,7 +3342,7 @@ raise SystemExit(1)
         curl -fsS -X POST \
           -H "Content-Type: application/json" \
           -d "{\"identityToken\":\"${USER_TOKEN:-validation-gurusharan}\",\"fullName\":\"${LIKEMINDED_VALIDATION_NAME:-Gurusharan Gupta}\"}" \
-          "http://127.0.0.1:${PORT:-8787}/v1/auth/apple" 2>/dev/null \
+          "http://127.0.0.1:${PORT:-8798}/v1/auth/apple" 2>/dev/null \
           | python3 -c 'import json,sys; print(json.load(sys.stdin).get("sessionToken") or "")' 2>/dev/null || true
       )"
       if [[ -z "$session_token" ]]; then
@@ -3358,7 +3352,7 @@ raise SystemExit(1)
         before_enabled="$(
           curl -fsS \
             -H "Authorization: Bearer $session_token" \
-            "http://127.0.0.1:${PORT:-8787}/v1/me/soulmate/status" 2>/dev/null \
+            "http://127.0.0.1:${PORT:-8798}/v1/me/soulmate/status" 2>/dev/null \
             | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("enabled") else "false")' \
             2>/dev/null || echo ""
         )"
@@ -3434,7 +3428,7 @@ print("%.0f %.0f" % (cx, cy))
         after_enabled="$(
           curl -fsS \
             -H "Authorization: Bearer $session_token" \
-            "http://127.0.0.1:${PORT:-8787}/v1/me/soulmate/status" 2>/dev/null \
+            "http://127.0.0.1:${PORT:-8798}/v1/me/soulmate/status" 2>/dev/null \
             | python3 -c 'import json,sys; print("true" if json.load(sys.stdin).get("enabled") else "false")' \
             2>/dev/null || echo ""
         )"
@@ -3691,7 +3685,7 @@ print("%d %d" % (min_v, max_v))
         while (( SECONDS < prefs_deadline )); do
           prefs_json="$(curl -fsS \
             -H "Authorization: Bearer $session_token" \
-            "http://127.0.0.1:${PORT:-8787}/v1/me/soulmate/status" 2>/dev/null || true)"
+            "http://127.0.0.1:${PORT:-8798}/v1/me/soulmate/status" 2>/dev/null || true)"
           if python3 -c '
 import json, sys
 try:
@@ -3774,7 +3768,7 @@ raise SystemExit(0 if all(prefs.get(k) == v for k, v in expected.items()) else 1
         FLOW_FAIL=1
       elif ! curl -fsS \
         -H "Authorization: Bearer $session_token" \
-        "http://127.0.0.1:${PORT:-8787}/v1/me/profile" >/dev/null 2>&1; then
+        "http://127.0.0.1:${PORT:-8798}/v1/me/profile" >/dev/null 2>&1; then
         echo "MISS delete-account: pre-delete /v1/me/profile unavailable" >&2
         FLOW_FAIL=1
       fi
@@ -3842,7 +3836,7 @@ print("%.0f %.0f" % (cands[0][1], cands[0][0]))
       delete_code="$(
         curl -s -o /dev/null -w '%{http_code}' \
           -H "Authorization: Bearer $session_token" \
-          "http://127.0.0.1:${PORT:-8787}/v1/me/profile" 2>/dev/null || echo 000
+          "http://127.0.0.1:${PORT:-8798}/v1/me/profile" 2>/dev/null || echo 000
       )"
       if [[ "$delete_code" != "401" && "$delete_code" != "403" && "$delete_code" != "404" ]]; then
         ios_capture_failure_diagnostics "settings-delete-account-api"
@@ -4342,7 +4336,7 @@ print("%.0f %.0f" % (cands[0][1], cands[0][0]))
       curl -fsS -X POST \
         -H "Content-Type: application/json" \
         -d "{\"identityToken\":\"${USER_TOKEN:-validation-gurusharan}\",\"fullName\":\"${LIKEMINDED_VALIDATION_NAME:-Gurusharan Gupta}\"}" \
-        "http://127.0.0.1:${PORT:-8787}/v1/auth/apple" 2>/dev/null \
+        "http://127.0.0.1:${PORT:-8798}/v1/auth/apple" 2>/dev/null \
         | python3 -c 'import json,sys; print(json.load(sys.stdin).get("sessionToken") or "")' 2>/dev/null || true
     )"
     if [[ -n "$session_token" ]]; then
@@ -4350,7 +4344,7 @@ print("%.0f %.0f" % (cands[0][1], cands[0][0]))
         -H "Authorization: Bearer $session_token" \
         -H "Content-Type: application/json" \
         -d '{"enabled":true}' \
-        "http://127.0.0.1:${PORT:-8787}/v1/me/soulmate/enable" >/dev/null 2>&1 || true
+        "http://127.0.0.1:${PORT:-8798}/v1/me/soulmate/enable" >/dev/null 2>&1 || true
     fi
     ios_launch_signed_in --likeminded-start-soulmate
     if ! ios_wait_ui_contains "View full introduction" 35 \
@@ -4420,9 +4414,10 @@ print("%.0f %.0f" % (cands[0][1], cands[0][0]))
     # api-persist: explicitly choose a match → Confirm choices → POST /v1/me/soulmate/select.
     selection_meta="$(
       python3 - <<'PY'
-import json, urllib.request
+import json, os, urllib.request
+base_url = "http://127.0.0.1:" + os.environ.get("PORT", "8798")
 auth_req = urllib.request.Request(
-    "http://127.0.0.1:8787/v1/auth/apple",
+    base_url + "/v1/auth/apple",
     data=json.dumps({
         "identityToken": "validation-gurusharan",
         "fullName": "Gurusharan Gupta",
@@ -4436,7 +4431,7 @@ user_id = ((auth.get("user") or {}).get("id") or "")
 if not token or not user_id:
     raise SystemExit(1)
 status_req = urllib.request.Request(
-    "http://127.0.0.1:8787/v1/me/soulmate/status",
+    base_url + "/v1/me/soulmate/status",
     headers={"Authorization": f"Bearer {token}"},
 )
 status = json.load(urllib.request.urlopen(status_req, timeout=20))
@@ -4584,7 +4579,7 @@ PY
       curl -fsS -X POST \
         -H "Content-Type: application/json" \
         -d "{\"identityToken\":\"${USER_TOKEN:-validation-gurusharan}\",\"fullName\":\"${LIKEMINDED_VALIDATION_NAME:-Gurusharan Gupta}\"}" \
-        "http://127.0.0.1:${PORT:-8787}/v1/auth/apple" 2>/dev/null \
+        "http://127.0.0.1:${PORT:-8798}/v1/auth/apple" 2>/dev/null \
         | python3 -c 'import json,sys; print(json.load(sys.stdin).get("sessionToken") or "")' 2>/dev/null || true
     )"
     if [[ -n "$session_token" ]]; then
@@ -4592,7 +4587,7 @@ PY
         -H "Authorization: Bearer $session_token" \
         -H "Content-Type: application/json" \
         -d '{"enabled":false}' \
-        "http://127.0.0.1:${PORT:-8787}/v1/me/soulmate/enable" >/dev/null 2>&1 || true
+        "http://127.0.0.1:${PORT:-8798}/v1/me/soulmate/enable" >/dev/null 2>&1 || true
       echo "OK API soulmate disabled for enable CTA"
       CLICK_OK=$((CLICK_OK + 1))
     else
@@ -5255,7 +5250,7 @@ PY
         while (( SECONDS < api_deadline )); do
           upcoming_json="$(curl -fsS \
             -H "Authorization: Bearer $session_token" \
-            "http://127.0.0.1:${PORT:-8787}/v1/meetings/upcoming" 2>/dev/null || true)"
+            "http://127.0.0.1:${PORT:-8798}/v1/meetings/upcoming" 2>/dev/null || true)"
           if KIND="$kind" WANT="$want" python3 -c '
 import json, os, sys
 try:
@@ -5482,7 +5477,7 @@ raise SystemExit(0)
         "Continue in Profile"
     fi
     if [[ "$FLOW_FAIL" -eq 0 ]]; then
-      # Poll: empty JSON was :8787 bounce; stale match blocked by ios_clear_placement_concern.
+      # Poll: empty JSON was :8798 bounce; stale match blocked by ios_clear_placement_concern.
       if placement_json="$(ios_wait_placement_concern "$concern_text" 12)"; then
         echo "OK concern-submit persisted placementConcern=$concern_text"
         CLICK_OK=$((CLICK_OK + 1))
@@ -5769,7 +5764,7 @@ print(candidates[0][2])
       curl -fsS -X POST \
         -H "Content-Type: application/json" \
         -d "{\"identityToken\":\"${USER_TOKEN:-validation-gurusharan}\",\"fullName\":\"${LIKEMINDED_VALIDATION_NAME:-Gurusharan Gupta}\"}" \
-        "http://127.0.0.1:${PORT:-8787}/v1/auth/apple" 2>/dev/null \
+        "http://127.0.0.1:${PORT:-8798}/v1/auth/apple" 2>/dev/null \
         | python3 -c 'import json,sys; print(json.load(sys.stdin).get("sessionToken") or "")' 2>/dev/null || true
     )"
     if [[ -n "$session_token" ]]; then
@@ -5777,7 +5772,7 @@ print(candidates[0][2])
         -H "Authorization: Bearer $session_token" \
         -H "Content-Type: application/json" \
         -d '{"enabled":true}' \
-        "http://127.0.0.1:${PORT:-8787}/v1/me/soulmate/enable" >/dev/null 2>&1 || true
+        "http://127.0.0.1:${PORT:-8798}/v1/me/soulmate/enable" >/dev/null 2>&1 || true
       echo "OK API soulmate enabled for status chrome"
       CLICK_OK=$((CLICK_OK + 1))
     else

@@ -7,10 +7,16 @@ const path = require("node:path");
 const action = process.argv.find((arg) => ["seed", "remove", "reset"].includes(arg)) || "seed";
 const showToken = process.argv.includes("--show-token");
 const root = path.resolve(__dirname, "..");
-const dbDir = path.resolve(process.env.LIKEMINDED_DB_DIR || path.join(root, "data"));
+const dbDir = process.env.LIKEMINDED_DB_DIR
+  ? path.resolve(process.env.LIKEMINDED_DB_DIR)
+  : path.join(root, "data/validation-db");
 const mvpStorePath = path.join(dbDir, "mvp-store.json");
 const architectureStorePath = path.join(dbDir, "likeminded.json");
-const baseURL = process.env.LIKEMINDED_API_BASE_URL || "http://127.0.0.1:8787";
+const api = action === "remove" ? null : new URL(process.env.LIKEMINDED_API_BASE_URL || `http://127.0.0.1:${process.env.PORT || "8798"}`);
+if (api) assert.ok(api.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(api.hostname)
+  && api.pathname === "/" && !api.search && !api.hash && !api.username && !api.password,
+"Validation seeding is only allowed against a local loopback API.");
+const baseURL = api?.origin;
 
 // ---------------------------------------------------------------------------
 // 24 users: varied personalities, genders, circles, interests, communities.
@@ -236,6 +242,7 @@ function removeLocalValidationData() {
 async function request(pathname, options = {}) {
   const response = await fetch(`${baseURL}${pathname}`, {
     ...options,
+    redirect: "error",
     headers: {
       ...(options.body ? { "content-type": "application/json" } : {}),
       ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
@@ -349,8 +356,20 @@ function addPastMeetings(userMap) {
   writeJson(mvpStorePath, store);
 }
 
+async function requireExpectedValidationStore() {
+  const health = await request("/health");
+  const real = (file) => {
+    if (typeof file !== "string" || !path.isAbsolute(file)) return null;
+    try { return fs.realpathSync(file); } catch { return null; }
+  };
+  const actual = real(health?.dbPath);
+  const expected = real(mvpStorePath);
+  assert.ok(health?.service === "likeminded-api" && health?.status === "ok" && health?.db === "local-json"
+    && actual && expected && actual === expected,
+  "Refusing to seed: the API is not using the expected local validation database.");
+}
+
 async function seedValidationData() {
-  await request("/health");
   const userMap = {};
 
   // Create users and proposed placements, then explicitly accept the seeded room.
@@ -506,6 +525,7 @@ async function seedValidationData() {
     removeLocalValidationData();
     return;
   }
+  await requireExpectedValidationStore();
   if (action === "reset") removeLocalValidationData();
   await seedValidationData();
 })().catch((error) => {

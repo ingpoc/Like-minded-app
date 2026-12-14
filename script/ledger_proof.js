@@ -42,8 +42,9 @@ const METHOD_RANK = {
   livekit: 4
 };
 
+const VALIDATION_API_PRECONDITION = "./script/run_validation_api.sh --check";
 const STANDARD_PRECONDITIONS = [
-  "curl -s http://127.0.0.1:8787/health → dbPath contains validation-db",
+  VALIDATION_API_PRECONDITION,
   "LIKEMINDED_VALIDATION_USER=validation-gurusharan (dev-auth bypass unless flow tier is real-auth)"
 ];
 
@@ -176,7 +177,11 @@ function buildAgentPacket(screenData, flow, platform, logicalId) {
     method_meets_tier:
       validation.result !== "pass" ||
       satisfiesTier(validation.last_test_method, proof.tier),
-    preconditions: proof.preconditions || STANDARD_PRECONDITIONS,
+    preconditions: (proof.preconditions || STANDARD_PRECONDITIONS).map((condition) =>
+      condition === "curl -s http://127.0.0.1:8787/health → dbPath contains validation-db"
+        ? VALIDATION_API_PRECONDITION
+        : condition
+    ),
     success_signals: proof.success_signals || inferSuccessSignals(flow, platform),
     success_criteria: flowSuccessCriteria(flow, platform),
     mockup_ref: resolveMockupRef(flow, screenData, platform),

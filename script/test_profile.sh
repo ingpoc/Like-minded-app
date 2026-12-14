@@ -5,7 +5,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PORT="${PORT:-8787}"
+PORT="${PORT:-8794}"
 
 if [[ "${1:-}" == "--file" ]]; then
   TRANSCRIPT=$(cat "$2")

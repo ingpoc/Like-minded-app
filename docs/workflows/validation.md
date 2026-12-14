@@ -43,7 +43,7 @@ Two waves: parallel **code** per ledger JSON; **sequential proof** (seed → bui
 | `xcodebuild` (either) | **No** | `cross_platform_validation_lock.sh` |
 | iOS screenshot / `simctl` | **No** | `cross_platform_screen_validate.sh` |
 | macOS screenshot / Computer | **No** — one `LikemindedMac` | testing-ledger + `@Computer` |
-| `reset:validation-data` | **No** — sole `:8787` | lock `seed` |
+| `reset:validation-data` | **No** — sole `:8798` | lock `seed` |
 | API after `server.js` | No | `npm run smoke:mvp` |
 
 Scripts own proof. Subagents own bounded sidecars. Main thread owns integration.
@@ -117,7 +117,7 @@ export LIKEMINDED_VALIDATION_NAME="Gurusharan Gupta"
 | iOS targeted proof reuse | After the first build/install in an unchanged source-local band, `LIKEMINDED_REUSE_IOS_INSTALL=1 npm run testing:ledger-run -- --platform ios --screen <id> --flow <id>` reuses the install only when source freshness and built/installed executable SHA-256 identity match for the explicit simulator; mismatch fails before interaction |
 
 Session routing may use only a screen-specific concept plate (with placement plates limited to circle/community surfaces); it must fall back to that ledger's `mockup_ref`, never an unrelated generic concept.
-| Seeded API | `npm run dev:api:validation` (reuses healthy `:8787` validation-db; `LIKEMINDED_FORCE_API_RESTART=1` to replace) |
+| Seeded API | `npm run dev:api:validation` (reuses healthy `:8798` validation-db; stops no other listener) |
 | Reset seed | `npm run reset:validation-data` |
 | macOS native proof (one screen) | `testing:ledger-run -- --platform macos --screen <id> --card-only` → canonical launch → bundled `@Computer` |
 | Stale screen list | `node script/ledger_stale_screens.js --platform ios\|macos` |
@@ -439,7 +439,7 @@ Never raw `pkill`, `open`, or `simctl launch` without `./script/cross_platform_v
 
 | Resource | Lock | Serialize |
 | ---------- | ------ | ----------- |
-| `api` | `:8787` validation API start/stop | yes |
+| `api` | `:8798` validation API start/stop | yes |
 | `seed` | `npm run reset:validation-data` | yes |
 | `ios-sim` | `simctl launch` / booted simulator app | yes |
 | `macos-app` | `LikemindedMac` launch / `macos_kill_all` | yes |
@@ -456,7 +456,7 @@ Never raw `pkill`, `open`, or `simctl launch` without `./script/cross_platform_v
 # ...launch/capture work...
 ./script/cross_platform_validation_lock.sh release macos-app
 
-# Single-screen entry (skips API/seed when :8787 healthy on validation-db)
+# Single-screen entry (skips API/seed when :8798 healthy on validation-db)
 ./script/cross_platform_screen_validate.sh --screen 07-meet --platform ios
 ./script/cross_platform_screen_validate.sh --screen 04-profile-populated --platform both
 ```
@@ -465,9 +465,10 @@ Lock files: `/tmp/likeminded-validation-locks/` (600s wait). Persistent `acquire
 
 ### Seed + API timing
 
-- Single owner of `:8787` during seed + capture. Stop API before seed if `reset:validation-data` fails mid-run against a live server.
-- Simulator auth gate (“Could not connect to the server”) often means `:8787` was killed mid-prove — not a wrong plist URL. `run_validation_api.sh` reuses a healthy validation-db listener (`LIKEMINDED_FORCE_API_RESTART=1` to replace). iOS prove re-checks/starts validation-db immediately before signed-in launch (after xcodebuild waits) and relaunches once on auth/connection error. Real Apple/Google/wallet sign-in needs `APPLE_AUTH_BYPASS=0` and matching `GOOGLE_*` / `WALLETCONNECT_*` env; use `--likeminded-dev-auth-bypass` only for seeded capture.
-- `curl -s http://127.0.0.1:8787/health` → `dbPath` must contain `validation-db` before native capture; check `livekit`, `googleAuth`, `walletAuth` when testing those flows.
+- Single owner of `:8798` during seed + capture. If `reset:validation-data` fails mid-run, confirm the validation API is running against the expected store before retrying under the seed lock.
+- For simulator auth gate (“Could not connect to the server”), check the validation API and the simulator’s configured port before editing the plist. `run_validation_api.sh` reuses a healthy validation-db listener (stops no other listener). iOS prove re-checks/starts validation-db immediately before signed-in launch (after xcodebuild waits) and relaunches once on auth/connection error. Real Apple/Google/wallet sign-in needs `APPLE_AUTH_BYPASS=0` and matching `GOOGLE_*` / `WALLETCONNECT_*` env; use `--likeminded-dev-auth-bypass` only for seeded capture.
+- Local validation sends API events to `~/.local/share/developer-observability/sources/likeminded/api.jsonl` by default. Set `LIKEMINDED_EVENTS_FILE` to isolate a test. Check-only probes do not emit failures; a refused launch records `validation_port_occupied` or `validation_store_owned`.
+- `bash script/run_validation_api.sh --check` confirms the LikeMindEd API and expected validation database before native capture; check `livekit`, `googleAuth`, `walletAuth` when testing those flows.
 
 ### Ledger lookup
 

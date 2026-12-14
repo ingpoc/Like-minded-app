@@ -32,11 +32,13 @@ Info plists hold Google `GIDClientID`, OAuth URL schemes, and wallet callback sc
 
 See `docs/workflows/setup.md` for `.env.local` variables (`APPLE_*`, `GOOGLE_*`, `WALLETCONNECT_*`, `LIVEKIT_*`) and the sign-in / join-meetup test flow.
 
-Quick check before native testing:
+Quick check for the normal native launch:
 
 ```sh
-curl -s http://127.0.0.1:8787/health
+curl -fsS http://127.0.0.1:8794/health
 ```
+
+For seeded testing, run `./script/run_validation_api.sh --check` from the repository root and use the validation launcher.
 
 ## Validation
 
