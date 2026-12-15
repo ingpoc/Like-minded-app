@@ -15,7 +15,7 @@
     "smoke:mvp": "node script/smoke_mvp.js",
     "test:auth": "node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./script/lib/test_events_reporter.mjs --test-reporter-destination=stdout services/api/test/auth.test.js services/api/test/apple-oauth.test.js services/api/test/apple-token.test.js services/api/test/social-auth.test.js",
     "test:apple-auth-lifecycle": "bash script/test_apple_authorization_lifecycle.sh",
-    "test:api": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./script/lib/test_events_reporter.mjs --test-reporter-destination=stdout services/api/test/api.test.js services/api/test/events.test.js",
+    "test:api": "node script/check_api_test_dependencies.js && node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./script/lib/test_events_reporter.mjs --test-reporter-destination=stdout services/api/test/api.test.js services/api/test/events.test.js",
     "check:apple": "node --check services/api/src/lib/apple-oauth.js && node --check services/api/src/server.js && node --test services/api/test/apple-oauth.test.js",
     "verify:release-config": "node script/verify_release_config.js",
     "verify:ios-release-candidate": "bash script/verify_ios_release_candidate.sh",

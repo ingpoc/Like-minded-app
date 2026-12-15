@@ -24,6 +24,7 @@ const need = {
   "likeminded-api http_request": count("likeminded-api", "http_request"),
   "likeminded-api server_start": count("likeminded-api", "server_start"),
   "likeminded-smoke smoke_finish": rows.filter(r => r.event === "smoke_finish" && r.status === "ok" && r.session_id === runId).length,
+  "likeminded-tests dependency check": rows.filter(r => r.event === "dependency_check" && r.step === "api_test_dependencies" && r.status === "ok" && r.session_id === runId).length,
   "likeminded-tests test_case": count("likeminded-tests", "test_case"),
   "likeminded-tests test_run": count("likeminded-tests", "test_run")
 };
