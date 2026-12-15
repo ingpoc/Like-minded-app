@@ -64,6 +64,8 @@ npm run verify:ledger-progress
 npm run verify:simulator-local
 ```
 
+`npm run test:api` checks installed dependencies before launching the API tests. If one is missing, install the locked dependencies with `npm ci` and rerun the same command.
+
 Full contract: `docs/workflows/validation.md`.
 
 ## Current Assumptions
