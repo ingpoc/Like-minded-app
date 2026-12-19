@@ -68,14 +68,19 @@ struct LMPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(LMType.button)
-            .foregroundStyle(isEnabled ? LMColor.onAccent : LMColor.inkSecondary)
+            .foregroundStyle(isEnabled ? LMColor.onAccent : LMColor.inkPrimary)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 42)
             .background(
-                isEnabled ? (configuration.isPressed ? LMColor.accentPressed : LMColor.accent) : LMColor.accentTint,
+                isEnabled ? (configuration.isPressed ? LMColor.accentPressed : LMColor.accent) : LMColor.surfaceMuted,
                 in: RoundedRectangle(cornerRadius: LMRadius.button, style: .continuous)
             )
+            .overlay(
+                RoundedRectangle(cornerRadius: LMRadius.button, style: .continuous)
+                    .stroke(isEnabled ? Color.clear : LMColor.hairline, lineWidth: 1)
+            )
+            .opacity(1)
     }
 }
 

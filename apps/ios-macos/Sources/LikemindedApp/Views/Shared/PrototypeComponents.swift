@@ -80,9 +80,12 @@ struct ScreenContainer<Content: View, TrailingHeader: View>: View {
             .padding(.horizontal, 20)
             .padding(.top, 28)
             .padding(.bottom, 120)
+            .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 56 : 0)
         }
         .contentMargins(.top, 12, for: .scrollContent)
         .contentMargins(.bottom, 120, for: .scrollContent)
+        .safeAreaPadding(.top, 4)
+        .clipped()
         .background {
             PrototypePalette.background.ignoresSafeArea()
         }

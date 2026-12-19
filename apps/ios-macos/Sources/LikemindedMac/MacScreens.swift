@@ -3983,6 +3983,7 @@ struct MacScreenView: View {
             }
             .buttonStyle(LMPrimaryButtonStyle())
             .disabled(isCreatingCommunity || newCommunityName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || newCommunitySummary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .opacity(1)
             .accessibilityLabel("Create community")
             .accessibilityValue(createCommunityStatus ?? "Ready")
         }
@@ -4114,7 +4115,7 @@ struct MacScreenView: View {
     }
 
     private var activityPanel: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("Activity")
                 .font(MacType.section)
                 .foregroundStyle(MacPalette.ink)
@@ -4133,7 +4134,7 @@ struct MacScreenView: View {
 
             // CTA above the activity list so it stays in CUA inventory (max ~50–80)
             // and on-screen hit targets — list rows were crowding it out of AX/--max.
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top, spacing: 14) {
                     Image(systemName: "bell")
                         .font(LikemindedTypography.title2)
@@ -4187,8 +4188,9 @@ struct MacScreenView: View {
 
             Divider()
 
+            ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 8) {
                     if !filteredActivityItems.isEmpty {
                         Text("This week")
                             .font(MacType.small.weight(.semibold))
@@ -4200,7 +4202,7 @@ struct MacScreenView: View {
                             .foregroundStyle(MacPalette.muted)
                             .padding(.vertical, 20)
                     } else {
-                        VStack(spacing: 8) {
+                        VStack(spacing: 4) {
                             ForEach(filteredActivityItems) { item in
                                 Button {
                                     openActivityItem(item)
@@ -4212,7 +4214,18 @@ struct MacScreenView: View {
                             }
                         }
                     }
+                    Color.clear
+                        .frame(height: 1)
+                        .id("mac-activity-end")
                 }
+                .padding(.bottom, 36)
+            }
+            .onAppear {
+                guard ProcessInfo.processInfo.arguments.contains("--likeminded-scroll-end") else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    proxy.scrollTo("mac-activity-end", anchor: .bottom)
+                }
+            }
             }
         }
         .padding(18)
@@ -4243,7 +4256,6 @@ struct MacScreenView: View {
 
     private func notificationSectionLabel(for iso: String?) -> String {
         guard let date = LikemindedDate.parse(iso) else { return "Earlier" }
-        if date > Date() { return "Today" }
         if Calendar.current.isDateInToday(date) { return "Today" }
         if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
         return "Earlier"
@@ -4353,7 +4365,8 @@ struct MacScreenView: View {
                 .font(MacType.small)
                 .foregroundStyle(MacPalette.muted)
         }
-        .padding(8)
+        .padding(.vertical, 4)
+        .padding(.horizontal, 8)
     }
 
     private func activityAvatarInitials(for item: MacNotificationItem) -> String {

@@ -597,6 +597,7 @@ struct PastMeetDetailView: View {
         }
         .navigationTitle("Recap")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaPadding(.bottom, 28)
         // Reserve explicit space for the custom action-backed control instead of overlaying content.
         .toolbar(.hidden, for: .navigationBar)
         .prototypeBackNavigation(label: "Back to meet") {

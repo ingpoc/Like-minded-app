@@ -44,6 +44,8 @@ struct NotificationsView: View {
                     .padding(20)
                     .padding(.bottom, 120)
                 }
+                .safeAreaPadding(.top, 4)
+                .clipped()
             }
             .background(PrototypePalette.background.ignoresSafeArea())
             .navigationTitle("Notifications")
@@ -240,7 +242,6 @@ struct NotificationsView: View {
 
     private func notificationSectionLabel(for iso: String?) -> String {
         guard let date = LikemindedDate.parse(iso) else { return "Earlier" }
-        if date > Date() { return "Today" }
         if Calendar.current.isDateInToday(date) { return "Today" }
         if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
         return "Earlier"

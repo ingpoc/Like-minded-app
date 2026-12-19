@@ -65,8 +65,10 @@ test("Notifications never label future Earlier rows as Now", () => {
   const ios = read("apps/ios-macos/Sources/LikemindedApp/Views/NotificationsView.swift");
   const mac = read("apps/ios-macos/Sources/LikemindedMac/MacScreens.swift");
   assert.match(ios, /if seconds < 0 \{ return LikemindedDate\.short\(iso\) \}/);
-  assert.match(ios, /if date > Date\(\) \{ return "Today" \}/);
-  assert.match(mac, /if date > Date\(\) \{ return "Today" \}/);
+  assert.match(ios, /return "Earlier"/);
+  assert.match(mac, /return "Earlier"/);
+  assert.doesNotMatch(ios, /if date > Date\(\) \{ return "Today" \}/);
+  assert.doesNotMatch(mac, /if date > Date\(\) \{ return "Today" \}/);
 });
 
 test("macOS browse screens keep the Scroll for more cue unclipped", () => {
@@ -95,7 +97,8 @@ test("P2 screens use Messages, What you care about, and 14 pt labels", () => {
 test("disabled macOS onboarding actions stay on inkSecondary contrast", () => {
   const mac = read("apps/ios-macos/Sources/LikemindedMac/MacScreens.swift");
   const buttons = read("apps/ios-macos/Sources/Shared/LikemindedDesignSystem.swift");
-  assert.match(buttons, /foregroundStyle\(isEnabled \? LMColor\.onAccent : LMColor\.inkSecondary\)/);
+  assert.match(buttons, /foregroundStyle\(isEnabled \? LMColor\.onAccent : LMColor\.inkPrimary\)/);
+  assert.match(buttons, /isEnabled \? Color\.clear : LMColor\.hairline/);
   assert.match(mac, /Open your circle/);
   assert.match(mac, /\.disabled\(appState\.placement\?\.placement == nil\)/);
   assert.match(mac, /--likeminded-profile-onboarding-step/);
@@ -140,6 +143,21 @@ test("macOS community members search stays fully visible", () => {
   const mac = read("apps/ios-macos/Sources/LikemindedMac/MacScreens.swift");
   assert.match(mac, /TextField\("Search members", text: \$memberSearch\)/);
   assert.match(mac, /frame\(maxWidth: \.infinity, minHeight: 44\)/);
+});
+
+test("iOS Circles AX1 and recap keep last controls clear of chrome", () => {
+  const container = read("apps/ios-macos/Sources/LikemindedApp/Views/Shared/PrototypeComponents.swift");
+  const recap = read("apps/ios-macos/Sources/LikemindedApp/Views/MeetView.swift");
+  assert.match(container, /dynamicTypeSize\.isAccessibilitySize \? 56 : 0/);
+  assert.match(container, /safeAreaPadding\(\.top, 4\)/);
+  assert.match(recap, /safeAreaPadding\(\.bottom, 28\)/);
+});
+
+test("macOS notifications keep the last Activity row unclipped", () => {
+  const mac = read("apps/ios-macos/Sources/LikemindedMac/MacScreens.swift");
+  assert.match(mac, /activityRow\(item\)/);
+  assert.match(mac, /padding\(\.bottom, 36\)/);
+  assert.match(mac, /mac-activity-end/);
 });
 
 test("macOS Circles and Communities keep secondary copy untruncated", () => {
