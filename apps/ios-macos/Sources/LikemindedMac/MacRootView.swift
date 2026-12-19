@@ -95,7 +95,7 @@ struct MacRootView: View {
                     if displayedScreen == .welcome || isCirclesPlacementScreen || usesPinnedChrome {
                         screenContent
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                            .padding(displayedScreen == .welcome ? 0 : 24)
+                            .padding(displayedScreen == .welcome || displayedScreen == .meetVideoCall ? 0 : 24)
                     } else {
                         VStack(spacing: 0) {
                             GeometryReader { proxy in

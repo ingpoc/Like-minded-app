@@ -812,6 +812,8 @@ struct MacScreenView: View {
         HStack(spacing: 22) {
             Button("Chat") { navigate?(.messages) }
                 .buttonStyle(.bordered)
+                .foregroundStyle(Color(red: 0.765, green: 0.804, blue: 0.784))
+                .tint(Color(red: 0.765, green: 0.804, blue: 0.784))
                 // Keep title + label aligned so CUA list-buttons / click-label both resolve.
                 .accessibilityLabel("Chat")
                 .accessibilityHint("Open call chat")
@@ -819,6 +821,8 @@ struct MacScreenView: View {
                 .accessibilityIdentifier("call-chat-shortcut")
             Button("Participants") { callSidePanel = "Participants" }
                 .buttonStyle(.bordered)
+                .foregroundStyle(Color(red: 0.765, green: 0.804, blue: 0.784))
+                .tint(Color(red: 0.765, green: 0.804, blue: 0.784))
                 .accessibilityLabel("Participants")
                 .accessibilityHint("Show call participants")
                 .accessibilityAddTraits(.isButton)
@@ -4437,7 +4441,7 @@ struct MacScreenView: View {
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(.bottom, 24)
         .task {
             if appState.isSignedIn {
@@ -4877,7 +4881,7 @@ struct MacScreenView: View {
             }
             }
         }
-        .frame(width: 780)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     private var profileJoinCircleStepPanel: some View {
