@@ -167,7 +167,8 @@ struct SecondaryActionButton: View {
     var body: some View {
         Label(title, systemImage: systemImage)
             .font(PrototypeTypography.button)
-            .lineLimit(1)
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
             .foregroundStyle(PrototypePalette.ink)
             .padding(.horizontal, 18)
             .padding(.vertical, 16)

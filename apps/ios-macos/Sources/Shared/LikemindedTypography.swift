@@ -71,6 +71,9 @@ enum LikemindedTypography {
     static var title2: Font { LMType.sectionTitle }
     static var title3: Font { LMType.cardTitle }
     static var pageTitle: Font { LMType.screenTitle }
+    /// Tab chrome stays at the 14 pt floor so AX sizes cannot push labels off-screen.
+    static var tabLabel: Font { .system(size: minimumPointSize, weight: .medium) }
+    static var tabIcon: Font { .system(size: 17, weight: .semibold) }
     static var iconSmall: Font { scaled(size: 16, weight: .regular, design: .default, textStyle: .callout) }
     static var icon: Font { scaled(size: 18, weight: .regular, design: .default, textStyle: .body) }
     static var iconLarge: Font { scaled(size: 20, weight: .medium, design: .default, textStyle: .title3) }

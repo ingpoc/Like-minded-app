@@ -273,23 +273,32 @@ struct LMVoiceNotePreview: View {
     }
 }
 
+enum LMAttendeeStackMetrics {
+    static let avatarSize: CGFloat = 36
+    /// 28% overlap keeps a 25–30% stack while leaving each 14 pt monogram fully visible.
+    static let overlapRatio: CGFloat = 0.28
+    static var spacing: CGFloat { -(avatarSize * overlapRatio) }
+    static let ringWidth: CGFloat = 2
+    static var visibleSlice: CGFloat { avatarSize + spacing }
+}
+
 struct LMAttendeeStack: View {
     let names: [String]
     var extraCount: Int = 0
 
     var body: some View {
-        HStack(spacing: -8) {
+        HStack(spacing: LMAttendeeStackMetrics.spacing) {
             ForEach(Array(names.prefix(5).enumerated()), id: \.offset) { _, name in
-                LMMonogramAvatar(name: name, size: 28)
-                    .overlay(Circle().stroke(LMColor.surface, lineWidth: 2))
+                LMMonogramAvatar(name: name, size: LMAttendeeStackMetrics.avatarSize)
+                    .overlay(Circle().stroke(LMColor.surface, lineWidth: LMAttendeeStackMetrics.ringWidth))
             }
             if extraCount > 0 {
                 Text("+\(extraCount)")
                     .font(LMType.label)
                     .foregroundStyle(LMColor.inkPrimary)
-                    .frame(width: 28, height: 28)
+                    .frame(width: LMAttendeeStackMetrics.avatarSize, height: LMAttendeeStackMetrics.avatarSize)
                     .background(LMColor.surfaceMuted, in: Circle())
-                    .overlay(Circle().stroke(LMColor.hairline, lineWidth: 1))
+                    .overlay(Circle().stroke(LMColor.surface, lineWidth: LMAttendeeStackMetrics.ringWidth))
             }
         }
         .accessibilityHidden(true)

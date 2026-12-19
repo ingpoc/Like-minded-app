@@ -160,7 +160,7 @@ struct SoulmatePrototypeView: View {
 
                 if !appState.soulmatePendingSelections.isEmpty {
                     Button { showingSelection = true } label: {
-                        SecondaryActionButton(title: "Choose after your recent meetup", systemImage: "heart.circle")
+                        SecondaryActionButton(title: "Choose later", systemImage: "heart.circle")
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Choose who you connected with")

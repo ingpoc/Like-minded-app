@@ -100,6 +100,7 @@ export LIKEMINDED_VALIDATION_NAME="Gurusharan Gupta"
 | One screen ledger | `npm run ledger:screen -- --platform macos --screen <logical-id> --section flows\|controls\|all` |
 | All open controls (gap) | `npm run ledger:open` / `ledger:stale` |
 | Syntax | `npm run check` |
+| P1 AX1 layout | `npm run test:p1-layout` (source contract plus simulator AX1 probe) |
 | API contract | `npm run smoke:mvp` |
 | Release static | `npm run verify:release-config` |
 | Exported release artifact | `npm run verify:release-candidate -- ios\|macos /path/to/App.app` (platform-specific Store-profile entitlements, exact Google callback, and linked AppIcon resources are checked; macOS may omit false `com.apple.security.get-task-allow`) |

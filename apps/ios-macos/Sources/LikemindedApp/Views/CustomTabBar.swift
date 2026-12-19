@@ -46,13 +46,13 @@ struct CustomTabBar: View {
 
         VStack(spacing: 4) {
             Image(systemName: tab.systemImage)
-                .font(LikemindedTypography.scaled(size: 17, weight: .semibold, design: .default, textStyle: .body))
+                .font(LikemindedTypography.tabIcon)
                 .symbolVariant(isSelected ? .fill : .none)
 
             Text(tab.rawValue)
-                .font(LMType.label)
+                .font(LikemindedTypography.tabLabel)
                 .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+                .minimumScaleFactor(1)
                 .multilineTextAlignment(.center)
         }
         .foregroundStyle(isSelected ? PrototypePalette.accent : PrototypePalette.subink)
