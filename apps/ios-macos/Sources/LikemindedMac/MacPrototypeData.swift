@@ -96,7 +96,7 @@ enum MacPrototypeScreen: String, CaseIterable, Identifiable {
         case .meetOverview: "When you meet."
         case .circlesRoom: "Your circle."
         case .profileEdit: "Who you are."
-        case .chat: "Chats"
+        case .chat: "Messages"
         case .communitiesBrowse: "Explore communities that inspire you."
         case .communityDetail, .circleDetail: "Jazz & Music Community"
         case .meetRecap: "Great meeting!"
@@ -110,7 +110,7 @@ enum MacPrototypeScreen: String, CaseIterable, Identifiable {
         case .messages: "Messages"
         case .notifications: "Notifications"
         case .profileOnboarding: "Let's get to know you better"
-        case .profileSignals: "Your personality signals"
+        case .profileSignals: "What you care about"
         case .settingsSoulmate: "Soulmate settings"
         }
     }
@@ -145,7 +145,7 @@ enum MacPrototypeScreen: String, CaseIterable, Identifiable {
         case .messages: "Your conversations and community threads."
         case .notifications: "Activity from circles, communities, and matches."
         case .profileOnboarding: "A few thoughtful details help us understand your vibe and find your people."
-        case .profileSignals: "Voice-informed inferences you can review and correct."
+        case .profileSignals: "Working interpretations from your interview and choices."
         case .circleDetail: "Analytical - Calm - Curious."
         case .settingsSoulmate: "Configure Soulmate from your Profile settings."
         }

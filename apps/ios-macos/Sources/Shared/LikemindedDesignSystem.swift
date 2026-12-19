@@ -103,7 +103,8 @@ struct LMChip: View {
         Text(text)
             .font(LMType.label)
             .foregroundStyle(isSelected ? LMColor.accent : LMColor.inkPrimary)
-            .lineLimit(1)
+            .lineLimit(2)
+            .minimumScaleFactor(1)
             .padding(.horizontal, 12)
             .frame(minHeight: 32)
             .background(isSelected ? LMColor.accentTint : LMColor.surfaceMuted, in: RoundedRectangle(cornerRadius: LMRadius.chip, style: .continuous))
@@ -128,13 +129,14 @@ struct LMMonogramAvatar: View {
             .frame(width: size, height: size)
             .overlay(
                 Text(initials)
-                    .font(LikemindedTypography.scaled(
+                    .font(.system(
                         size: max(LikemindedTypography.minimumPointSize, size * 0.36),
                         weight: .semibold,
-                        design: .serif,
-                        textStyle: .body
+                        design: .serif
                     ))
                     .foregroundStyle(LMColor.inkPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(1)
             )
             .overlay(Circle().stroke(LMColor.hairline, lineWidth: 1))
             .accessibilityHidden(true)
@@ -288,11 +290,16 @@ enum LMAttendeeStackMetrics {
 }
 
 struct LMAttendeeStack: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let names: [String]
     var extraCount: Int = 0
 
+    private var stackSpacing: CGFloat {
+        dynamicTypeSize.isAccessibilitySize ? 6 : LMAttendeeStackMetrics.spacing
+    }
+
     var body: some View {
-        HStack(spacing: LMAttendeeStackMetrics.spacing) {
+        HStack(spacing: stackSpacing) {
             ForEach(Array(names.prefix(5).enumerated()), id: \.offset) { _, name in
                 LMMonogramAvatar(name: name, size: LMAttendeeStackMetrics.avatarSize)
                     .overlay(Circle().stroke(LMColor.surface, lineWidth: LMAttendeeStackMetrics.ringWidth))

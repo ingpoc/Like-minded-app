@@ -230,13 +230,17 @@ private struct MeetHeroJoinCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center, spacing: 12) {
                 Text("Upcoming meetup")
                     .font(LMType.eyebrow)
                     .tracking(LMType.eyebrowTracking)
                     .foregroundStyle(LMColor.accent)
                     .textCase(.uppercase)
-                Spacer(minLength: 12)
+                    .lineLimit(1)
+                    .minimumScaleFactor(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(1)
+                Spacer(minLength: 8)
                 Text(LikemindedDate.countdownUntil(meeting.scheduledAt))
                     .font(LMType.metric.monospacedDigit())
                     .tracking(LMType.metricTracking)
@@ -602,6 +606,7 @@ struct PastMeetDetailView: View {
             }
             dismiss()
         }
+        .likemindedTabBarHidden()
         .sheet(isPresented: $showingSoulmateSelection) {
             SoulmateSelectionDialog(meetingId: meeting.id)
                 .environmentObject(appState)
@@ -657,14 +662,7 @@ private struct RecapConnectionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Circle()
-                .fill(PrototypePalette.accentSoft)
-                .frame(width: 40, height: 40)
-                .overlay(
-                    Text(String(match.name.prefix(1)))
-                        .font(PrototypeTypography.bodyStrong)
-                        .foregroundStyle(PrototypePalette.accent)
-                )
+            LMMonogramAvatar(name: match.name, size: 40)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(match.name)
@@ -725,72 +723,76 @@ struct GroupVideoCallView: View {
     }
 
     var body: some View {
-        // Pin mute/leave/participants to the bottom overlay so a tall tile grid
-        // (large groupSize) cannot push call controls below the viewport.
-        ZStack(alignment: .bottom) {
-            LMColor.callCanvas.ignoresSafeArea()
+        VStack(spacing: 12) {
+            HStack {
+                Text(isLive ? "● Live" : "Connecting")
+                    .font(LMType.label)
+                    .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
+                    .contentTransition(.opacity)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color(red: 0.141, green: 0.192, blue: 0.173))
+                    .clipShape(Capsule(style: .continuous))
 
-            VStack(spacing: 12) {
-                HStack {
-                    Text(isLive ? "● Live" : "Connecting")
-                        .font(PrototypeTypography.metadata)
-                        .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
-                        .contentTransition(.opacity)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Color(red: 0.141, green: 0.192, blue: 0.173))
-                        .clipShape(Capsule(style: .continuous))
+                Text("\(participantCount) participants")
+                    .font(LMType.label)
+                    .foregroundStyle(LikemindedPalette.inverseText)
+                    .contentTransition(.numericText())
 
-                    Text("\(participantCount) participants")
-                        .font(PrototypeTypography.metadata)
-                        .foregroundStyle(LikemindedPalette.inverseText)
-                        .contentTransition(.numericText())
+                Spacer()
 
-                    Spacer()
+                Image(systemName: "shield.lefthalf.filled")
+                Image(systemName: "ellipsis")
+            }
+            .foregroundStyle(LikemindedPalette.inverseText)
+            .padding(.horizontal, 14)
+            .padding(.top, 12)
 
-                    Image(systemName: "shield.lefthalf.filled")
-                    Image(systemName: "ellipsis")
-                }
-                .foregroundStyle(LikemindedPalette.inverseText)
-                .padding(.horizontal, 14)
-                .padding(.top, 12)
-
-                ScrollView {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 4) {
-                        if liveKitSession.isPrototypeFallback {
-                            ForEach(Array(callParticipants.enumerated()), id: \.offset) { index, name in
-                                VideoTile(
-                                    name: name,
-                                    index: index,
-                                    isHost: name == meeting.hostName
-                                )
-                            }
-                        } else {
-                            VideoTile(name: "You", index: 0)
-                            ForEach(Array(liveKitSession.room.remoteParticipants.values.enumerated()), id: \.element.identity) { index, participant in
-                                VideoTile(name: String(describing: participant.identity), index: index + 1)
-                            }
-                            ForEach(liveKitSession.room.remoteParticipants.count + 1..<max(meeting.groupSize, 1), id: \.self) { index in
-                                VideoTile(name: "Seat \(index + 1)", index: index)
-                            }
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                    if liveKitSession.isPrototypeFallback {
+                        ForEach(Array(callParticipants.enumerated()), id: \.offset) { index, name in
+                            VideoTile(
+                                name: name,
+                                index: index,
+                                isHost: name == meeting.hostName
+                            )
+                        }
+                    } else {
+                        VideoTile(name: "You", index: 0)
+                        ForEach(Array(liveKitSession.room.remoteParticipants.values.enumerated()), id: \.element.identity) { index, participant in
+                            VideoTile(name: String(describing: participant.identity), index: index + 1)
+                        }
+                        ForEach(liveKitSession.room.remoteParticipants.count + 1..<max(meeting.groupSize, 1), id: \.self) { index in
+                            VideoTile(name: "Seat \(index + 1)", index: index)
                         }
                     }
-                    .padding(.horizontal, 10)
-                    .accessibilityLabel("Participant tiles grid")
-                    .accessibilityValue("\(participantCount) participants")
-
-                    if liveKitSession.isPrototypeFallback {
-                        Text("Video room is offline right now — preview mode")
-                            .font(PrototypeTypography.metadata)
-                            .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
-                            .padding(.horizontal, 16)
-                            .padding(.top, 8)
-                    }
                 }
-                .padding(.bottom, 118)
+                .padding(.horizontal, 10)
+                .accessibilityLabel("Participant tiles grid")
+                .accessibilityValue("\(participantCount) participants")
+
+                if liveKitSession.isPrototypeFallback {
+                    Text("Video room is offline right now — preview mode")
+                        .font(LMType.label)
+                        .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                }
             }
 
-            HStack(spacing: 42) {
+            HStack {
+                Spacer()
+                VideoTile(name: "You", index: 0, isSelfPreview: true)
+                    .frame(width: 96, height: 128)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(LikemindedPalette.whiteOverlay(alpha: 0.35), lineWidth: 2))
+                    .accessibilityLabel("You")
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 4)
+
+            HStack(spacing: 28) {
                 Button {
                     Task { await liveKitSession.setMuted(!liveKitSession.isMuted) }
                 } label: {
@@ -823,16 +825,8 @@ struct GroupVideoCallView: View {
             .background(.regularMaterial.opacity(0.78))
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             .padding(.bottom, 22)
-
-            VideoTile(name: "You", index: 0, isSelfPreview: true)
-                .frame(width: 88, height: 118)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(LikemindedPalette.whiteOverlay(alpha: 0.35), lineWidth: 2))
-                .padding(.trailing, 16)
-                .padding(.bottom, 108)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .accessibilityHidden(true)
         }
+        .background(LMColor.callCanvas.ignoresSafeArea())
         .sheet(isPresented: $showingParticipants) {
             NavigationStack {
                 List {

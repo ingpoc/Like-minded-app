@@ -77,7 +77,7 @@ struct MacScrollCanvas<Content: View>: View {
             // Bound the scroller to the space above the cue. An unbounded
             // ScrollView grows with its content and the window clips the
             // last rows under the cue (UI-16).
-            let barHeight: CGFloat = showsCue ? 36 : 0
+            let barHeight: CGFloat = showsCue ? 44 : 0
             let scrollToEnd = ProcessInfo.processInfo.arguments.contains("--likeminded-scroll-end")
             VStack(spacing: 0) {
                 ScrollViewReader { scrollProxy in
@@ -128,9 +128,10 @@ struct MacScrollCue: View {
             Text("Scroll for more")
         }
         .font(MacType.caption)
-        .foregroundStyle(MacPalette.muted)
+        .foregroundStyle(LMColor.inkSecondary)
         .frame(maxWidth: .infinity)
-        .frame(height: 36)
+        .frame(height: 40)
+        .padding(.bottom, 4)
         .background(MacPalette.background)
         .overlay(alignment: .top) {
             Rectangle()
@@ -661,7 +662,7 @@ struct MacAvatar: View {
     var size: CGFloat = 42
 
     var body: some View {
-        LMMonogramAvatar(name: initials, size: size)
+        LMMonogramAvatar(name: initials.uppercased(), size: size)
     }
 }
 
@@ -768,11 +769,20 @@ struct MacWindowChromeHider: NSViewRepresentable {
         DispatchQueue.main.async {
             Self.configure(window: view.window)
         }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            Self.configure(window: view.window)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            Self.configure(window: view.window)
+        }
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
         DispatchQueue.main.async {
+            Self.configure(window: nsView.window)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
             Self.configure(window: nsView.window)
         }
     }

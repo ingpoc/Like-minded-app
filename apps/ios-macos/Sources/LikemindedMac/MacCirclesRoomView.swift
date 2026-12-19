@@ -121,9 +121,10 @@ struct MacCirclesRoomView: View {
 
     private func placedLayout(_ placement: CirclePlacement) -> some View {
         VStack(alignment: .leading, spacing: 22) {
-            Text("Your circle.")
-                .font(MacType.title)
-                .foregroundStyle(MacPalette.ink)
+            Text("Circles")
+                .font(LMType.screenTitle)
+                .tracking(LMType.screenTitleTracking)
+                .foregroundStyle(LMColor.inkPrimary)
 
             HStack(alignment: .top, spacing: 28) {
                 VStack(alignment: .leading, spacing: 16) {
@@ -147,33 +148,41 @@ struct MacCirclesRoomView: View {
                 .font(MacType.eyebrow)
                 .foregroundStyle(MacPalette.muted)
 
-            HStack(alignment: .center, spacing: 20) {
-                DoodleCircleMark(circleId: circle.id, size: 132)
+            VStack(alignment: .leading, spacing: 12) {
+                Text(circle.name)
+                    .font(LMType.sectionTitle)
+                    .tracking(LMType.sectionTitleTracking)
+                    .foregroundStyle(LMColor.inkPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Bi-weekly · \(memberCount(circle)) members")
+                    .font(LMType.secondary)
+                    .foregroundStyle(LMColor.inkSecondary)
+                Text(circle.placementReason)
+                    .font(LMType.body)
+                    .foregroundStyle(LMColor.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(circle.name)
-                        .font(MacType.cardTitle)
-                        .foregroundStyle(MacPalette.ink)
-                    Label("\(memberCount(circle)) members", systemImage: "person.2")
-                        .font(MacType.small)
-                        .foregroundStyle(MacPalette.muted)
-                    Text(circle.placementReason)
-                        .font(MacType.body)
-                        .foregroundStyle(MacPalette.muted)
-                        .italic()
-                        .fixedSize(horizontal: false, vertical: true)
+                tagPills(for: circle)
 
-                    tagPills(for: circle)
-
-                    Button("Enter \(circle.name)") {
-                        openCircleDetail(circle)
-                    }
-                    .buttonStyle(MacPrimaryButtonStyle())
-                    .accessibilityLabel("Enter \(circle.name)")
-                    .accessibilityIdentifier("hero-circle-macos")
+                HStack(spacing: 12) {
+                    LMAttendeeStack(names: ["Priya Shah", "Gurusharan Gupta", "Meera Iyer", "Arjun Nair"])
+                    Spacer()
+                    Text("Sunday 7pm")
+                        .font(LMType.label)
+                        .foregroundStyle(LMColor.accent)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 32)
+                        .background(LMColor.accentTint, in: Capsule())
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Button("Enter \(circle.name)") {
+                    openCircleDetail(circle)
+                }
+                .buttonStyle(MacPrimaryButtonStyle())
+                .accessibilityLabel("Enter \(circle.name)")
+                .accessibilityIdentifier("hero-circle-macos")
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(22)
             .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(
@@ -196,7 +205,7 @@ struct MacCirclesRoomView: View {
                 Text(circleConcernStatus ?? "Ask for a placement refresh when the circle feels off.")
                     .font(MacType.small)
                     .foregroundStyle(MacPalette.muted)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(circleConcernStatus ?? "Ask for a placement refresh when the circle feels off.")
             }
             Spacer(minLength: 8)
@@ -255,18 +264,18 @@ struct MacCirclesRoomView: View {
             openCircleDetail(circle)
         } label: {
             VStack(alignment: .leading, spacing: 12) {
-                DoodleCircleMark(circleId: circle.id, size: 64)
+                LMAttendeeStack(names: ["Priya Shah", "Meera Iyer", "Arjun Nair"])
                 Text(circle.name)
-                    .font(MacType.smallSerif)
-                    .foregroundStyle(MacPalette.ink)
-                    .lineLimit(2)
-                Label("\(memberCount(circle)) members", systemImage: "person.2")
-                    .font(MacType.small)
-                    .foregroundStyle(MacPalette.muted)
+                    .font(LMType.sectionTitle)
+                    .tracking(LMType.sectionTitleTracking)
+                    .foregroundStyle(LMColor.inkPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Bi-weekly · \(memberCount(circle)) members")
+                    .font(LMType.label)
+                    .foregroundStyle(LMColor.inkSecondary)
                 Text(circle.shortPromise.isEmpty ? circle.placementReason : circle.shortPromise)
-                    .font(MacType.small)
-                    .foregroundStyle(MacPalette.muted)
-                    .lineLimit(3)
+                    .font(LMType.secondary)
+                    .foregroundStyle(LMColor.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack {
@@ -336,7 +345,7 @@ struct MacCirclesRoomView: View {
 
     private func circleTypeCard(_ circle: PlacementCircle, muted: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            DoodleCircleMark(circleId: circle.id, size: 52)
+            LMMonogramAvatar(name: circle.name, size: 40)
             Text(circle.name)
                 .font(MacType.button)
                 .foregroundStyle(MacPalette.ink)
@@ -360,9 +369,8 @@ struct MacCirclesRoomView: View {
     }
 
     private func placeholderTypeCard(index: Int, muted: Bool) -> some View {
-        let ids = ["reflective-builders", "longform-thinkers", "gentle-romantics"]
         return VStack(alignment: .leading, spacing: 10) {
-            DoodleCircleMark(circleId: ids[index % ids.count], size: 52)
+            LMMonogramAvatar(name: ["Open Hearts", "Thinkers", "Visionaries"][index % 3], size: 40)
                 .opacity(muted ? 0.65 : 1)
             Text(["Open Hearts", "Thinkers", "Visionaries"][index % 3])
                 .font(MacType.button)

@@ -30,6 +30,10 @@ struct NotificationsView: View {
                 }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
+                        Text("Notifications")
+                            .font(LMType.screenTitle)
+                            .tracking(LMType.screenTitleTracking)
+                            .foregroundStyle(LMColor.inkPrimary)
                         if appState.notifications.isEmpty && appState.activityItems.isEmpty {
                             emptyState
                         } else {
@@ -38,6 +42,7 @@ struct NotificationsView: View {
                         }
                     }
                     .padding(20)
+                    .padding(.bottom, 120)
                 }
             }
             .background(PrototypePalette.background.ignoresSafeArea())
@@ -49,13 +54,13 @@ struct NotificationsView: View {
                         appState.markNotificationsRead()
                         statusMessage = "All notifications marked read."
                     }
-                    .foregroundStyle(PrototypePalette.accent)
+                    .foregroundStyle(LMColor.accent)
                     .accessibilityIdentifier("mark-all-read")
                     .accessibilityLabel("Mark all notifications as read")
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Done") { closeNotifications() }
-                        .foregroundStyle(PrototypePalette.accent)
+                        .foregroundStyle(LMColor.accent)
                         .accessibilityIdentifier("done")
                         .accessibilityLabel("Done")
                 }
@@ -87,10 +92,6 @@ struct NotificationsView: View {
 
     private var notificationsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("NOTIFICATIONS")
-                .font(PrototypeTypography.eyebrow)
-                .foregroundStyle(PrototypePalette.accent)
-
             filterPills(selection: $notificationFilter, options: ["All", "Unread", "Mentions"], group: "notifications")
 
             if filteredNotifications.isEmpty {
@@ -239,6 +240,7 @@ struct NotificationsView: View {
 
     private func notificationSectionLabel(for iso: String?) -> String {
         guard let date = LikemindedDate.parse(iso) else { return "Earlier" }
+        if date > Date() { return "Today" }
         if Calendar.current.isDateInToday(date) { return "Today" }
         if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
         return "Earlier"
@@ -413,6 +415,7 @@ private enum NotificationTimeLabel {
     static func text(for iso: String) -> String {
         guard let date = LikemindedDate.parse(iso) else { return LikemindedDate.short(iso) }
         let seconds = Int(Date().timeIntervalSince(date))
+        if seconds < 0 { return LikemindedDate.short(iso) }
         if seconds < 60 { return "Now" }
         if seconds < 3600 { return "\(max(1, seconds / 60))m ago" }
         if seconds < 86_400 { return "\(max(1, seconds / 3600))h ago" }

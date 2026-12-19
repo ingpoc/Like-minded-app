@@ -15,46 +15,46 @@ struct CircleCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(circle.fitLabel)
-                    .font(PrototypeTypography.metadata)
-                    .foregroundStyle(LikemindedPalette.inverseText)
+                    .font(LMType.label)
+                    .foregroundStyle(LMColor.accent)
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(PrototypePalette.coverPill)
-                    .clipShape(Capsule(style: .continuous))
+                    .frame(minHeight: 32)
+                    .background(LMColor.accentTint, in: Capsule())
                 Spacer()
             }
 
-            Spacer()
-
             Text(show.name)
-                .font(PrototypeTypography.sectionTitle)
-                .foregroundStyle(LikemindedPalette.inverseText)
+                .font(LMType.sectionTitle)
+                .tracking(LMType.sectionTitleTracking)
+                .foregroundStyle(LMColor.inkPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(show.subtitle)
-                .font(PrototypeTypography.metadata)
-                .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.86))
+                .font(LMType.secondary)
+                .foregroundStyle(LMColor.inkSecondary)
                 .lineLimit(2)
 
             HStack(spacing: 6) {
-                ForEach(show.tags.prefix(2), id: \.self) { theme in
-                    Text(theme)
-                        .font(PrototypeTypography.metadata)
-                        .foregroundStyle(LikemindedPalette.inverseText)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 5)
-                        .background(PrototypePalette.coverPill)
-                        .clipShape(Capsule(style: .continuous))
+                ForEach(show.tags.prefix(3), id: \.self) { theme in
+                    LMChip(text: theme)
                 }
             }
 
-            Text("\(show.members) members")
-                .font(PrototypeTypography.metadata)
-                .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.90))
+            HStack(spacing: 12) {
+                LMAttendeeStack(names: ["Priya Shah", "Gurusharan Gupta", "Meera Iyer"])
+                Spacer(minLength: 8)
+                Text("Bi-weekly · \(show.members) members")
+                    .font(LMType.label)
+                    .foregroundStyle(LMColor.inkSecondary)
+                    .lineLimit(1)
+            }
         }
-        .padding(14)
+        .padding(16)
         .containerRelativeFrame(.horizontal, count: 1, spacing: 10)
-        .frame(height: 190, alignment: .leading)
-        .background(PrototypePalette.roomGradient(tone))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .frame(minHeight: 190, alignment: .leading)
+        .background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous)
+                .stroke(LMColor.hairline, lineWidth: 1)
+        )
     }
 }

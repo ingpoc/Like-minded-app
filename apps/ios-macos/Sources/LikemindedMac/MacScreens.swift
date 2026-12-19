@@ -229,11 +229,29 @@ struct MacScreenView: View {
 
     private static func initialProfileOnboardingStep() -> Int {
         #if DEBUG
+        if let forced = forcedProfileOnboardingStep() {
+            return forced
+        }
         if ProcessInfo.processInfo.arguments.contains("--likeminded-dev-profile-empty") {
             return 2
         }
         #endif
         return 1
+    }
+
+    private static func forcedProfileOnboardingStep() -> Int? {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard let index = args.firstIndex(of: "--likeminded-profile-onboarding-step"),
+              args.indices.contains(index + 1),
+              let step = Int(args[index + 1]),
+              (1...3).contains(step) else {
+            return nil
+        }
+        return step
+        #else
+        return nil
+        #endif
     }
     @State private var soulmatePrefsStatus: String?
     @State private var isSavingSoulmatePrefs = false
@@ -401,7 +419,7 @@ struct MacScreenView: View {
         case .circlesRoom:
             MacCirclesRoomView(appState: appState, navigate: navigate)
         case .profileEdit: profileEdit
-        case .chat: chat(title: "Chats", compact: false)
+        case .chat: chat(title: "Messages", compact: false)
         case .communitiesBrowse: communitiesBrowse
         case .communityDetail: communityDetail(memberMode: false)
         case .meetRecap: meetRecap
@@ -739,7 +757,9 @@ struct MacScreenView: View {
                             .font(MacType.button)
                         Text("Be present, be kind, and listen with an open heart.")
                             .font(MacType.small)
-                            .foregroundStyle(MacPalette.muted)
+                            .foregroundStyle(LMColor.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(3)
                     }
                 }
                 .frame(width: 330)
@@ -1683,39 +1703,34 @@ struct MacScreenView: View {
         _ community: Community,
         display: (name: String, summary: String, members: Int)
     ) -> some View {
-        VStack(spacing: 0) {
-            ZStack(alignment: .bottomLeading) {
-                DoodleCover(
-                    assetName: DoodleArt.community(community.id),
-                    height: 140,
-                    cornerRadius: 0,
-                    scrimStyle: .bottomBand
-                )
-                Text(display.name)
-                    .font(MacType.coverTitleSmall)
-                    .foregroundStyle(LikemindedPalette.inverseText)
-                    .doodleOverlayText()
-                    .padding(16)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 140)
-
-            VStack(alignment: .leading, spacing: 12) {
-                Text(display.summary)
-                    .font(MacType.small)
-                    .foregroundStyle(MacPalette.muted)
-                    .lineLimit(2)
-                HStack {
-                    Text("\(display.members) members")
-                        .font(MacType.small)
-                        .foregroundStyle(MacPalette.muted)
-                    Spacer()
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(LMColor.accentTint)
+                    .frame(width: 48, height: 48)
+                    .overlay(LMMonogramAvatar(name: display.name, size: 32))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(display.name)
+                        .font(LMType.sectionTitle)
+                        .tracking(LMType.sectionTitleTracking)
+                        .foregroundStyle(LMColor.inkPrimary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(display.summary)
+                        .font(LMType.secondary)
+                        .foregroundStyle(LMColor.inkSecondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(.trailing, 72)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(MacPalette.surface)
+            Text("\(display.members) members")
+                .font(LMType.label)
+                .foregroundStyle(LMColor.inkSecondary)
         }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LMColor.surface)
         .frame(maxWidth: .infinity, alignment: .top)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(MacPalette.line, lineWidth: 1))
@@ -2454,8 +2469,7 @@ struct MacScreenView: View {
                 }
                 ForEach(connectedPeople) { match in
                     HStack(spacing: 12) {
-                        MacAvatar(initials: String(match.name.prefix(1)))
-                            .frame(width: 32, height: 32)
+                        LMMonogramAvatar(name: match.name, size: 40)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(match.name)
                                 .font(MacType.button)
@@ -2517,7 +2531,7 @@ struct MacScreenView: View {
                     MacPanel {
                         VStack(alignment: .leading, spacing: 12) {
                             HStack(alignment: .firstTextBaseline) {
-                                Text("Voice-informed signals")
+                                Text("What you care about")
                                     .font(MacType.section)
                                     .foregroundStyle(MacPalette.ink)
                                 Spacer()
@@ -3471,7 +3485,7 @@ struct MacScreenView: View {
                 .font(MacType.section)
                 .foregroundStyle(MacPalette.ink)
 
-            HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(MacPalette.muted)
@@ -3481,7 +3495,7 @@ struct MacScreenView: View {
                         .accessibilityLabel("Search members")
                 }
                 .padding(10)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(MacPalette.line, lineWidth: 1))
 
@@ -3494,6 +3508,7 @@ struct MacScreenView: View {
                         .accessibilityLabel("\(filter) members filter")
                         .accessibilityValue(memberActivityFilter == filter ? "Selected" : "Not selected")
                     }
+                    Spacer(minLength: 8)
                 }
 
                 Text("\(rosterCount) member\(rosterCount == 1 ? "" : "s")")
@@ -4228,6 +4243,7 @@ struct MacScreenView: View {
 
     private func notificationSectionLabel(for iso: String?) -> String {
         guard let date = LikemindedDate.parse(iso) else { return "Earlier" }
+        if date > Date() { return "Today" }
         if Calendar.current.isDateInToday(date) { return "Today" }
         if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
         return "Earlier"
@@ -4398,13 +4414,16 @@ struct MacScreenView: View {
             .frame(maxWidth: 640, alignment: .topLeading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(minWidth: MacWindowMetrics.minWidth - 220, minHeight: MacWindowMetrics.minHeight - 48)
         .padding(.bottom, 24)
         .task {
             if appState.isSignedIn {
                 await appState.loadCurrentProfile()
                 seedProfileDraftsFromAppState()
                 await appState.loadCurrentPlacement()
-                if shouldHoldProfileInterviewStep {
+                if let forced = Self.forcedProfileOnboardingStep() {
+                    profileOnboardingStep = forced
+                } else if shouldHoldProfileInterviewStep {
                     profileOnboardingStep = 2
                 } else if ProcessInfo.processInfo.arguments.contains("--likeminded-force-onboarding") {
                     profileOnboardingStep = 1
@@ -4422,7 +4441,9 @@ struct MacScreenView: View {
                     await appState.loadCurrentProfile()
                     seedProfileDraftsFromAppState()
                     await appState.loadCurrentPlacement()
-                    if shouldHoldProfileInterviewStep {
+                    if let forced = Self.forcedProfileOnboardingStep() {
+                        profileOnboardingStep = forced
+                    } else if shouldHoldProfileInterviewStep {
                         profileOnboardingStep = 2
                     } else if ProcessInfo.processInfo.arguments.contains("--likeminded-force-onboarding") {
                         profileOnboardingStep = 1
@@ -4440,7 +4461,9 @@ struct MacScreenView: View {
         }
         .task(id: screen) {
             guard screen == .profileOnboarding else { return }
-            if ProcessInfo.processInfo.arguments.contains("--likeminded-dev-profile-empty")
+            if let forced = Self.forcedProfileOnboardingStep() {
+                profileOnboardingStep = forced
+            } else if ProcessInfo.processInfo.arguments.contains("--likeminded-dev-profile-empty")
                 || MacAppState.devProfileEmptyPreview {
                 profileOnboardingStep = 2
             } else if ProcessInfo.processInfo.arguments.contains("--likeminded-force-onboarding") {
@@ -4479,7 +4502,7 @@ struct MacScreenView: View {
                 label: "Where are you based?",
                 text: $draftProfileCity,
                 prompt: "City",
-                trailingIcon: "mappin.and.ellipse"
+                trailingIcon: "mappin"
             )
             .onChange(of: draftProfileCity) { _, value in
                 if value.count > 80 { draftProfileCity = String(value.prefix(80)) }
@@ -4872,10 +4895,10 @@ struct MacScreenView: View {
             Button("Open your circle") {
                 navigate?(.circlesRoom)
             }
-            .buttonStyle(MacPrimaryButtonStyle())
-            .tint(MacPalette.accent)
+            .buttonStyle(LMPrimaryButtonStyle())
             .accessibilityLabel("Open your assigned circle")
             .disabled(appState.placement?.placement == nil)
+            .opacity(1)
         }
         .frame(width: 450)
         .task {
@@ -4993,7 +5016,10 @@ struct MacScreenView: View {
                 if let trailingIcon {
                     Image(systemName: trailingIcon)
                         .font(MacType.body)
-                        .foregroundStyle(MacPalette.muted)
+                        .foregroundStyle(LMColor.inkSecondary)
+                        .frame(width: 20, height: 20)
+                        .padding(.trailing, 2)
+                        .accessibilityHidden(true)
                 }
             }
             .padding(12)

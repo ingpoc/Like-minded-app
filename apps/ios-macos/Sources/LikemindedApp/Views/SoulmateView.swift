@@ -678,12 +678,35 @@ struct ConversationListView: View {
     let matches: [SoulmateMatch]
 
     var body: some View {
-        ScreenContainer(title: "Chats", subtitle: "Recent conversations.") {
+        ScreenContainer(title: "Messages", subtitle: "Messages") {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(LMColor.inkTertiary)
+                Text("Search messages")
+                    .font(LMType.body)
+                    .foregroundStyle(LMColor.inkTertiary)
+                Spacer()
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 44)
+            .background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.input, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: LMRadius.input, style: .continuous)
+                    .stroke(LMColor.hairline, lineWidth: 1)
+            )
+            .accessibilityLabel("Search messages")
+
             if matches.isEmpty {
                 Text("No conversations yet. Mutual matches appear here after meetups.")
-                    .font(PrototypeTypography.body)
-                    .foregroundStyle(PrototypePalette.subink)
-            } else {
+                    .font(LMType.body)
+                    .foregroundStyle(LMColor.inkSecondary)
+            } else if matches.count < 3 {
+                Text("Mutual matches appear here after meetups.")
+                    .font(LMType.secondary)
+                    .foregroundStyle(LMColor.inkSecondary)
+            }
+
+            if !matches.isEmpty {
                 LazyVStack(spacing: 12) {
                     ForEach(matches) { match in
                         NavigationLink {
@@ -741,14 +764,7 @@ private struct ConversationListRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Circle()
-                .fill(PrototypePalette.accentSoft)
-                .frame(width: 46, height: 46)
-                .overlay(
-                    Text(String(displayName.prefix(1)))
-                        .font(PrototypeTypography.bodyStrong)
-                        .foregroundStyle(PrototypePalette.accent)
-                )
+            LMMonogramAvatar(name: displayName, size: 40)
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
@@ -810,18 +826,13 @@ struct ChatView: View {
                     }
                 }
                 .padding(20)
+                .padding(.bottom, 12)
             }
+            .defaultScrollAnchor(.bottom)
             .background(PrototypePalette.background)
 
             HStack(alignment: .bottom, spacing: 10) {
-                TextField("Message \(partnerName)...", text: $draft, axis: .vertical)
-                    .lineLimit(1...4)
-                    .font(PrototypeTypography.body)
-                    .padding(12)
-                    .background(PrototypePalette.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .accessibilityLabel("Message input")
-
+                chatComposerField
                 Button {
                     Task { await send() }
                 } label: {
@@ -833,16 +844,22 @@ struct ChatView: View {
                 .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .padding(16)
-            .padding(.bottom, 96)
-            .background(.regularMaterial)
+            .background(LMColor.surface)
         }
         .navigationTitle(partnerName)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.visible, for: .navigationBar)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                PrototypeBackButton(label: "Back")
+            }
             ToolbarItem(placement: .principal) {
                 Text(partnerName)
                     .font(LMType.cardTitle)
-                    .foregroundStyle(PrototypePalette.ink)
+                    .foregroundStyle(LMColor.inkPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(1)
             }
         }
         .likemindedTabBarHidden()
@@ -853,6 +870,7 @@ struct ChatView: View {
                     showCallSheet = true
                 } label: {
                     Image(systemName: "phone")
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Voice call")
                 .accessibilityIdentifier("voice-call-header")
@@ -862,6 +880,7 @@ struct ChatView: View {
                     showCallSheet = true
                 } label: {
                     Image(systemName: "video")
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Video call")
                 .accessibilityIdentifier("video-call-header")
@@ -870,6 +889,7 @@ struct ChatView: View {
                     showConversationInfo = true
                 } label: {
                     Image(systemName: "info.circle")
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Conversation info")
                 .accessibilityIdentifier("conversation-info-header")
@@ -938,6 +958,22 @@ struct ChatView: View {
         }
     }
 
+    private var chatComposerField: some View {
+        let placeholder = "Message \(partnerName)…"
+        return TextField(placeholder, text: $draft, prompt: Text(placeholder).foregroundStyle(LMColor.inkTertiary), axis: .vertical)
+            .lineLimit(1...4)
+            .font(LMType.body)
+            .foregroundStyle(LMColor.inkPrimary)
+            .padding(12)
+            .background(LMColor.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(LMColor.hairline, lineWidth: 1)
+            )
+            .accessibilityLabel("Message input")
+    }
+
     private func isOutgoing(_ message: ChatMessage) -> Bool {
         #if DEBUG
         if IOSChatFixtures.isActive, match.matchId.hasPrefix("fixture-") {
@@ -1000,13 +1036,14 @@ private struct MessageBubble: View {
         HStack {
             if isOutgoing { Spacer(minLength: 48) }
             Text(message.text)
-                .font(PrototypeTypography.body)
-                .foregroundStyle(isOutgoing ? LikemindedPalette.inverseText : PrototypePalette.ink)
+                .font(LMType.body)
+                .foregroundStyle(isOutgoing ? LMColor.onAccent : LMColor.inkPrimary)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(isOutgoing ? PrototypePalette.accent : PrototypePalette.surface)
+                .background(isOutgoing ? LMColor.accent : LMColor.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .frame(maxWidth: 260, alignment: isOutgoing ? .trailing : .leading)
+                .frame(maxWidth: .infinity, alignment: isOutgoing ? .trailing : .leading)
             if !isOutgoing { Spacer(minLength: 48) }
         }
     }

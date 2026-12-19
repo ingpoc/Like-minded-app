@@ -156,13 +156,15 @@ struct VoiceProfileView: View {
         let summary = appState.slice?.profile.reflection.summary
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 14) {
-                DoodlePortrait(assetName: "", size: 76, displayName: name)
+                LMMonogramAvatar(name: name, size: 80)
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 5) {
                     Text(name)
-                        .font(PrototypeTypography.sectionTitle)
-                        .foregroundStyle(PrototypePalette.ink)
+                        .font(LMType.sectionTitle)
+                        .tracking(LMType.sectionTitleTracking)
+                        .foregroundStyle(LMColor.inkPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                     Label(location, systemImage: "mappin")
                         .font(PrototypeTypography.metadata)
                         .foregroundStyle(PrototypePalette.subink)
@@ -321,7 +323,7 @@ struct VoiceProfileView: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Voice-informed signals")
+                    Text("What you care about")
                         .font(PrototypeTypography.sectionTitle)
                         .foregroundStyle(PrototypePalette.ink)
                     Spacer(minLength: 12)
@@ -398,39 +400,30 @@ private struct ProfileVoiceEmptyCard: View {
     var onStartVoice: () -> Void = {}
 
     var body: some View {
-        VStack(spacing: 26) {
-            VoiceListeningCard()
-                .padding(.top, 8)
-
+        VStack(spacing: 20) {
             VStack(spacing: 12) {
-                Text("Voice profile".uppercased())
-                    .font(PrototypeTypography.eyebrow)
-                    .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.78))
-
-                Text("Tell me how\nyou connect.")
-                    .font(PrototypeTypography.hero)
-                    .foregroundStyle(LikemindedPalette.inverseText)
+                Text("Introduce yourself in two minutes")
+                    .font(LMType.screenTitle)
+                    .tracking(LMType.screenTitleTracking)
+                    .foregroundStyle(LMColor.inkPrimary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                Text("Speak naturally. The profile updates as you talk.")
-                    .font(PrototypeTypography.body)
-                    .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.88))
+                Text("A short voice note is enough. Nothing is shared without your say.")
+                    .font(LMType.body)
+                    .foregroundStyle(LMColor.inkSecondary)
                     .multilineTextAlignment(.center)
-                    .frame(maxWidth: 260)
+                    .frame(maxWidth: 280)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Button(action: onStartVoice) {
-                Label(
-                    isLoading ? "Opening voice profile" : "Start voice profile",
-                    systemImage: "waveform"
-                )
-                .font(PrototypeTypography.button)
-                .foregroundStyle(PrototypePalette.ink)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .background(PrototypePalette.surface)
-                .clipShape(Capsule(style: .continuous))
-                .contentTransition(.opacity)
+                Text(isLoading ? "Opening voice profile" : "Record voice intro")
+                    .font(LMType.button)
+                    .foregroundStyle(LMColor.onAccent)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(LMColor.accent, in: RoundedRectangle(cornerRadius: LMRadius.button, style: .continuous))
+                    .contentTransition(.opacity)
             }
             .buttonStyle(.plain)
             .disabled(isLoading)
@@ -438,8 +431,11 @@ private struct ProfileVoiceEmptyCard: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity)
-        .background(PrototypePalette.roomGradient(0))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous)
+                .stroke(LMColor.hairline, lineWidth: 1)
+        )
     }
 }
 
@@ -1121,8 +1117,8 @@ struct ProfileSignalsView: View {
 
     var body: some View {
         ScreenContainer(
-            title: "Private signals",
-            subtitle: "What Likeminded understood.",
+            title: "What you care about",
+            subtitle: "What you care about",
             caption: "Working interpretations from your voice and choices. They guide private suggestions, are not shown to other people, and can change when you update your profile."
         ) {
             LazyVGrid(columns: signalColumns, spacing: 10) {

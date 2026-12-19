@@ -21,7 +21,8 @@ test("Meet monogram stacks keep 25-30% overlap and a 2 pt surface ring", () => {
   assert.equal(ring, 2);
   const visible = size * (1 - overlap);
   assert.ok(visible >= 28, `visible slice ${visible} is too tight for 14 pt initials`);
-  assert.match(source, /HStack\(spacing: LMAttendeeStackMetrics\.spacing\)/);
+  assert.match(source, /dynamicTypeSize\.isAccessibilitySize \? 6 : LMAttendeeStackMetrics\.spacing/);
+  assert.match(source, /HStack\(spacing: stackSpacing\)/);
   assert.match(source, /stroke\(LMColor\.surface, lineWidth: LMAttendeeStackMetrics\.ringWidth\)/);
   assert.doesNotMatch(source, /HStack\(spacing: -8\)/);
 });

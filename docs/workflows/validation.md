@@ -101,6 +101,7 @@ export LIKEMINDED_VALIDATION_NAME="Gurusharan Gupta"
 | All open controls (gap) | `npm run ledger:open` / `ledger:stale` |
 | Syntax | `npm run check` |
 | P1 AX1 layout | `npm run test:p1-layout` (source contract plus simulator AX1 probe) |
+| P2 layout | `npm run test:p2-layout` (P2 source contract plus AX1 overflow/truncation probe) |
 | API contract | `npm run smoke:mvp` |
 | Release static | `npm run verify:release-config` |
 | Exported release artifact | `npm run verify:release-candidate -- ios\|macos /path/to/App.app` (platform-specific Store-profile entitlements, exact Google callback, and linked AppIcon resources are checked; macOS may omit false `com.apple.security.get-task-allow`) |
@@ -273,8 +274,8 @@ Circle Detail interactions are exact-flow Computer proofs. A screen capture neve
 
 Profile, Signals, Soulmate, and Settings captures are snapshot-only. Redesigned journeys are owned by exact testing-ledger cards and bundled Computer proof:
 
-- Profile evidence scope must show `Voice-informed signals`, the exact inference disclaimer, `Why this placement`, and the exact placement disclaimer. The signals summarize interview/activity evidence; placement reasons explain circle placement and are not proof of each personality inference.
-- `profile-populated/review-signals` must open the Signals screen and expose `Done`; `profile-populated/re-interview` must open `AI profile interview`; `profile-signals/done` must return to Profile and expose `Voice-informed signals`.
+- Profile evidence scope must show `What you care about`, the exact inference disclaimer, `Why this placement`, and the exact placement disclaimer. The signals summarize interview/activity evidence; placement reasons explain circle placement and are not proof of each personality inference.
+- `profile-populated/review-signals` must open the Signals screen and expose `Done`; `profile-populated/re-interview` must open `AI profile interview`; `profile-signals/done` must return to Profile and expose `What you care about`.
 - Soulmate is a mutual-match MVP, not a browse/feed fixture. `soulmate-discover/soulmate-real-roster` starts at `This week’s introduction`, opens one exact backend match, then requires `Mutual match`, the mutual-selection explanation, the selected person, and truthful interests or unavailable state. `soulmate-overview/save-introduction` must prove `Keep for later` → `Saved for later` with the same person still named → `Show introduction` restoring that person; no refresh/feed control belongs on the destination.
 - `soulmate-match/match-back-to-soulmate` must return to `Your mutual matches`. `soulmate-match/message` must preserve the selected match name and open `Open conversation with <same name>`; a generic Messages destination is insufficient.
 - `settings/settings-discovery-details` must show the saved-but-not-enforced disclaimer, select `Circles only`, `Circles and communities`, and `Mutual matches only`, set the inclusive age bounds to 18–80, save, and require authenticated API readback with `ageMin=18`, `ageMax=80`, and `visibility=matches_only` before stamping with `api-persist`.

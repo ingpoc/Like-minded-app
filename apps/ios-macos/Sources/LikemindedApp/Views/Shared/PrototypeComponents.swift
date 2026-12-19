@@ -79,9 +79,10 @@ struct ScreenContainer<Content: View, TrailingHeader: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.top, 28)
-            .padding(.bottom, 180)
+            .padding(.bottom, 120)
         }
         .contentMargins(.top, 12, for: .scrollContent)
+        .contentMargins(.bottom, 120, for: .scrollContent)
         .background {
             PrototypePalette.background.ignoresSafeArea()
         }

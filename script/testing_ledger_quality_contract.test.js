@@ -415,7 +415,7 @@ test("Profile uses deliberate mobile disclosure and keeps Review signals with it
   assert.match(livingProfile, /\.prefix\(2\)/);
   assert.match(livingProfile, /Button\("Review all"\)/);
   assert.doesNotMatch(livingProfile, /ScrollView\(\.horizontal/);
-  assert.ok(livingProfile.indexOf('Text("Why this placement")') < livingProfile.indexOf('Text("Voice-informed signals")'));
+  assert.ok(livingProfile.indexOf('Text("Why this placement")') < livingProfile.indexOf('Text("What you care about")'));
   assert.match(livingProfile, /Context for your circle—not proof of personality\./);
   assert.doesNotMatch(ios, /Voice profile active/);
   assert.match(shared, /struct FlexibleTagLayout[\s\S]*FlowLayout\(spacing: 8\)/);
@@ -425,7 +425,7 @@ test("Profile uses deliberate mobile disclosure and keeps Review signals with it
     path.join(root, "apps/ios-macos/Sources/LikemindedMac/MacScreens.swift"),
     "utf8"
   );
-  const signals = mac.indexOf('Text("Voice-informed signals")');
+  const signals = mac.indexOf('Text("What you care about")');
   const review = mac.indexOf('Button("Review signals")', signals);
   const placement = mac.indexOf('Text("Why this placement")', signals);
   assert.ok(signals >= 0 && review > signals && review < placement);
@@ -457,7 +457,7 @@ test("Profile ledger follows the current progressive-disclosure design", () => {
   }
   assert.match(proof, /profile-populated\/review-signals\)/);
   assert.match(proof, /ios_scroll_label_into_safe_band "Review signals" 10/);
-  assert.match(proof, /ios_scroll_label_into_safe_band "Voice-informed signals" 10/);
+  assert.match(proof, /ios_scroll_label_into_safe_band "What you care about" 10/);
   assert.match(proof, /ios_scroll_label_into_safe_band "Startups"/);
   assert.match(proof, /profile-populated-interests\.png/);
   assert.doesNotMatch(proof, /Communication, Energy, Trust/);

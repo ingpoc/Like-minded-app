@@ -112,11 +112,12 @@ struct CirclesPrototypeView: View {
 
     var body: some View {
         NavigationStack {
-            ScreenContainer(title: "Circles", subtitle: "Your circle.", caption: "Placed from your interview.") {
+            ScreenContainer(title: "Circles", subtitle: "Circles", caption: "Small tables, placed from your interview.") {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Your circle".uppercased())
-                        .font(PrototypeTypography.eyebrow)
-                        .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.86))
+                        .font(LMType.eyebrow)
+                        .tracking(LMType.eyebrowTracking)
+                        .foregroundStyle(LMColor.inkSecondary)
 
                     Button {
                         selectedCircle = placement.primaryCircle
@@ -279,51 +280,48 @@ private struct CircleHeroCard: View {
     let display: (name: String, subtitle: String, tags: [String], members: Int)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Spacer()
-                Label("High fit", systemImage: "sparkle")
-                    .font(PrototypeTypography.metadata)
-                    .foregroundStyle(LikemindedPalette.inverseText)
+                Text("High fit")
+                    .font(LMType.label)
+                    .foregroundStyle(LMColor.accent)
                     .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(LikemindedPalette.whiteOverlay(alpha: 0.12))
-                    .clipShape(Capsule(style: .continuous))
-                    .overlay(Capsule(style: .continuous).stroke(LikemindedPalette.whiteOverlay(alpha: 0.38), lineWidth: 1))
+                    .frame(minHeight: 32)
+                    .background(LMColor.accentTint, in: Capsule())
+                Spacer()
             }
 
             Text(display.name)
-                .font(PrototypeTypography.hero)
-                .foregroundStyle(LikemindedPalette.inverseText)
+                .font(LMType.sectionTitle)
+                .tracking(LMType.sectionTitleTracking)
+                .foregroundStyle(LMColor.inkPrimary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text(display.subtitle)
-                .font(PrototypeTypography.caption)
-                .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.84))
+            Text("Bi-weekly · \(display.members) members")
+                .font(LMType.secondary)
+                .foregroundStyle(LMColor.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            FlexibleTagLayout(items: display.tags)
+            FlexibleTagLayout(items: Array(display.tags.prefix(3)) + (display.tags.count > 3 ? ["+\(display.tags.count - 3) more"] : []))
 
-            HStack {
-                Label("Sunday 7pm", systemImage: "calendar")
+            HStack(spacing: 12) {
+                LMAttendeeStack(names: ["Priya Shah", "Gurusharan Gupta", "Meera Iyer", "Arjun Nair"])
                 Spacer()
-                Label("\(display.members) members", systemImage: "person.2")
-                    .contentTransition(.numericText())
-                Image(systemName: "chevron.right")
-                    .font(LikemindedTypography.scaled(size: 14, weight: .semibold, design: .default, textStyle: .caption))
-                    .frame(width: 42, height: 42)
-                    .background(LikemindedPalette.whiteOverlay(alpha: 0.88))
-                    .foregroundStyle(PrototypePalette.ink)
-                    .clipShape(Circle())
+                Text("Sunday 7pm")
+                    .font(LMType.label)
+                    .foregroundStyle(LMColor.accent)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 32)
+                    .background(LMColor.accentTint, in: Capsule())
             }
-            .font(PrototypeTypography.metadata)
-            .foregroundStyle(LikemindedPalette.inverseText)
         }
-        .padding(22)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PrototypePalette.roomGradient(0))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(alignment: .bottom) { EmptyView() }
+        .background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous)
+                .stroke(LMColor.hairline, lineWidth: 1)
+        )
     }
 }
 
@@ -377,7 +375,7 @@ struct CircleDetailView: View {
                 heroHeader
                 contentCard
             }
-            .padding(.bottom, 40)
+            .padding(.bottom, 120)
         }
         .background(PrototypePalette.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -1725,6 +1723,7 @@ struct CommunityMembersView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .prototypeBackNavigation(label: "Back to community")
+        .likemindedTabBarHidden()
         .task(id: community.id) {
             await appState.fetchCommunityMembers(id: community.id)
         }
@@ -1732,24 +1731,22 @@ struct CommunityMembersView: View {
 
     private func memberRow(_ member: CommunityMember) -> some View {
         HStack(spacing: 12) {
-            Circle()
-                .fill(PrototypePalette.accentSoft)
-                .frame(width: 36, height: 36)
-                .overlay {
-                    Text(String(member.name.prefix(1)))
-                        .font(PrototypeTypography.bodyStrong)
-                        .foregroundStyle(PrototypePalette.accent)
-                }
+            LMMonogramAvatar(name: member.name, size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(member.name)
-                    .font(PrototypeTypography.bodyStrong)
-                    .foregroundStyle(PrototypePalette.ink)
+                    .font(LMType.cardTitle)
+                    .foregroundStyle(LMColor.inkPrimary)
                 Text("Community member")
-                    .font(PrototypeTypography.metadata)
-                    .foregroundStyle(PrototypePalette.subink)
+                    .font(LMType.secondary)
+                    .foregroundStyle(LMColor.inkSecondary)
             }
             Spacer()
+            Image(systemName: "message")
+                .font(LMType.label)
+                .foregroundStyle(LMColor.accent)
+                .frame(width: 44, height: 44)
         }
+        .frame(minHeight: 64)
         .padding(12)
         .background(PrototypePalette.surface)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -2106,23 +2103,32 @@ private struct CommunityCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(LMColor.accentTint)
+                .frame(height: 48)
+                .overlay(alignment: .leading) {
+                    LMMonogramAvatar(name: resolvedName, size: 32)
+                        .padding(.leading, 12)
+                }
+
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(resolvedName)
-                        .font(PrototypeTypography.sectionTitle)
-                        .foregroundStyle(LikemindedPalette.inverseText)
+                        .font(LMType.sectionTitle)
+                        .tracking(LMType.sectionTitleTracking)
+                        .foregroundStyle(LMColor.inkPrimary)
                     Text(compact ? "\(resolvedMembers) members" : resolvedSummary)
-                        .font(PrototypeTypography.caption)
-                        .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.86))
+                        .font(LMType.secondary)
+                        .foregroundStyle(LMColor.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
                 Text(action)
-                    .font(PrototypeTypography.metadata)
-                    .foregroundStyle(action == "Joined" ? PrototypePalette.accent : PrototypePalette.ink)
+                    .font(LMType.label)
+                    .foregroundStyle(action == "Joined" ? LMColor.accent : LMColor.inkPrimary)
                     .padding(.horizontal, 13)
                     .padding(.vertical, 9)
-                    .background(action == "Joined" ? PrototypePalette.accentSoft : PrototypePalette.surface)
+                    .background(action == "Joined" ? LMColor.accentTint : LMColor.surfaceMuted)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .accessibilityLabel("\(action) \(resolvedName) community")
             }
@@ -2130,8 +2136,8 @@ private struct CommunityCard: View {
             if !compact, !community.themes.isEmpty {
                 HStack {
                     Text("\(resolvedMembers) members")
-                        .font(PrototypeTypography.metadata)
-                        .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.86))
+                        .font(LMType.label)
+                        .foregroundStyle(LMColor.inkSecondary)
                     Spacer()
                 }
             }
@@ -2140,21 +2146,25 @@ private struct CommunityCard: View {
                 HStack(spacing: 6) {
                     ForEach(community.themes.prefix(3), id: \.self) { tag in
                         Text(tag)
-                            .font(LikemindedTypography.compact.weight(.medium))
-                            .foregroundStyle(LikemindedPalette.inverseText)
+                            .font(LMType.label)
+                            .foregroundStyle(LMColor.inkPrimary)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 5)
-                            .background(LikemindedPalette.whiteOverlay(alpha: 0.12))
+                            .background(LMColor.surfaceMuted)
                             .clipShape(Capsule(style: .continuous))
-                            .overlay(Capsule(style: .continuous).stroke(LikemindedPalette.whiteOverlay(alpha: 0.26), lineWidth: 1))
+                            .overlay(Capsule(style: .continuous).stroke(LMColor.hairline, lineWidth: 1))
                     }
                 }
             }
         }
         .padding(18)
         .frame(maxWidth: .infinity, minHeight: compact ? 92 : 146, alignment: .leading)
-        .background(PrototypePalette.roomGradient(tone))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(LMColor.surface)
+        .clipShape(RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous)
+                .stroke(LMColor.hairline, lineWidth: 1)
+        )
     }
 }
 

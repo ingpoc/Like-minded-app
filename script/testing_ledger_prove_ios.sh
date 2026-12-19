@@ -1341,7 +1341,7 @@ case "${SCREEN}/${FLOW}" in
     ios_wait_ui_contains "title-messages" 30 \
       || ios_wait_ui_contains "Messages" 30 \
       || FLOW_FAIL=1
-    ios_tap_control "title-messages" "Recent conversations." "Messages"
+    ios_tap_control "title-messages" "Messages" "Messages"
     if [[ "$FLOW_FAIL" -eq 0 ]]; then
       stamp_controls "title-messages"
     fi
@@ -4309,11 +4309,11 @@ print("%.0f %.0f" % (cands[0][1], cands[0][0]))
       FLOW_FAIL=1
     fi
     if [[ "$FLOW_FAIL" -eq 0 ]]; then
-      ios_tap_button "Conversations" "Recent conversations." "Chats" "No conversations yet" \
-        || ios_tap_any_label "Conversations" "Recent conversations."
+      ios_tap_button "Conversations" "Messages" "Chats" "No conversations yet" \
+        || ios_tap_any_label "Conversations" "Messages"
     fi
     if [[ "$FLOW_FAIL" -eq 0 ]]; then
-      if ! ios_wait_ui_contains "Recent conversations." 15 \
+      if ! ios_wait_ui_contains "Messages" 15 \
         && ! ios_wait_ui_contains "Chats" 8 \
         && ! ios_wait_ui_contains "No conversations yet" 5; then
         ios_capture_failure_diagnostics "conversations-icon-list"
@@ -4775,7 +4775,7 @@ PY
       FLOW_FAIL=1
     fi
     if [[ "$FLOW_FAIL" -eq 0 ]]; then
-      ios_scroll_label_into_safe_band "Voice-informed signals" 10 || true
+      ios_scroll_label_into_safe_band "What you care about" 10 || true
       if ios_ui_contains "Communication" && ios_ui_contains "Energy" && ios_ui_contains "Review signals"; then
         echo "OK mobile signal summary and Review signals are visible"
         CLICK_OK=$((CLICK_OK + 1))
@@ -5853,7 +5853,7 @@ print(candidates[0][2])
     ;;
   conversations/open-conversation)
     ios_launch_signed_in --likeminded-start-conversations
-    if ! ios_wait_ui_contains "Recent conversations." 35; then
+    if ! ios_wait_ui_contains "Messages" 35; then
       ios_capture_failure_diagnostics "conversations-readiness"
       FLOW_FAIL=1
     fi

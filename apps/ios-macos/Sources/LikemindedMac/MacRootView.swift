@@ -63,7 +63,8 @@ struct MacRootView: View {
 
     private var usesPinnedChrome: Bool {
         switch displayedScreen {
-        case .chat, .messages, .meetVideoCall, .createEvent, .createCommunity, .profileOnboarding:
+        case .chat, .messages, .meetVideoCall, .createEvent, .createCommunity, .profileOnboarding,
+             .notifications:
             return true
         default:
             return false
@@ -106,7 +107,7 @@ struct MacRootView: View {
                                     .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 48), alignment: .top)
                                     .padding(.horizontal, 28)
                                     .padding(.top, 18)
-                                    .padding(.bottom, 28)
+                                    .padding(.bottom, 36)
                                 }
                                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                             }
@@ -156,6 +157,22 @@ struct MacRootView: View {
                 await appState.fetchSoulmateStatus()
                 await appState.fetchNotifications()
                 routeEmptyProfileIfNeeded()
+            }
+        }
+        .onAppear {
+            DispatchQueue.main.async {
+                for window in NSApp.windows where window.frame.height < 200 || window.frame.width < 400 {
+                    var frame = window.frame
+                    frame.size = NSSize(width: MacWindowMetrics.defaultWidth, height: MacWindowMetrics.defaultHeight)
+                    if let screen = window.screen ?? NSScreen.main {
+                        let visible = screen.visibleFrame
+                        frame.origin.x = visible.midX - frame.size.width / 2
+                        frame.origin.y = visible.midY - frame.size.height / 2
+                    }
+                    window.setFrame(frame, display: true)
+                    window.makeKeyAndOrderFront(nil)
+                }
+                NSApp.activate(ignoringOtherApps: true)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .macPrototypeSelectMeet)) { _ in
