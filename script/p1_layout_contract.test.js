@@ -14,7 +14,7 @@ function read(rel) {
 test("Meet monogram stacks keep 25-30% overlap and a 2 pt surface ring", () => {
   const source = read("apps/ios-macos/Sources/Shared/LikemindedDesignSystem.swift");
   const size = Number(source.match(/static let avatarSize: CGFloat = ([0-9.]+)/)?.[1]);
-  const overlap = Number(source.match(/static let overlapRatio: CGFloat = ([0-9.]+)/)?.[1]);
+  const overlap = Number(source.match(/#else[\s\S]*?static let overlapRatio: CGFloat = ([0-9.]+)/)?.[1]);
   const ring = Number(source.match(/static let ringWidth: CGFloat = ([0-9.]+)/)?.[1]);
   assert.equal(size, 40);
   assert.ok(overlap >= 0.25 && overlap <= 0.3, `overlap ${overlap} is outside 25-30%`);
@@ -24,6 +24,21 @@ test("Meet monogram stacks keep 25-30% overlap and a 2 pt surface ring", () => {
   assert.match(source, /HStack\(spacing: LMAttendeeStackMetrics\.spacing\)/);
   assert.match(source, /stroke\(LMColor\.surface, lineWidth: LMAttendeeStackMetrics\.ringWidth\)/);
   assert.doesNotMatch(source, /HStack\(spacing: -8\)/);
+});
+
+test("macOS Meet avatar stack matches the iOS circle diameter and uses 18-22% overlap", () => {
+  const source = read("apps/ios-macos/Sources/Shared/LikemindedDesignSystem.swift");
+  const meet = read("apps/ios-macos/Sources/LikemindedMac/MacMeetOverviewConceptView.swift");
+  const size = Number(source.match(/static let avatarSize: CGFloat = ([0-9.]+)/)?.[1]);
+  const overlap = Number(source.match(/#if os\(macOS\)[\s\S]*?static let overlapRatio: CGFloat = ([0-9.]+)/)?.[1]);
+  const ring = Number(source.match(/static let ringWidth: CGFloat = ([0-9.]+)/)?.[1]);
+  assert.equal(size, 40);
+  assert.ok(overlap >= 0.18 && overlap <= 0.22, `macOS overlap ${overlap} is outside 18-22%`);
+  assert.equal(ring, 2);
+  const visible = size * (1 - overlap);
+  assert.ok(visible >= 31, `macOS visible slice ${visible} is too tight for GG`);
+  assert.match(meet, /LMAttendeeStack\(names:/);
+  assert.doesNotMatch(meet, /HStack\(spacing: -/);
 });
 
 test("AX1 tab bar labels stay on a 14 pt floor and do not force intrinsic width", () => {

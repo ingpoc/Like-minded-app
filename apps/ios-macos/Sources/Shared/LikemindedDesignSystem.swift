@@ -275,8 +275,13 @@ struct LMVoiceNotePreview: View {
 
 enum LMAttendeeStackMetrics {
     static let avatarSize: CGFloat = 40
+    #if os(macOS)
+    /// 20% overlap keeps every macOS Meet initial, including GG, fully unclipped.
+    static let overlapRatio: CGFloat = 0.20
+    #else
     /// 25% overlap is the open end of the 25–30% range and keeps two 14 pt initials fully visible.
     static let overlapRatio: CGFloat = 0.25
+    #endif
     static var spacing: CGFloat { -(avatarSize * overlapRatio) }
     static let ringWidth: CGFloat = 2
     static var visibleSlice: CGFloat { avatarSize + spacing }
