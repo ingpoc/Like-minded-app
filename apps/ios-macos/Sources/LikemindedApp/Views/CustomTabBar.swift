@@ -50,8 +50,7 @@ struct CustomTabBar: View {
                 .symbolVariant(isSelected ? .fill : .none)
 
             Text(tab.rawValue)
-                .font(LikemindedTypography.scaled(size: 14, weight: isSelected ? .semibold : .medium, design: .rounded, textStyle: .caption))
-                .fontWidth(tab == .communities ? .condensed : .standard)
+                .font(LMType.label)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
                 .multilineTextAlignment(.center)

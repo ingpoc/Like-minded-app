@@ -154,7 +154,7 @@ struct VoiceProfileView: View {
         let summary = appState.slice?.profile.reflection.summary
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 14) {
-                DoodlePortrait(assetName: DoodleArt.portrait(for: info?.gender), size: 76)
+                DoodlePortrait(assetName: "", size: 76, displayName: name)
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 5) {
@@ -1059,7 +1059,7 @@ struct ProfileEditView: View {
                                     .font(PrototypeTypography.metadata)
                                     .foregroundStyle(PrototypePalette.ink)
                                     .lineLimit(1)
-                                    .minimumScaleFactor(0.85)
+                                    .minimumScaleFactor(1)
                                     .frame(maxWidth: .infinity, minHeight: 44)
                                     .background(PrototypePalette.background)
                                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))

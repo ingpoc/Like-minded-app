@@ -631,10 +631,10 @@ private struct RecapMetricCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value)
-                .font(LikemindedTypography.scaled(size: 24, weight: .semibold, design: .rounded, textStyle: .title2))
+                .font(LMType.metric.monospacedDigit())
                 .foregroundStyle(PrototypePalette.accent)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.6)
             Text(label)
                 .font(PrototypeTypography.metadata)
                 .foregroundStyle(PrototypePalette.subink)
@@ -721,17 +721,17 @@ struct GroupVideoCallView: View {
         // Pin mute/leave/participants to the bottom overlay so a tall tile grid
         // (large groupSize) cannot push call controls below the viewport.
         ZStack(alignment: .bottom) {
-            LikemindedPalette.blackOverlay(alpha: 1).ignoresSafeArea()
+            LMColor.callCanvas.ignoresSafeArea()
 
             VStack(spacing: 12) {
                 HStack {
                     Text(isLive ? "● Live" : "Connecting")
                         .font(PrototypeTypography.metadata)
-                        .foregroundStyle(isLive ? PrototypePalette.success : PrototypePalette.amber)
+                        .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
                         .contentTransition(.opacity)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(LikemindedPalette.whiteOverlay(alpha: 0.08))
+                        .background(Color(red: 0.141, green: 0.192, blue: 0.173))
                         .clipShape(Capsule(style: .continuous))
 
                     Text("\(participantCount) participants")
@@ -772,10 +772,10 @@ struct GroupVideoCallView: View {
                     .accessibilityLabel("Participant tiles grid")
                     .accessibilityValue("\(participantCount) participants")
 
-                    if let error = liveKitSession.errorMessage, liveKitSession.isPrototypeFallback {
-                        Text("Live room unavailable: \(error)")
+                    if liveKitSession.isPrototypeFallback {
+                        Text("Video room is offline right now — preview mode")
                             .font(PrototypeTypography.metadata)
-                            .foregroundStyle(PrototypePalette.amber)
+                            .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
                             .padding(.horizontal, 16)
                             .padding(.top, 8)
                     }
@@ -836,7 +836,7 @@ struct GroupVideoCallView: View {
                                 .frame(width: 36, height: 36)
                                 .overlay(
                                     Text(String(participant.prefix(1)))
-                                        .font(LikemindedTypography.scaled(size: 16, weight: .bold, design: .rounded, textStyle: .body))
+                                        .font(LMType.button)
                                         .foregroundStyle(LikemindedPalette.inverseText)
                                 )
                             Text(participant)

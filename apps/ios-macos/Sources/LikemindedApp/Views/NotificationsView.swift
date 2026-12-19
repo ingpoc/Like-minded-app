@@ -45,19 +45,19 @@ struct NotificationsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 12) {
-                        Button("Mark all read") {
-                            appState.markNotificationsRead()
-                            statusMessage = "All notifications marked read."
-                        }
-                        .foregroundStyle(PrototypePalette.accent)
-                        .accessibilityIdentifier("mark-all-read")
-                        .accessibilityLabel("Mark all notifications as read")
-                        Button("Done") { closeNotifications() }
-                            .foregroundStyle(PrototypePalette.accent)
-                            .accessibilityIdentifier("done")
-                            .accessibilityLabel("Done")
+                    Button("Mark all read") {
+                        appState.markNotificationsRead()
+                        statusMessage = "All notifications marked read."
                     }
+                    .foregroundStyle(PrototypePalette.accent)
+                    .accessibilityIdentifier("mark-all-read")
+                    .accessibilityLabel("Mark all notifications as read")
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Done") { closeNotifications() }
+                        .foregroundStyle(PrototypePalette.accent)
+                        .accessibilityIdentifier("done")
+                        .accessibilityLabel("Done")
                 }
             }
             .task {

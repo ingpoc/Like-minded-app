@@ -14,7 +14,7 @@ struct AuthGateView: View {
                         .accessibilityIdentifier("auth-wordmark")
 
                     Text("When you meet,\nit matters.")
-                        .font(LikemindedTypography.scaled(size: 34, weight: .semibold, design: .serif, textStyle: .largeTitle))
+                        .font(LMType.display)
                         .lineSpacing(1)
                         .foregroundStyle(PrototypePalette.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -84,7 +84,7 @@ struct AuthGateView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background {
-            ConvergenceFieldView(background: PrototypePalette.background)
+            PrototypePalette.background
                 .ignoresSafeArea()
         }
     }

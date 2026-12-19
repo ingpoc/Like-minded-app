@@ -24,8 +24,7 @@ struct MacCirclesRoomView: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            CirclesPlacementFieldView(background: MacPalette.background)
-                .opacity(isPlaced ? 0.72 : 0.85)
+            MacPalette.background
                 .ignoresSafeArea()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .allowsHitTesting(false)

@@ -222,8 +222,9 @@ struct SoulmatePrototypeView: View {
 
             HStack(spacing: 14) {
                 DoodlePortrait(
-                    assetName: DoodleArt.portrait(forGenderString: detail?.basicInfo.gender),
-                    size: 72
+                    assetName: "",
+                    size: 72,
+                    displayName: match.name
                 )
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
@@ -832,6 +833,14 @@ struct ChatView: View {
             .background(.regularMaterial)
         }
         .navigationTitle(partnerName)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(partnerName)
+                    .font(LMType.cardTitle)
+                    .foregroundStyle(PrototypePalette.ink)
+            }
+        }
         .likemindedTabBarHidden()
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {

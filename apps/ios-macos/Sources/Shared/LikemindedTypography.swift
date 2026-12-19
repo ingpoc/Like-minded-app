@@ -62,18 +62,18 @@ enum LikemindedTypeRuntime {
 /// One scale on both platforms: the same design sizes, a 14-point floor,
 /// and Dynamic Type that may scale up but never shrink below the token.
 enum LikemindedTypography {
-    static var compact: Font { scaled(size: 14, weight: .regular, design: .default, textStyle: .body) }
-    static var body: Font { scaled(size: 14, weight: .regular, design: .default, textStyle: .body) }
-    static var caption: Font { scaled(size: 14, weight: .regular, design: .default, textStyle: .callout) }
-    static var button: Font { scaled(size: 16, weight: .semibold, design: .default, textStyle: .body) }
-    static var largeTitle: Font { scaled(size: 34, weight: .semibold, design: .serif, textStyle: .largeTitle) }
-    static var title: Font { scaled(size: 28, weight: .semibold, design: .serif, textStyle: .title) }
-    static var title2: Font { scaled(size: 22, weight: .semibold, design: .default, textStyle: .title2) }
-    static var title3: Font { scaled(size: 20, weight: .semibold, design: .default, textStyle: .title3) }
-    static var pageTitle: Font { scaled(size: 24, weight: .semibold, design: .serif, textStyle: .title2) }
-    static var iconSmall: Font { scaled(size: 14, weight: .semibold, design: .default, textStyle: .callout) }
-    static var icon: Font { scaled(size: 18, weight: .semibold, design: .default, textStyle: .body) }
-    static var iconLarge: Font { scaled(size: 22, weight: .semibold, design: .default, textStyle: .title3) }
+    static var compact: Font { LMType.label }
+    static var body: Font { LMType.body }
+    static var caption: Font { LMType.secondary }
+    static var button: Font { LMType.button }
+    static var largeTitle: Font { LMType.display }
+    static var title: Font { LMType.screenTitle }
+    static var title2: Font { LMType.sectionTitle }
+    static var title3: Font { LMType.cardTitle }
+    static var pageTitle: Font { LMType.screenTitle }
+    static var iconSmall: Font { scaled(size: 16, weight: .regular, design: .default, textStyle: .callout) }
+    static var icon: Font { scaled(size: 18, weight: .regular, design: .default, textStyle: .body) }
+    static var iconLarge: Font { scaled(size: 20, weight: .medium, design: .default, textStyle: .title3) }
 
     /// Design size for the compact token, and the typography floor on both platforms.
     static let minimumPointSize: CGFloat = 14
@@ -85,18 +85,19 @@ enum LikemindedTypography {
         textStyle: Font.TextStyle
     ) -> Font {
         let floored = max(size, minimumPointSize)
+        let resolvedDesign: Font.Design = (design == .rounded) ? .default : design
         #if canImport(UIKit) && !os(macOS)
         if LikemindedTypeRuntime.launchOverride != nil {
             let point = max(minimumPointSize, floored * LikemindedTypeRuntime.scaleFactor())
-            return Font(uiFont(size: point, weight: weight, design: design))
+            return Font(uiFont(size: point, weight: weight, design: resolvedDesign))
         }
-        let base = uiFont(size: floored, weight: weight, design: design)
+        let base = uiFont(size: floored, weight: weight, design: resolvedDesign)
         let scaledFont = UIFontMetrics(forTextStyle: uiTextStyle(textStyle)).scaledFont(for: base)
         let point = max(floored, scaledFont.pointSize)
         return Font(base.withSize(point))
         #else
         let point = max(minimumPointSize, floored * LikemindedTypeRuntime.scaleFactor())
-        return Font.system(size: point, weight: weight, design: design)
+        return Font.system(size: point, weight: weight, design: resolvedDesign)
         #endif
     }
 
@@ -107,7 +108,7 @@ enum LikemindedTypography {
         case .serif:
             if let serif = descriptor.withDesign(.serif) { descriptor = serif }
         case .rounded:
-            if let rounded = descriptor.withDesign(.rounded) { descriptor = rounded }
+            break
         case .monospaced:
             if let mono = descriptor.withDesign(.monospaced) { descriptor = mono }
         default:
@@ -180,23 +181,24 @@ struct LikemindedTypographySpecimenView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text("Shared typography")
-                    .font(LikemindedTypography.pageTitle)
+                    .font(LMType.screenTitle)
                     .accessibilityAddTraits(.isHeader)
 
-                Text("One iOS and Mac scale. Compact, caption, and body use a 14 point floor and scale up with Dynamic Type.")
-                    .font(LikemindedTypography.body)
+                Text("New York for arrival and names. SF Pro for operational UI. Labels stay at least 14 points and scale up with Dynamic Type.")
+                    .font(LMType.body)
                     .fixedSize(horizontal: false, vertical: true)
 
-                tokenRow(name: "Compact", sample: "The compact token stays at least 14 points.", font: LikemindedTypography.compact)
-                tokenRow(name: "Caption", sample: "The caption token stays at least 14 points.", font: LikemindedTypography.caption)
-                tokenRow(name: "Body", sample: "The body token stays at least 14 points.", font: LikemindedTypography.body)
-                tokenRow(name: "Button", sample: "Button 16 points, still above the floor.", font: LikemindedTypography.button)
+                tokenRow(name: "Display", sample: "When you meet, it matters.", font: LMType.display)
+                tokenRow(name: "Screen title", sample: "This week's table.", font: LMType.screenTitle)
+                tokenRow(name: "Label", sample: "The label token stays at least 14 points.", font: LMType.label)
+                tokenRow(name: "Body", sample: "Start with a conversation. Just talk.", font: LMType.body)
+                tokenRow(name: "Button", sample: "I'm in", font: LMType.button)
             }
             .padding(24)
             .frame(maxWidth: 560, alignment: .leading)
         }
-        .background(LikemindedPalette.background.ignoresSafeArea())
-        .foregroundStyle(LikemindedPalette.ink)
+        .background(LMColor.canvas.ignoresSafeArea())
+        .foregroundStyle(LMColor.inkPrimary)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("typography-specimen")
         .accessibilityLabel("Shared typography specimen. Compact, caption, and body use a 14 point floor.")
@@ -205,8 +207,8 @@ struct LikemindedTypographySpecimenView: View {
     private func tokenRow(name: String, sample: String, font: Font) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(name) · 14 point floor")
-                .font(LikemindedTypography.caption.weight(.semibold))
-                .foregroundStyle(LikemindedPalette.accent)
+                .font(LMType.eyebrow)
+                .foregroundStyle(LMColor.inkSecondary)
             Text(sample)
                 .font(font)
                 .fixedSize(horizontal: false, vertical: true)

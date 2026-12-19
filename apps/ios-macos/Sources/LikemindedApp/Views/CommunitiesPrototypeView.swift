@@ -323,7 +323,7 @@ private struct CircleHeroCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(PrototypePalette.roomGradient(0))
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(WaveLines().stroke(LikemindedPalette.whiteOverlay(alpha: 0.16), lineWidth: 1).padding(8))
+        .overlay(alignment: .bottom) { EmptyView() }
     }
 }
 
@@ -1300,7 +1300,7 @@ struct CommunityDetailView: View {
         .padding(.bottom, 42)
         .background(PrototypePalette.roomGradient(0))
         .clipShape(RoundedRectangle(cornerRadius: 0, style: .continuous))
-        .overlay(WaveLines().stroke(LikemindedPalette.whiteOverlay(alpha: 0.16), lineWidth: 1).padding(8))
+        .overlay(alignment: .bottom) { EmptyView() }
     }
 
     private var statsRow: some View {

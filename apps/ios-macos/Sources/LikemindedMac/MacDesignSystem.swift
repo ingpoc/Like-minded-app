@@ -13,41 +13,41 @@ typealias MacPalette = LikemindedPalette
 
 enum MacType {
     /// Uppercase section labels — SF Pro, not serif. Shared 14-point floor.
-    static var eyebrow: Font { LikemindedTypography.scaled(size: 14, weight: .semibold, design: .default, textStyle: .caption) }
-    /// Hero phrases ("Your room.") — editorial serif.
-    static var title: Font { LikemindedTypography.scaled(size: 34, weight: .semibold, design: .serif, textStyle: .largeTitle) }
-    static var display: Font { LikemindedTypography.scaled(size: 44, weight: .semibold, design: .serif, textStyle: .largeTitle) }
-    static var pageTitle: Font { LikemindedTypography.scaled(size: 38, weight: .semibold, design: .serif, textStyle: .largeTitle) }
+    static var eyebrow: Font { LMType.eyebrow }
+    /// Hero phrases — editorial serif.
+    static var title: Font { LMType.screenTitle }
+    static var display: Font { LMType.display }
+    static var pageTitle: Font { LMType.screenTitle }
     /// Panel / card titles on cream surfaces — editorial serif.
-    static var section: Font { LikemindedTypography.scaled(size: 24, weight: .semibold, design: .serif, textStyle: .title2) }
-    static var cardTitle: Font { LikemindedTypography.scaled(size: 22, weight: .semibold, design: .serif, textStyle: .title3) }
-    static var smallSerif: Font { LikemindedTypography.scaled(size: 16, weight: .semibold, design: .serif, textStyle: .headline) }
-    static var subheading: Font { LikemindedTypography.scaled(size: 28, weight: .semibold, design: .serif, textStyle: .title) }
-    static var serifCallout: Font { LikemindedTypography.scaled(size: 20, weight: .medium, design: .serif, textStyle: .title3) }
-    /// Body copy and cover meta — SF Pro for readability (mockups use sans for body).
-    static var body: Font { LikemindedTypography.scaled(size: 18, weight: .regular, design: .default, textStyle: .body) }
-    static var small: Font { LikemindedTypography.scaled(size: 16, weight: .medium, design: .default, textStyle: .callout) }
-    static var button: Font { LikemindedTypography.button }
-    static var caption: Font { LikemindedTypography.caption }
-    static var metric: Font { LikemindedTypography.scaled(size: 72, weight: .semibold, design: .serif, textStyle: .largeTitle) }
-    static var metricValue: Font { LikemindedTypography.scaled(size: 28, weight: .semibold, design: .rounded, textStyle: .title) }
-    static var iconSmall: Font { LikemindedTypography.scaled(size: 16, weight: .semibold, design: .default, textStyle: .callout) }
-    static var iconMedium: Font { LikemindedTypography.scaled(size: 22, weight: .semibold, design: .default, textStyle: .title3) }
+    static var section: Font { LMType.sectionTitle }
+    static var cardTitle: Font { LMType.sectionTitle }
+    static var smallSerif: Font { LMType.cardTitle }
+    static var subheading: Font { LMType.screenTitle }
+    static var serifCallout: Font { LMType.sectionTitle }
+    /// Body copy and cover meta — SF Pro for readability.
+    static var body: Font { LMType.body }
+    static var small: Font { LMType.secondary }
+    static var button: Font { LMType.button }
+    static var caption: Font { LMType.label }
+    static var metric: Font { LMType.metric }
+    static var metricValue: Font { LMType.metric }
+    static var iconSmall: Font { LikemindedTypography.scaled(size: 16, weight: .regular, design: .default, textStyle: .callout) }
+    static var iconMedium: Font { LikemindedTypography.scaled(size: 20, weight: .medium, design: .default, textStyle: .title3) }
     static var iconHero: Font { LikemindedTypography.scaled(size: 28, weight: .medium, design: .default, textStyle: .title) }
-    static var iconProminent: Font { LikemindedTypography.scaled(size: 26, weight: .semibold, design: .default, textStyle: .title) }
-    static var icon: Font { LikemindedTypography.scaled(size: 18, weight: .semibold, design: .default, textStyle: .body) }
+    static var iconProminent: Font { LikemindedTypography.scaled(size: 26, weight: .medium, design: .default, textStyle: .title) }
+    static var icon: Font { LikemindedTypography.scaled(size: 18, weight: .regular, design: .default, textStyle: .body) }
     static var iconLarge: Font { LikemindedTypography.scaled(size: 36, weight: .regular, design: .default, textStyle: .largeTitle) }
-    static var decorativeIcon: Font { LikemindedTypography.scaled(size: 30, weight: .semibold, design: .default, textStyle: .title) }
-    static var roundedInitials: Font { LikemindedTypography.scaled(size: 18, weight: .semibold, design: .rounded, textStyle: .body) }
-    static var roundedInitialsLarge: Font { LikemindedTypography.scaled(size: 30, weight: .semibold, design: .rounded, textStyle: .title) }
+    static var decorativeIcon: Font { LikemindedTypography.scaled(size: 30, weight: .medium, design: .default, textStyle: .title) }
+    static var roundedInitials: Font { LMType.cardTitle }
+    static var roundedInitialsLarge: Font { LMType.sectionTitle }
     static func avatarInitials(diameter: CGFloat) -> Font {
-        LikemindedTypography.scaled(size: max(LikemindedTypography.minimumPointSize, diameter * 0.38), weight: .medium, design: .serif, textStyle: .body)
+        LikemindedTypography.scaled(size: max(LikemindedTypography.minimumPointSize, diameter * 0.38), weight: .semibold, design: .serif, textStyle: .body)
     }
     /// White titles on thematic covers.
-    static var coverTitle: Font { LikemindedTypography.scaled(size: 26, weight: .semibold, design: .serif, textStyle: .title) }
-    static var coverTitleSmall: Font { LikemindedTypography.scaled(size: 18, weight: .semibold, design: .serif, textStyle: .body) }
+    static var coverTitle: Font { LMType.sectionTitle }
+    static var coverTitleSmall: Font { LMType.cardTitle }
     /// White meta on thematic covers (member counts, room energy).
-    static var coverMeta: Font { LikemindedTypography.scaled(size: 14, weight: .regular, design: .default, textStyle: .caption) }
+    static var coverMeta: Font { LMType.label }
 }
 
 private struct MacScrollContentHeightKey: PreferenceKey {
@@ -351,10 +351,10 @@ struct MacPill: View {
     }
 }
 
-/// Welcome-screen convergence field — see `ConvergenceFieldView` in Shared/.
+/// Welcome canvas — calm paper, no contour field.
 struct MacConvergenceField: View {
     var body: some View {
-        ConvergenceFieldView(background: MacPalette.background)
+        MacPalette.background
     }
 }
 
@@ -427,67 +427,12 @@ struct ProfileAIActivityField: View {
     }
 }
 
-/// Meet hero atmosphere — generated at render size, so line sharpness survives resizing.
+/// Meet hero canvas — paper fill, no topographic contours.
 struct MacMeetVenueConvergenceField: View {
-    private let contourCount = 74
-    private let pointsPerContour = 150
-    private let shapeCount = 3
-
     var body: some View {
-        GeometryReader { geo in
-            Canvas { context, size in
-                let focus = Self.pinPosition(in: size)
-                let minSide = min(size.width, size.height)
-                let reach = Self.maxDistanceToCorner(from: focus, in: size) * 1.08
-
-                for shape in 0..<shapeCount {
-                    let shapePhase = Double(shape) * .pi * 2.0 / Double(shapeCount)
-                    let center = CGPoint(
-                        x: focus.x + CGFloat(sin(shapePhase * 0.7)) * minSide * 0.12,
-                        y: focus.y + CGFloat(cos(shapePhase * 0.9)) * minSide * 0.08
-                    )
-
-                    for contour in 0..<contourCount {
-                        let t = CGFloat(contour) / CGFloat(contourCount - 1)
-                        let radius = minSide * 0.035 + reach * t
-                        var path = Path()
-                        var started = false
-
-                        for pointIndex in 0...pointsPerContour {
-                            let p = Double(pointIndex) / Double(pointsPerContour)
-                            let angle = p * .pi * 2.0
-                            let wave = 1.0
-                                + 0.055 * sin(angle * 3.0 + shapePhase)
-                                + 0.032 * cos(angle * 5.0 - shapePhase * 0.65)
-                                + 0.016 * sin(angle * 8.0 + Double(contour) * 0.12)
-
-                            let x = center.x + CGFloat(cos(angle) * wave) * radius
-                            let y = center.y + CGFloat(sin(angle) * wave) * radius * 0.44
-
-                            if x < size.width * 0.08 {
-                                started = false
-                                continue
-                            }
-
-                            let next = CGPoint(x: x, y: y)
-                            if started {
-                                path.addLine(to: next)
-                            } else {
-                                path.move(to: next)
-                                started = true
-                            }
-                        }
-
-                        let rightWeight = Self.smoothstep(0.22, 0.62, center.x / max(size.width, 1))
-                        let alpha = (0.018 + 0.046 * rightWeight) * (1.0 - 0.24 * t)
-                        context.stroke(path, with: .color(MacPalette.ink.opacity(alpha)), lineWidth: 0.42)
-                    }
-                }
-            }
-        }
-        .background(MacPalette.background)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+        MacPalette.surface
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     static func pinPosition(in size: CGSize) -> CGPoint {
@@ -496,23 +441,6 @@ struct MacMeetVenueConvergenceField: View {
             y: size.height * 0.50
         )
     }
-
-    private static func maxDistanceToCorner(from point: CGPoint, in size: CGSize) -> CGFloat {
-        [
-            CGPoint(x: 0, y: 0),
-            CGPoint(x: size.width, y: 0),
-            CGPoint(x: 0, y: size.height),
-            CGPoint(x: size.width, y: size.height),
-        ]
-        .map { hypot($0.x - point.x, $0.y - point.y) }
-        .max() ?? max(size.width, size.height)
-    }
-
-    private static func smoothstep(_ edge0: CGFloat, _ edge1: CGFloat, _ value: CGFloat) -> CGFloat {
-        let t = min(max((value - edge0) / (edge1 - edge0), 0), 1)
-        return t * t * (3 - 2 * t)
-    }
-
 }
 
 struct MacOrb: View {
@@ -733,45 +661,18 @@ struct MacAvatar: View {
     var size: CGFloat = 42
 
     var body: some View {
-        Circle()
-            .fill(color)
-            .frame(width: size, height: size)
-            .overlay(Text(initials).font(MacType.avatarInitials(diameter: size)).foregroundStyle(MacPalette.accent))
+        LMMonogramAvatar(name: initials, size: size)
     }
 }
 
-/// Photo-led profile portrait — circular art with soft sage glow rings (plate 09).
+/// Editorial monogram portrait — replaces the cartoon placeholder.
 struct MacProfilePortrait: View {
-    let assetName: String
+    var assetName: String = ""
     var size: CGFloat = 108
+    var displayName: String = "Member"
 
     var body: some View {
-        ZStack {
-            ForEach(0..<4, id: \.self) { index in
-                Circle()
-                    .stroke(MacPalette.sage.opacity(0.42 - Double(index) * 0.08), lineWidth: 1.5)
-                    .frame(width: size + CGFloat(index) * 20, height: size + CGFloat(index) * 20)
-            }
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [MacPalette.sage.opacity(0.55), MacPalette.accent.opacity(0.12), .clear],
-                        center: .center,
-                        startRadius: size * 0.15,
-                        endRadius: size * 0.78
-                    )
-                )
-                .frame(width: size * 1.4, height: size * 1.4)
-            Image(assetName)
-                .resizable()
-                .scaledToFill()
-                .frame(width: size, height: size)
-                .clipShape(Circle())
-                .overlay(Circle().stroke(MacPalette.coverAvatarRing, lineWidth: 2))
-                .shadow(color: MacPalette.accent.opacity(0.28), radius: 14, y: 5)
-        }
-        .frame(width: size + 56, height: size + 56)
-        .accessibilityHidden(true)
+        LMMonogramAvatar(name: displayName, size: size)
     }
 }
 
@@ -885,20 +786,29 @@ struct MacWindowChromeHider: NSViewRepresentable {
         window.isMovableByWindowBackground = true
         window.backgroundColor = MacWindowChrome.backgroundNSColor
         window.isOpaque = true
+        window.isRestorable = false
+        window.isReleasedWhenClosed = false
 
         let minSize = NSSize(width: MacWindowMetrics.minWidth, height: MacWindowMetrics.minHeight)
         window.contentMinSize = minSize
         window.minSize = minSize
 
         var frame = window.frame
-        let needsResize = frame.width < minSize.width || frame.height < minSize.height
+        let collapsed = frame.height < 200 || frame.width < 400
+        let needsResize = collapsed || frame.width < minSize.width || frame.height < minSize.height
         if needsResize {
-            frame.size = NSSize(
-                width: max(frame.width, minSize.width),
-                height: max(frame.height, minSize.height)
-            )
+            let width = max(frame.width, MacWindowMetrics.defaultWidth)
+            let height = max(collapsed ? MacWindowMetrics.defaultHeight : frame.height, minSize.height)
+            frame.size = NSSize(width: width, height: height)
+            if let screen = window.screen ?? NSScreen.main {
+                let visible = screen.visibleFrame
+                frame.origin.x = visible.midX - frame.size.width / 2
+                frame.origin.y = visible.midY - frame.size.height / 2
+            }
             window.setFrame(frame, display: true)
         }
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 }
 

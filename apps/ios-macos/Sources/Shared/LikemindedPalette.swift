@@ -46,7 +46,7 @@ enum LikemindedPalette {
         )
     }
 
-    static let backgroundNSColor = adaptiveNSColor("window-background", light: 0xFAF7F1, dark: 0x151816)
+    static let backgroundNSColor = adaptiveNSColor("window-background", light: 0xFAF7F1, dark: 0x0E1714)
     #elseif canImport(UIKit)
     private static func adaptiveColor(
         _ name: String,
@@ -71,44 +71,43 @@ enum LikemindedPalette {
     }
     #endif
 
-    static let background = adaptiveColor("background", light: 0xFAF7F1, dark: 0x151816)
-    static let welcomeBackdrop = adaptiveColor("welcome-backdrop", light: 0xEFE3C7, dark: 0x25231E)
-    static let surface = adaptiveColor("surface", light: 0xFFFBF7, dark: 0x1E2320)
+    static let background = adaptiveColor("background", light: 0xFAF7F1, dark: 0x0E1714)
+    static let welcomeBackdrop = adaptiveColor("welcome-backdrop", light: 0xFAF7F1, dark: 0x0E1714)
+    static let surface = adaptiveColor("surface", light: 0xFFFCF8, dark: 0x16211D)
+    static let surfaceMuted = adaptiveColor("surface-muted", light: 0xF2ECE1, dark: 0x1E2B26)
     static let surfaceTranslucent = adaptiveColor(
         "surface-translucent",
-        light: 0xFFFBF7,
-        dark: 0x252B27,
-        lightAlpha: 0.72,
+        light: 0xFFFCF8,
+        dark: 0x16211D,
+        lightAlpha: 0.85,
         darkAlpha: 0.88
     )
-    static let ink = adaptiveColor("ink", light: 0x0F2A25, dark: 0xF1EDE4)
-    static let subink = adaptiveColor("subink", light: 0x545B54, dark: 0xD0D6CE)
-    static let muted = adaptiveColor("muted", light: 0x484F48, dark: 0xB7BEB7)
+    static let ink = adaptiveColor("ink", light: 0x12211D, dark: 0xF3EFE6)
+    static let subink = adaptiveColor("subink", light: 0x44514B, dark: 0xC3CDC8)
+    static let muted = adaptiveColor("muted", light: 0x5B6761, dark: 0x9BA8A1)
     static let appleSignInBackground = adaptiveColor("apple-sign-in-background", light: 0x000000, dark: 0xFFFFFF)
     static let appleSignInForeground = adaptiveColor("apple-sign-in-foreground", light: 0xFFFFFF, dark: 0x000000)
-    static let accent = adaptiveColor("accent", light: 0x0F4A3D, dark: 0x77C9A8)
-    static let accentDeep = adaptiveColor("accent-deep", light: 0x0A382E, dark: 0x173429)
-    static let accentSoft = adaptiveColor("accent-soft", light: 0xC8D8C7, dark: 0x2A4136)
-    static let onAccent = adaptiveColor("on-accent", light: 0xFFFFFF, dark: 0x14231B)
+    static let accent = adaptiveColor("accent", light: 0x0F4A3D, dark: 0x7FC6A8)
+    static let accentDeep = adaptiveColor("accent-deep", light: 0x0A362C, dark: 0x65B091)
+    static let accentSoft = adaptiveColor("accent-soft", light: 0xE3EDE7, dark: 0x1C332B)
+    static let onAccent = adaptiveColor("on-accent", light: 0xFFFFFF, dark: 0x0E1714)
     static let inverseText = fixedColor(0xFFFFFF)
     static func whiteOverlay(alpha: CGFloat) -> Color { fixedColor(0xFFFFFF, alpha: alpha) }
     static func blackOverlay(alpha: CGFloat) -> Color { fixedColor(0x000000, alpha: alpha) }
-    static let clay = adaptiveColor("clay", light: 0xC46F4A, dark: 0xEF9B78)
-    static let coral = adaptiveColor("coral", light: 0xC46F4A, dark: 0xEF9B78)
-    static let sage = adaptiveColor("sage", light: 0xC8D8C7, dark: 0x49634D)
-    static let ochre = adaptiveColor("ochre", light: 0xD7B56D, dark: 0xE5C274)
+    static let clay = adaptiveColor("clay", light: 0xB4532F, dark: 0xE07A55)
+    static let coral = adaptiveColor("coral", light: 0xB3402A, dark: 0xE86A52)
+    static let destructive = adaptiveColor("destructive", light: 0xB3402A, dark: 0xE86A52)
+    static let sage = adaptiveColor("sage", light: 0xE3EDE7, dark: 0x1C332B)
+    static let ochre = adaptiveColor("ochre", light: 0xD7B56D, dark: 0xD7B56D)
     static let gold = ochre
     static let amber = adaptiveColor("amber", light: 0x875509, dark: 0xFFC85D)
     static let success = adaptiveColor("success", light: 0x28764B, dark: 0x66D391)
     static let teal = adaptiveColor("teal", light: 0x286F6B, dark: 0x76C9C2)
-    static let line = adaptiveColor(
-        "line",
-        light: 0x000000,
-        dark: 0xFFFFFF,
-        lightAlpha: 0.07,
-        darkAlpha: 0.10
-    )
+    static let line = adaptiveColor("line", light: 0xE6DFD3, dark: 0x24312C)
     static let rule = line
+    static let callCanvas = fixedColor(0x0E1714)
+    static let sidebarRail = adaptiveColor("sidebar-rail", light: 0xF4EFE6, dark: 0x121C19)
+    static func fixedMonogram(_ hex: UInt32) -> Color { fixedColor(hex) }
 
     // Static dark colours are reserved for image and room-cover surfaces with white type.
     static let coverForest = fixedColor(0x0C332B)
@@ -170,7 +169,7 @@ enum LikemindedPalette {
         )
     }
 
-    private static func fixedColor(_ hex: UInt32, alpha: CGFloat = 1) -> Color {
+    static func fixedColor(_ hex: UInt32, alpha: CGFloat = 1) -> Color {
         #if canImport(AppKit)
         return Color(nsColor: nsColor(hex, alpha: alpha))
         #elseif canImport(UIKit)
