@@ -153,6 +153,20 @@ test("iOS Circles AX1 and recap keep last controls clear of chrome", () => {
   assert.match(recap, /safeAreaPadding\(\.bottom, 28\)/);
 });
 
+test("iOS Circles AX1 chips and meta keep full words", () => {
+  const card = read("apps/ios-macos/Sources/LikemindedApp/Views/CircleCard.swift");
+  const chip = read("apps/ios-macos/Sources/Shared/LikemindedDesignSystem.swift");
+  const chipBody = chip.slice(chip.indexOf("struct LMChip:"), chip.indexOf("struct LMMonogramAvatar"));
+  assert.match(card, /FlowLayout\(spacing: 6\)/);
+  assert.match(card, /dynamicTypeSize\.isAccessibilitySize/);
+  assert.match(card, /Bi-weekly · \\\(show\.members\) members/);
+  assert.match(card, /fixedSize\(horizontal: false, vertical: true\)/);
+  assert.doesNotMatch(card, /Bi-weekly · \\\(show\.members\) members"[\s\S]{0,160}lineLimit\(1\)/);
+  assert.match(chipBody, /lineLimit\(1\)/);
+  assert.match(chipBody, /fixedSize\(horizontal: true, vertical: false\)/);
+  assert.doesNotMatch(chipBody, /lineLimit\(2\)/);
+});
+
 test("macOS notifications keep the last Activity row unclipped", () => {
   const mac = read("apps/ios-macos/Sources/LikemindedMac/MacScreens.swift");
   assert.match(mac, /activityRow\(item\)/);

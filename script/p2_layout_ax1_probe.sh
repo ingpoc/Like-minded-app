@@ -86,6 +86,26 @@ if flag == "--likeminded-start-chat":
     if not backs:
         failures.append("chat missing back button")
 
+if flag == "--likeminded-start-circles":
+    labels = [label(n) for n in nodes]
+    joined = " | ".join(labels)
+    for word in ("Warm", "Expressive", "Supportive"):
+        if word not in joined:
+            failures.append(f"circles AX1 missing full chip word {word}")
+    if "Bi-weekly" in joined and "members" not in joined:
+        failures.append("circles AX1 meta line truncated before members")
+    if "Bi-weekly · 1" in joined and "members" not in joined:
+        failures.append("circles AX1 meta line truncated")
+    for node in nodes:
+        text = label(node)
+        box = frame(node)
+        if text in ("Warm", "Expressive", "Supportive") and box:
+            _, _, _, h = box
+            if h > 56:
+                failures.append(f"circles AX1 chip wrapped mid-word: {text} h={h:.1f}")
+        if text.endswith("...") or "…" in text:
+            failures.append(f"circles AX1 truncated label: {text}")
+
 if failures:
     print("\n".join(failures))
     sys.exit(1)

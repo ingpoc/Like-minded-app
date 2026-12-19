@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct CircleCard: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     let circle: PlacementCircle
     let tone: Int
     var display: (name: String, subtitle: String, tags: [String], members: Int)?
@@ -33,19 +35,29 @@ struct CircleCard: View {
                 .foregroundStyle(LMColor.inkSecondary)
                 .lineLimit(2)
 
-            HStack(spacing: 6) {
+            FlowLayout(spacing: 6) {
                 ForEach(show.tags.prefix(3), id: \.self) { theme in
                     LMChip(text: theme)
                 }
             }
 
-            HStack(spacing: 12) {
-                LMAttendeeStack(names: ["Priya Shah", "Gurusharan Gupta", "Meera Iyer"])
-                Spacer(minLength: 8)
-                Text("Bi-weekly · \(show.members) members")
-                    .font(LMType.label)
-                    .foregroundStyle(LMColor.inkSecondary)
-                    .lineLimit(1)
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    LMAttendeeStack(names: ["Priya Shah", "Gurusharan Gupta", "Meera Iyer"])
+                    Text("Bi-weekly · \(show.members) members")
+                        .font(LMType.label)
+                        .foregroundStyle(LMColor.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                HStack(spacing: 12) {
+                    LMAttendeeStack(names: ["Priya Shah", "Gurusharan Gupta", "Meera Iyer"])
+                    Spacer(minLength: 8)
+                    Text("Bi-weekly · \(show.members) members")
+                        .font(LMType.label)
+                        .foregroundStyle(LMColor.inkSecondary)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
             }
         }
         .padding(16)
