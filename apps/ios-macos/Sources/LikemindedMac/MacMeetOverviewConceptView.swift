@@ -71,6 +71,10 @@ struct MacMeetOverviewConceptView: View {
             if appState.isSignedIn {
                 await appState.fetchMeetings()
             }
+            LikemindedAnalytics.shared.track(
+                "Meet Viewed",
+                ["upcoming_meeting_count": appState.upcomingMeetings.count]
+            )
         }
     }
 

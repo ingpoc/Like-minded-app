@@ -1,0 +1,6 @@
+// Amplitude client API key only. Never commit a real key.
+// Leave AMPLITUDE_API_KEY empty in git. Override locally with Analytics.local.xcconfig
+// (gitignored) or pass AMPLITUDE_API_KEY as an xcodebuild build setting.
+AMPLITUDE_API_KEY =
+AMPLITUDE_SERVER_ZONE = US
+#include? "Analytics.local.xcconfig"

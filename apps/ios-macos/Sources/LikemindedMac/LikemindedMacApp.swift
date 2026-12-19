@@ -12,6 +12,7 @@ struct LikemindedMacApp: App {
     @AppStorage("likeminded.appearance") private var appearancePreference = "system"
 
     init() {
+        LikemindedAnalytics.shared.start()
         Task { @MainActor in
             GoogleSignInSupport.configureIfNeeded()
         }

@@ -198,6 +198,14 @@ struct MacRootView: View {
                 selectedScreen = .meetOverview
             }
         }
+        .onChange(of: displayedScreen.tab) { _, tab in
+            switch tab {
+            case .circles, .communities, .profile, .soulmate:
+                LikemindedAnalytics.shared.track("Tab Viewed", ["tab": tab.rawValue.lowercased()])
+            case .meet:
+                break
+            }
+        }
     }
 
     private var activeTab: MacTab {

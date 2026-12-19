@@ -4,6 +4,23 @@ import SwiftUI
 @MainActor
 final class MacAppState: ObservableObject {
     @Published var authSession = MacAuthSessionStore.load()
+    var voiceProfileStartedAt: Date?
+
+    init() {
+        if let userId = authSession?.userId {
+            LikemindedAnalytics.shared.identifyRestoredSession(userId: userId)
+        }
+    }
+
+    func markVoiceProfileStarted(mode: String) {
+        voiceProfileStartedAt = Date()
+        LikemindedAnalytics.shared.track("Voice Profile Started", ["voice_mode": mode])
+    }
+
+    func voiceProfileDurationSeconds() -> Int {
+        guard let started = voiceProfileStartedAt else { return 0 }
+        return max(0, Int(Date().timeIntervalSince(started)))
+    }
     @Published var isAuthenticating = false
     @Published private(set) var activeAuthProvider: String?
     @Published var authError: String?
@@ -141,6 +158,7 @@ final class MacAppState: ObservableObject {
 
     func signInWithApple(using controller: AppleSignInController) async {
         guard !isAuthenticating else { return }
+        LikemindedAnalytics.shared.track("Sign In Started", ["auth_method": "apple"])
         isAuthenticating = true
         activeAuthProvider = "apple"
         defer { isAuthenticating = false; activeAuthProvider = nil }
@@ -158,14 +176,23 @@ final class MacAppState: ObservableObject {
                 await saveSessionAndLoadPlacement(response, authProvider: "apple", appleUserIdentifier: payload.userIdentifier)
             } catch {
                 authError = AppleSignInSupport.userFacingMessage(for: error)
+                LikemindedAnalytics.shared.track(
+                    "Sign In Failed",
+                    ["auth_method": "apple", "error_code": LikemindedAnalytics.errorCode(for: error)]
+                )
             }
         case .failure(let error):
             authError = AppleSignInSupport.userFacingMessage(for: error)
+            LikemindedAnalytics.shared.track(
+                "Sign In Failed",
+                ["auth_method": "apple", "error_code": LikemindedAnalytics.errorCode(for: error)]
+            )
         }
     }
 
     func signInWithGoogle() async {
         guard !isAuthenticating else { return }
+        LikemindedAnalytics.shared.track("Sign In Started", ["auth_method": "google"])
         isAuthenticating = true
         activeAuthProvider = "google"
         defer { isAuthenticating = false; activeAuthProvider = nil }
@@ -185,11 +212,16 @@ final class MacAppState: ObservableObject {
             } else {
                 authError = AuthErrorMessage.userFacing(error)
             }
+            LikemindedAnalytics.shared.track(
+                "Sign In Failed",
+                ["auth_method": "google", "error_code": LikemindedAnalytics.errorCode(for: error)]
+            )
         }
     }
 
     func signInWithWallet(_ wallet: WalletProvider) async {
         guard !isAuthenticating else { return }
+        LikemindedAnalytics.shared.track("Sign In Started", ["auth_method": "wallet"])
         isAuthenticating = true
         activeAuthProvider = wallet.rawValue
         defer { isAuthenticating = false; activeAuthProvider = nil }
@@ -205,6 +237,10 @@ final class MacAppState: ObservableObject {
             await saveSessionAndLoadPlacement(response, authProvider: "wallet")
         } catch {
             authError = "Wallet sign-in isn't available yet. Use Sign in with Apple for now."
+            LikemindedAnalytics.shared.track(
+                "Sign In Failed",
+                ["auth_method": "wallet", "error_code": LikemindedAnalytics.errorCode(for: error)]
+            )
         }
     }
 
@@ -252,6 +288,11 @@ final class MacAppState: ObservableObject {
         MacAuthSessionStore.save(session)
         authSession = session
         if authProvider == "google" { AuthDiagnostics.log("Google session saved") }
+        let method = LikemindedAnalytics.normalizedAuthMethod(authProvider)
+        LikemindedAnalytics.shared.setUserId(session.userId)
+        LikemindedAnalytics.shared.setUserProperty("auth_method", value: method)
+        LikemindedAnalytics.shared.setUserProperty("app_platform", value: LikemindedAnalytics.currentPlatform)
+        LikemindedAnalytics.shared.track("Sign In Completed", ["auth_method": method])
         await loadCurrentProfile()
         await loadCurrentPlacement()
         applyDevProfileEmptyPreviewIfNeeded()
@@ -259,6 +300,7 @@ final class MacAppState: ObservableObject {
 
     func signOut() {
         MacAuthSessionStore.clear()
+        LikemindedAnalytics.shared.resetIdentity()
         authSession = nil
         profile = nil
         placement = nil
@@ -345,6 +387,10 @@ final class MacAppState: ObservableObject {
         do {
             profile = try await client.updateProfile(basicInfo: update, interests: interestModels)
             loadError = nil
+            LikemindedAnalytics.shared.track(
+                "Profile Basics Completed",
+                ["interests_count": interests.count]
+            )
             return true
         } catch {
             loadError = onboardingErrorMessage(for: error, fallback: "Profile could not be saved. Try again.")
@@ -547,6 +593,11 @@ final class MacAppState: ObservableObject {
             await fetchCommunities()
             applyConfirmedCommunityMembership(id: id, joined: true)
             communityError = nil
+            LikemindedAnalytics.shared.setUserProperty(
+                "communities_joined_count",
+                value: joinedCommunities.count
+            )
+            LikemindedAnalytics.shared.track("Community Joined", ["community_id": id])
             return true
         } catch {
             communityError = "Community could not be joined."
@@ -632,8 +683,23 @@ final class MacAppState: ObservableObject {
                 meetingRsvps = MeetingRsvps(circle: meetingRsvps.circle, community: available)
             }
             meetingError = nil
+            if available {
+                LikemindedAnalytics.shared.setUserProperty("has_rsvped", value: true)
+            }
+            LikemindedAnalytics.shared.track(
+                "RSVP Submitted",
+                ["rsvp_kind": kind, "rsvp_available": available]
+            )
         } catch {
             meetingError = "RSVP could not be saved."
+            LikemindedAnalytics.shared.track(
+                "RSVP Failed",
+                [
+                    "rsvp_kind": kind,
+                    "rsvp_available": available,
+                    "error_code": LikemindedAnalytics.errorCode(for: error)
+                ]
+            )
         }
     }
 
@@ -744,9 +810,25 @@ final class MacAppState: ObservableObject {
             placement = result
             await loadCurrentProfile()
             loadError = nil
+            LikemindedAnalytics.shared.setUserProperty("has_completed_voice_profile", value: true)
+            LikemindedAnalytics.shared.track(
+                "Voice Profile Completed",
+                [
+                    "voice_mode": "written_reflection",
+                    "duration_seconds": voiceProfileDurationSeconds()
+                ]
+            )
             return true
         } catch {
             loadError = onboardingErrorMessage(for: error, fallback: "Voice profile refresh could not be saved. Try again.")
+            LikemindedAnalytics.shared.track(
+                "Voice Profile Failed",
+                [
+                    "voice_mode": "written_reflection",
+                    "step": "reflection_save",
+                    "error_code": LikemindedAnalytics.errorCode(for: error)
+                ]
+            )
             return false
         }
     }
@@ -766,14 +848,17 @@ final class MacAppState: ObservableObject {
         realtimeMessage = nil
         realtimeInputLevel = 0
         didPersistVoiceProfile = false
+        markVoiceProfileStarted(mode: "realtime_voice")
         voiceClient.authToken = authSession?.token
         voiceClient.baseURL = client.baseURL
         voiceClient.basicInfo = profile?.basicInfo
+        var failStep = "session_request"
         do {
             let session = try await client.createRealtimeSession(
                 reinterviewContext: concernFlag ? displayPlacementConcern : nil
             )
             guard let key = session.clientSecret.value else { throw URLError(.userAuthenticationRequired) }
+            failStep = "stream_connect"
             try await voiceClient.start(
                 sdpOffer: "",
                 model: session.model,
@@ -796,6 +881,25 @@ final class MacAppState: ObservableObject {
                         self.didPersistVoiceProfile = true
                         await self.loadCurrentPlacement()
                         await self.loadCurrentProfile()
+                        if self.placement != nil {
+                            LikemindedAnalytics.shared.setUserProperty("has_completed_voice_profile", value: true)
+                            LikemindedAnalytics.shared.track(
+                                "Voice Profile Completed",
+                                [
+                                    "voice_mode": "realtime_voice",
+                                    "duration_seconds": self.voiceProfileDurationSeconds()
+                                ]
+                            )
+                        } else {
+                            LikemindedAnalytics.shared.track(
+                                "Voice Profile Failed",
+                                [
+                                    "voice_mode": "realtime_voice",
+                                    "step": "placement_load",
+                                    "error_code": "unknown"
+                                ]
+                            )
+                        }
                     }
                 }
             })
@@ -803,6 +907,14 @@ final class MacAppState: ObservableObject {
             realtimeStatus = RealtimeVoicePhase.failed.rawValue
             realtimeMessage = error.localizedDescription
             realtimeInputLevel = 0
+            LikemindedAnalytics.shared.track(
+                "Voice Profile Failed",
+                [
+                    "voice_mode": "realtime_voice",
+                    "step": failStep,
+                    "error_code": LikemindedAnalytics.errorCode(for: error)
+                ]
+            )
         }
         isStartingVoice = false
     }

@@ -16,6 +16,9 @@ packages:
   GoogleSignIn:
     url: https://github.com/google/GoogleSignIn-iOS
     from: 8.0.0
+  AmplitudeSwift:
+    url: https://github.com/amplitude/Amplitude-Swift
+    from: 1.15.0
 
 settings:
   base:
@@ -41,6 +44,11 @@ targets:
       - package: LiveKitWebRTC
       - package: GoogleSignIn
         product: GoogleSignIn
+      - package: AmplitudeSwift
+        product: AmplitudeSwift
+    configFiles:
+      Debug: Config/Analytics.xcconfig
+      Release: Config/Analytics.xcconfig
     info:
       path: Info/Likeminded-Info.plist
       properties:
@@ -48,6 +56,8 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         GIDClientID: "$(GOOGLE_CLIENT_ID_IOS)"
         LIKEMINDED_API_BASE_URL: "$(LIKEMINDED_API_BASE_URL)"
+        AMPLITUDE_API_KEY: "$(AMPLITUDE_API_KEY)"
+        AMPLITUDE_SERVER_ZONE: "$(AMPLITUDE_SERVER_ZONE)"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -82,6 +92,8 @@ targets:
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_ENTITLEMENTS: Entitlements/Likeminded.entitlements
         LIKEMINDED_API_BASE_URL: ""
+        AMPLITUDE_API_KEY: ""
+        AMPLITUDE_SERVER_ZONE: "US"
         GOOGLE_CLIENT_ID_IOS: "783810031677-afiec2d9r2og5hg3hru9n59fjregn7nk.apps.googleusercontent.com"
         GOOGLE_REVERSED_CLIENT_ID_IOS: "com.googleusercontent.apps.783810031677-afiec2d9r2og5hg3hru9n59fjregn7nk"
       configs:
@@ -89,7 +101,8 @@ targets:
           LIKEMINDED_API_BASE_URL: "https://likeminded-api.onrender.com"
     scheme:
       gatherCoverageData: false
-      testTargets: []
+      testTargets:
+        - LikemindedAnalyticsTests
 
   LikemindedMac:
     type: application
@@ -108,6 +121,11 @@ targets:
       - package: LiveKitWebRTC
       - package: GoogleSignIn
         product: GoogleSignIn
+      - package: AmplitudeSwift
+        product: AmplitudeSwift
+    configFiles:
+      Debug: Config/Analytics.xcconfig
+      Release: Config/Analytics.xcconfig
     info:
       path: Info/LikemindedMac-Info.plist
       properties:
@@ -115,6 +133,8 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         GIDClientID: "$(GOOGLE_CLIENT_ID_MAC)"
         LIKEMINDED_API_BASE_URL: "$(LIKEMINDED_API_BASE_URL)"
+        AMPLITUDE_API_KEY: "$(AMPLITUDE_API_KEY)"
+        AMPLITUDE_SERVER_ZONE: "$(AMPLITUDE_SERVER_ZONE)"
         LSApplicationCategoryType: public.app-category.social-networking
         CFBundleURLTypes:
           - CFBundleTypeRole: Editor
@@ -136,6 +156,8 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Entitlements/LikemindedMac.entitlements
         ENABLE_HARDENED_RUNTIME: YES
         LIKEMINDED_API_BASE_URL: ""
+        AMPLITUDE_API_KEY: ""
+        AMPLITUDE_SERVER_ZONE: "US"
         # AUTH-02: GoogleSignIn on macOS needs an iOS-type OAuth client (no client secret). The old
         # Mac client (783810031677-acl8e4...) fails at Google's token step with "client_secret is
         # missing", so the Mac app shares the iOS client registered for com.gurusharan.likeminded.
@@ -150,3 +172,21 @@ targets:
     scheme:
       gatherCoverageData: false
       testTargets: []
+
+  LikemindedAnalyticsTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Tests/LikemindedAnalyticsTests
+      - path: Sources/Shared/Analytics
+    dependencies:
+      - package: AmplitudeSwift
+        product: AmplitudeSwift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gurusharan.likeminded.analytics-tests
+        GENERATE_INFOPLIST_FILE: YES
+        AMPLITUDE_API_KEY: ""
+        AMPLITUDE_SERVER_ZONE: "US"
+        CODE_SIGNING_ALLOWED: NO

@@ -87,6 +87,9 @@ struct AuthGateView: View {
             ConvergenceFieldView(background: PrototypePalette.background)
                 .ignoresSafeArea()
         }
+        .onAppear {
+            LikemindedAnalytics.shared.track("Welcome Viewed")
+        }
     }
 
     @MainActor

@@ -18,6 +18,9 @@ final class PrototypeAppState: ObservableObject {
             communityError = "Community could not be joined."
         }
         #endif
+        if let userId = AuthSessionStore.load()?.userId {
+            LikemindedAnalytics.shared.identifyRestoredSession(userId: userId)
+        }
     }
 
     @Published var authSession = AuthSessionStore.load()
@@ -39,6 +42,7 @@ final class PrototypeAppState: ObservableObject {
     @Published var isStartingVoice = false
     @Published var capturedVoiceSignals: [String] = []
     @Published var didPersistVoiceProfile = false
+    var voiceProfileStartedAt: Date?
     @Published var isSynthesizingPlacement = false
     @Published var realtimeTranscript = ""
     @Published var basicInfo: BasicInfo?
@@ -250,13 +254,20 @@ final class PrototypeAppState: ObservableObject {
 
     func signInWithApple(using controller: AppleSignInController) async {
         guard !isAuthenticating else { return }
+        LikemindedAnalytics.shared.track("Sign In Started", ["auth_method": "apple"])
         isAuthenticating = true
         activeAuthProvider = "apple"
         defer { isAuthenticating = false; activeAuthProvider = nil }
         authError = nil
         let result = await controller.signIn()
         guard case .success(let payload) = result else {
-            if case .failure(let error) = result { authError = AuthErrorMessage.userFacing(error) }
+            if case .failure(let error) = result {
+                authError = AuthErrorMessage.userFacing(error)
+                LikemindedAnalytics.shared.track(
+                    "Sign In Failed",
+                    ["auth_method": "apple", "error_code": LikemindedAnalytics.errorCode(for: error)]
+                )
+            }
             return
         }
         do {
@@ -269,11 +280,16 @@ final class PrototypeAppState: ObservableObject {
             await saveSessionAndLoadPlacement(response, authProvider: "apple", appleUserIdentifier: payload.userIdentifier)
         } catch {
             authError = AuthErrorMessage.userFacing(error)
+            LikemindedAnalytics.shared.track(
+                "Sign In Failed",
+                ["auth_method": "apple", "error_code": LikemindedAnalytics.errorCode(for: error)]
+            )
         }
     }
 
     func signInWithGoogle() async {
         guard !isAuthenticating else { return }
+        LikemindedAnalytics.shared.track("Sign In Started", ["auth_method": "google"])
         isAuthenticating = true
         activeAuthProvider = "google"
         defer { isAuthenticating = false; activeAuthProvider = nil }
@@ -289,11 +305,16 @@ final class PrototypeAppState: ObservableObject {
             let nsError = error as NSError
             AuthDiagnostics.log("Google sign-in failed domain=\(nsError.domain) code=\(nsError.code)")
             authError = AuthErrorMessage.userFacing(error)
+            LikemindedAnalytics.shared.track(
+                "Sign In Failed",
+                ["auth_method": "google", "error_code": LikemindedAnalytics.errorCode(for: error)]
+            )
         }
     }
 
     func signInWithWallet(_ wallet: WalletProvider) async {
         guard !isAuthenticating else { return }
+        LikemindedAnalytics.shared.track("Sign In Started", ["auth_method": "wallet"])
         isAuthenticating = true
         activeAuthProvider = wallet == .metamask ? "metamask" : "solflare"
         defer { isAuthenticating = false; activeAuthProvider = nil }
@@ -309,6 +330,10 @@ final class PrototypeAppState: ObservableObject {
             await saveSessionAndLoadPlacement(response, authProvider: "wallet")
         } catch {
             authError = "Wallet sign-in isn't available yet. Use Sign in with Apple for now."
+            LikemindedAnalytics.shared.track(
+                "Sign In Failed",
+                ["auth_method": "wallet", "error_code": LikemindedAnalytics.errorCode(for: error)]
+            )
         }
     }
 
@@ -349,6 +374,11 @@ final class PrototypeAppState: ObservableObject {
         AuthSessionStore.save(session)
         authSession = session
         if authProvider == "google" { AuthDiagnostics.log("Google session saved") }
+        let method = LikemindedAnalytics.normalizedAuthMethod(authProvider)
+        LikemindedAnalytics.shared.setUserId(session.userId)
+        LikemindedAnalytics.shared.setUserProperty("auth_method", value: method)
+        LikemindedAnalytics.shared.setUserProperty("app_platform", value: LikemindedAnalytics.currentPlatform)
+        LikemindedAnalytics.shared.track("Sign In Completed", ["auth_method": method])
         await loadCurrentPlacement()
         applyDevProfileEmptyPreviewIfNeeded()
     }
@@ -358,6 +388,7 @@ final class PrototypeAppState: ObservableObject {
         suppressDevAuthBypass = true
         #endif
         AuthSessionStore.clear()
+        LikemindedAnalytics.shared.resetIdentity()
         authSession = nil
         slice = nil
         placementId = nil
@@ -412,6 +443,16 @@ final class PrototypeAppState: ObservableObject {
         }
     }
 
+    func markVoiceProfileStarted(mode: String) {
+        voiceProfileStartedAt = Date()
+        LikemindedAnalytics.shared.track("Voice Profile Started", ["voice_mode": mode])
+    }
+
+    func voiceProfileDurationSeconds() -> Int {
+        guard let started = voiceProfileStartedAt else { return 0 }
+        return max(0, Int(Date().timeIntervalSince(started)))
+    }
+
     func startVoiceSession() async {
         guard isSignedIn else {
             authError = "Sign in before starting a voice profile."
@@ -426,6 +467,8 @@ final class PrototypeAppState: ObservableObject {
         realtimeStatus = "Opening"
         realtimeError = nil
         didPersistVoiceProfile = false
+        voiceProfileStartedAt = Date()
+        LikemindedAnalytics.shared.track("Voice Profile Started", ["voice_mode": "realtime_voice"])
         voiceClient.authToken = authSession?.token
         voiceClient.baseURL = client.baseURL
         voiceClient.basicInfo = basicInfo
@@ -451,6 +494,15 @@ final class PrototypeAppState: ObservableObject {
         } catch {
             realtimeStatus = RealtimeVoicePhase.failed.rawValue
             realtimeError = error.localizedDescription
+            let step = realtimeSession == nil ? "session_request" : "stream_connect"
+            LikemindedAnalytics.shared.track(
+                "Voice Profile Failed",
+                [
+                    "voice_mode": "realtime_voice",
+                    "step": step,
+                    "error_code": LikemindedAnalytics.errorCode(for: error)
+                ]
+            )
         }
 
         isStartingVoice = false
@@ -520,6 +572,14 @@ final class PrototypeAppState: ObservableObject {
         await stopVoiceSession()
         guard await loadCurrentPlacement() else {
             realtimeError = "Your profile was saved, but placement could not be loaded. Try again."
+            LikemindedAnalytics.shared.track(
+                "Voice Profile Failed",
+                [
+                    "voice_mode": "realtime_voice",
+                    "step": "placement_load",
+                    "error_code": "unknown"
+                ]
+            )
             return false
         }
         #if DEBUG
@@ -529,6 +589,14 @@ final class PrototypeAppState: ObservableObject {
         }
         #endif
         profileUpdateConfirmation = "Voice profile saved"
+        LikemindedAnalytics.shared.setUserProperty("has_completed_voice_profile", value: true)
+        LikemindedAnalytics.shared.track(
+            "Voice Profile Completed",
+            [
+                "voice_mode": "realtime_voice",
+                "duration_seconds": voiceProfileDurationSeconds()
+            ]
+        )
         return true
     }
 
@@ -763,6 +831,10 @@ final class PrototypeAppState: ObservableObject {
                 basicInfo = info
             }
             loadError = nil
+            LikemindedAnalytics.shared.track(
+                "Profile Basics Completed",
+                ["interests_count": interests.count]
+            )
             return true
         } catch {
             loadError = "Profile could not be saved."
@@ -782,9 +854,25 @@ final class PrototypeAppState: ObservableObject {
             )
             applyProfileResult(result, source: "Voice profile refreshed")
             loadError = nil
+            LikemindedAnalytics.shared.setUserProperty("has_completed_voice_profile", value: true)
+            LikemindedAnalytics.shared.track(
+                "Voice Profile Completed",
+                [
+                    "voice_mode": "written_reflection",
+                    "duration_seconds": voiceProfileDurationSeconds()
+                ]
+            )
             return true
         } catch {
             loadError = "Voice profile refresh could not be saved."
+            LikemindedAnalytics.shared.track(
+                "Voice Profile Failed",
+                [
+                    "voice_mode": "written_reflection",
+                    "step": "reflection_save",
+                    "error_code": LikemindedAnalytics.errorCode(for: error)
+                ]
+            )
             return false
         }
     }
@@ -814,6 +902,14 @@ final class PrototypeAppState: ObservableObject {
         } catch {
             sourceLabel = "Retry"
             loadError = "Profile creation failed. Check the API connection and try again."
+            LikemindedAnalytics.shared.track(
+                "Voice Profile Failed",
+                [
+                    "voice_mode": "realtime_voice",
+                    "step": "profile_save",
+                    "error_code": LikemindedAnalytics.errorCode(for: error)
+                ]
+            )
         }
 
         isSynthesizingPlacement = false
@@ -885,6 +981,11 @@ final class PrototypeAppState: ObservableObject {
         do {
             try await client.joinCommunity(id: id)
             await fetchCommunities()
+            LikemindedAnalytics.shared.setUserProperty(
+                "communities_joined_count",
+                value: joinedCommunities.count
+            )
+            LikemindedAnalytics.shared.track("Community Joined", ["community_id": id])
         } catch {
             communityError = "Community could not be joined."
         }
@@ -982,8 +1083,23 @@ final class PrototypeAppState: ObservableObject {
                 meetingRsvps = MeetingRsvps(circle: meetingRsvps.circle, community: available)
             }
             meetingError = nil
+            if available {
+                LikemindedAnalytics.shared.setUserProperty("has_rsvped", value: true)
+            }
+            LikemindedAnalytics.shared.track(
+                "RSVP Submitted",
+                ["rsvp_kind": kind, "rsvp_available": available]
+            )
         } catch {
             meetingError = "RSVP could not be saved."
+            LikemindedAnalytics.shared.track(
+                "RSVP Failed",
+                [
+                    "rsvp_kind": kind,
+                    "rsvp_available": available,
+                    "error_code": LikemindedAnalytics.errorCode(for: error)
+                ]
+            )
         }
     }
 
