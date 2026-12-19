@@ -16,11 +16,11 @@ test("Meet monogram stacks keep 25-30% overlap and a 2 pt surface ring", () => {
   const size = Number(source.match(/static let avatarSize: CGFloat = ([0-9.]+)/)?.[1]);
   const overlap = Number(source.match(/static let overlapRatio: CGFloat = ([0-9.]+)/)?.[1]);
   const ring = Number(source.match(/static let ringWidth: CGFloat = ([0-9.]+)/)?.[1]);
-  assert.equal(size, 36);
+  assert.equal(size, 40);
   assert.ok(overlap >= 0.25 && overlap <= 0.3, `overlap ${overlap} is outside 25-30%`);
   assert.equal(ring, 2);
   const visible = size * (1 - overlap);
-  assert.ok(visible >= 24, `visible slice ${visible} is too tight for 14 pt initials`);
+  assert.ok(visible >= 28, `visible slice ${visible} is too tight for 14 pt initials`);
   assert.match(source, /HStack\(spacing: LMAttendeeStackMetrics\.spacing\)/);
   assert.match(source, /stroke\(LMColor\.surface, lineWidth: LMAttendeeStackMetrics\.ringWidth\)/);
   assert.doesNotMatch(source, /HStack\(spacing: -8\)/);

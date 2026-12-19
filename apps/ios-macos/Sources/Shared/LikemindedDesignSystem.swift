@@ -274,9 +274,9 @@ struct LMVoiceNotePreview: View {
 }
 
 enum LMAttendeeStackMetrics {
-    static let avatarSize: CGFloat = 36
-    /// 28% overlap keeps a 25–30% stack while leaving each 14 pt monogram fully visible.
-    static let overlapRatio: CGFloat = 0.28
+    static let avatarSize: CGFloat = 40
+    /// 25% overlap is the open end of the 25–30% range and keeps two 14 pt initials fully visible.
+    static let overlapRatio: CGFloat = 0.25
     static var spacing: CGFloat { -(avatarSize * overlapRatio) }
     static let ringWidth: CGFloat = 2
     static var visibleSlice: CGFloat { avatarSize + spacing }
