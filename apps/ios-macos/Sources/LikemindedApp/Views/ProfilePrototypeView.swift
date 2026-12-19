@@ -55,11 +55,13 @@ struct VoiceProfileView: View {
     var body: some View {
         NavigationStack(path: $profilePath) {
             ScreenContainer(
-                title: "Profile",
-                subtitle: "Your profile, in context.",
-                caption: "What we understand about you—and how it shapes your placement."
+                title: shouldShowOnboarding ? "Onboarding" : "Profile",
+                subtitle: shouldShowOnboarding ? "A quiet start." : "Your profile, in context.",
+                caption: shouldShowOnboarding ? "A few details, then a two-minute voice profile." : "What we understand about you—and how it shapes your placement."
             ) {
-                profileHeader
+                if !shouldShowOnboarding {
+                    profileHeader
+                }
 
                 if shouldShowOnboarding {
                     OnboardingView()
@@ -585,36 +587,34 @@ private struct VoiceProfileSessionSheet: View {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 22) {
                     VStack(spacing: 8) {
-                        Text("PROFILE")
-                            .font(PrototypeTypography.eyebrow)
-                            .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.72))
                         Text("Voice profile")
-                            .font(PrototypeTypography.display)
-                            .foregroundStyle(LikemindedPalette.inverseText)
-                            .dynamicTypeSize(.xSmall ... .accessibility1)
+                            .font(LMType.screenTitle)
+                            .tracking(LMType.screenTitleTracking)
+                            .foregroundStyle(LMColor.inkPrimary)
                         if !voiceFailed {
                             Text(statusLine)
-                                .font(PrototypeTypography.body)
-                                .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.82))
+                                .font(LMType.sectionTitle)
+                                .tracking(LMType.sectionTitleTracking)
+                                .foregroundStyle(LMColor.inkPrimary)
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: 280)
                         }
                     }
                     .padding(.top, 8)
 
-                    VoiceListeningCard(
-                        isActive: appState.isVoiceStreaming || appState.realtimeStatus == RealtimeVoicePhase.streaming.rawValue,
-                        isFailed: voiceFailed
+                    LMVoiceOrb(
+                        size: 120,
+                        isRecording: appState.isVoiceStreaming || appState.realtimeStatus == RealtimeVoicePhase.streaming.rawValue
                     )
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("Voice orb")
                         .accessibilityValue(voiceFailed ? "Recording off" : (appState.isVoiceStreaming ? "Listening" : appState.realtimeStatus))
 
-                    if !voiceFailed {
-                        VoiceWaveformBars(isActive: appState.isVoiceStreaming || appState.realtimeStatus == RealtimeVoicePhase.streaming.rawValue)
-                            .frame(height: 36)
-                            .accessibilityHidden(true)
-                    }
+                    Text("2:00")
+                        .font(LMType.metric.monospacedDigit())
+                        .tracking(LMType.metricTracking)
+                        .foregroundStyle(LMColor.inkPrimary)
+                        .accessibilityLabel("Two minute voice profile")
 
                     if voiceFailed {
                         Text("Voice could not start. Nothing was recorded or changed.")
@@ -626,29 +626,29 @@ private struct VoiceProfileSessionSheet: View {
 
                     if !appState.capturedVoiceSignals.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Captured signals")
-                                .font(PrototypeTypography.metadata)
-                                .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.7))
+                            Text("What we heard")
+                                .font(LMType.cardTitle)
+                                .foregroundStyle(LMColor.inkPrimary)
 
                             ForEach(Array(appState.capturedVoiceSignals.enumerated()), id: \.offset) { index, signal in
                                 HStack(alignment: .top, spacing: 12) {
                                     Text("\(index + 1)")
-                                        .font(PrototypeTypography.metadata.weight(.bold))
-                                        .foregroundStyle(LikemindedPalette.inverseText)
+                                        .font(LMType.label)
+                                        .foregroundStyle(LMColor.onAccent)
                                         .frame(width: 28, height: 28)
-                                        .background(PrototypePalette.success.opacity(0.85), in: Circle())
+                                        .background(LMColor.accent, in: Circle())
 
                                     Text(signal)
-                                        .font(PrototypeTypography.body)
-                                        .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.92))
+                                        .font(LMType.body)
+                                        .foregroundStyle(LMColor.inkPrimary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
 
                                     Button {
                                         appState.removeCapturedVoiceSignal(at: index)
                                     } label: {
                                         Text("Remove")
-                                            .font(PrototypeTypography.caption)
-                                            .foregroundStyle(PrototypePalette.amber)
+                                            .font(LMType.label)
+                                            .foregroundStyle(LMColor.inkSecondary)
                                     }
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("Remove captured signal \(index + 1)")
@@ -657,7 +657,7 @@ private struct VoiceProfileSessionSheet: View {
                         }
                         .padding(18)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(LikemindedPalette.whiteOverlay(alpha: 0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .lmE0Card()
                     }
 
                     if voiceFailed {
@@ -679,54 +679,50 @@ private struct VoiceProfileSessionSheet: View {
                         Button {
                             showingTypedUpdate = true
                         } label: {
-                            Label("Type an update", systemImage: "keyboard")
-                                .font(PrototypeTypography.button)
-                                .foregroundStyle(LikemindedPalette.inverseText)
+                            Text("Type instead")
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .background(LikemindedPalette.whiteOverlay(alpha: 0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(LMSecondaryButtonStyle())
                         .accessibilityIdentifier("voice-profile-type-update")
                     } else if !appState.didPersistVoiceProfile {
                         Button {
-                            Task { await appState.stopVoiceSession() }
+                            if appState.isVoiceStreaming || appState.realtimeStatus == RealtimeVoicePhase.streaming.rawValue {
+                                Task { await appState.stopVoiceSession() }
+                            } else {
+                                Task { await appState.startVoiceSession() }
+                            }
                         } label: {
-                            Label("Stop listening", systemImage: "stop.fill")
-                                .font(PrototypeTypography.button)
-                                .foregroundStyle(LikemindedPalette.onAccent)
+                            Text(appState.isVoiceStreaming || appState.realtimeStatus == RealtimeVoicePhase.streaming.rawValue ? "Finish & save" : "Start speaking")
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 16)
-                                .background(PrototypePalette.actionGradient, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Stop listening")
+                        .buttonStyle(LMPrimaryButtonStyle())
+                        .accessibilityLabel(appState.isVoiceStreaming ? "Finish and save" : "Start speaking")
                     }
 
-                    Button {
-                        Task {
-                            if appState.didPersistVoiceProfile {
+                    if appState.didPersistVoiceProfile {
+                        Button {
+                            Task {
                                 if await appState.completeVoiceSession() {
                                     dismiss()
                                 }
-                            } else {
-                                appState.resetVoiceSession()
-                                dismiss()
                             }
+                        } label: {
+                            Text("Finish & save")
+                                .frame(maxWidth: .infinity)
                         }
-                    } label: {
-                        Label(
-                            appState.didPersistVoiceProfile ? "Save voice profile" : "Back to profile",
-                            systemImage: appState.didPersistVoiceProfile ? "checkmark" : "arrow.left"
-                        )
-                            .font(PrototypeTypography.button)
-                            .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.92))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(LikemindedPalette.whiteOverlay(alpha: 0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .buttonStyle(LMPrimaryButtonStyle())
+                        .accessibilityLabel("Finish and save")
+                    } else {
+                        Button {
+                            appState.resetVoiceSession()
+                            dismiss()
+                        } label: {
+                            Text("Back to profile")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(LMSecondaryButtonStyle())
+                        .accessibilityLabel("Back to profile")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(appState.didPersistVoiceProfile ? "Save voice profile" : "Back to profile")
 
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: "lock.fill")
@@ -735,26 +731,22 @@ private struct VoiceProfileSessionSheet: View {
                         Text(
                             voiceFailed
                                 ? "Your profile stays private. Retry voice when ready, or return to profile."
-                                : "Your words and captured signals stay private. Review what appears here before choosing Save voice profile."
+                                : "Your words stay private. Review what appears here before choosing Finish & save."
                         )
-                            .font(PrototypeTypography.caption)
-                            .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.78))
+                            .font(LMType.secondary)
+                            .foregroundStyle(LMColor.inkSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(PrototypePalette.accent.opacity(0.42), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .lmE0Card()
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 28)
             }
             .background {
-                LinearGradient(
-                    colors: [LikemindedPalette.voiceSessionBackground, LikemindedPalette.voiceSessionBackgroundDeep],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
+                LMColor.canvas
+                    .ignoresSafeArea()
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -762,16 +754,14 @@ private struct VoiceProfileSessionSheet: View {
                         appState.resetVoiceSession()
                         dismiss()
                     }
-                    .foregroundStyle(LikemindedPalette.inverseText)
+                    .foregroundStyle(LMColor.inkPrimary)
                     .accessibilityLabel("Cancel voice update")
                 }
             }
-            .toolbarBackground(.hidden, for: .navigationBar)
         }
         .onAppear {
             appState.seedVoiceSessionPreviewIfNeeded()
         }
-        .preferredColorScheme(.dark)
         .sheet(isPresented: $showingTypedUpdate) {
             TypedProfileUpdateSheet(initialValue: "")
             .environmentObject(appState)

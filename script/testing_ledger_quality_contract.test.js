@@ -257,16 +257,16 @@ test("Soulmate management remains Settings-owned on both native platforms", () =
     assert.doesNotMatch(source, /How it works/);
     assert.doesNotMatch(source, /Refresh matches/);
     assert.doesNotMatch(source, /Button\("Not now"/);
-    assert.match(source, /Keep for later/);
+    assert.match(source, /"Save"/);
     assert.match(source, /Saved for later/);
-    assert.match(source, /View full introduction/);
+    assert.match(source, /View introduction/);
     assert.doesNotMatch(source, /also spends time on/);
     assert.match(source, /Private until the choice was mutual\./);
     assert.match(source, /You both privately chose each other\./);
   }
-  assert.match(ios, /SecondaryActionButton\(title: "Keep for later", systemImage: "bookmark"\)/);
-  assert.match(macSoulmate, /Label\("Keep for later", systemImage: "bookmark"\)/);
-  assert.match(macSoulmate, /Label\("Private until the choice was mutual\.", systemImage: "lock"\)\s+\.font\(MacType\.body\)/);
+  assert.match(ios, /LMPairedSecondaryLabel\(title: "Save", systemImage: "bookmark"\)/);
+  assert.match(macSoulmate, /LMPairedSecondaryLabel\(title: "Save", systemImage: "bookmark"\)/);
+  assert.match(macSoulmate, /Label\("Private until the choice was mutual\.", systemImage: "lock"\)/);
   assert.doesNotMatch(macSoulmate, /Text\("This week’s introduction"\)/);
   assert.doesNotMatch(ios.slice(ios.indexOf("var body"), ios.indexOf("private func featuredIntroduction")), /trailingHeader:/);
 
@@ -301,8 +301,8 @@ test("Soulmate management remains Settings-owned on both native platforms", () =
     iosProof.indexOf("soulmate-overview/post-meet-select)")
   );
   assert.match(iosProof, /soulmate-overview\/save-introduction\)/);
-  assert.match(iosProof, /ios_tap_button "Keep for later" "Saved for later"/);
-  assert.match(matchRowProof, /ios_tap_button "View full introduction" "Start chatting"/);
+  assert.match(iosProof, /ios_tap_button "Save" "Saved for later"/);
+  assert.match(matchRowProof, /ios_tap_button "View introduction" "Message"/);
   assert.doesNotMatch(matchRowProof, /MUTUAL MATCHES/);
   assert.doesNotMatch(iosProof, /soulmate-overview\/refresh-matches\)/);
 });

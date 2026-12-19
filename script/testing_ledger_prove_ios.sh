@@ -4271,13 +4271,13 @@ print("%.0f %.0f" % (cands[0][1], cands[0][0]))
     ;;
   soulmate-overview/save-introduction)
     ios_launch_signed_in --likeminded-start-soulmate
-    if ! ios_wait_ui_contains "Keep for later" 35 \
+    if ! ios_wait_ui_contains "Save" 35 \
       || ! ios_ui_contains "Priya Shah"; then
       ios_capture_failure_diagnostics "save-introduction-readiness"
       FLOW_FAIL=1
     fi
     if [[ "$FLOW_FAIL" -eq 0 ]]; then
-      ios_tap_button "Keep for later" "Saved for later"
+      ios_tap_button "Save" "Saved for later"
     fi
     if [[ "$FLOW_FAIL" -eq 0 ]]; then
       if ! ios_wait_ui_contains "Priya Shah stays available here." 10 \
@@ -4287,7 +4287,7 @@ print("%.0f %.0f" % (cands[0][1], cands[0][0]))
       fi
     fi
     if [[ "$FLOW_FAIL" -eq 0 ]]; then
-      ios_tap_button "Show introduction" "Keep for later"
+      ios_tap_button "Show introduction" "Save"
     fi
     if [[ "$FLOW_FAIL" -eq 0 ]]; then
       if ! ios_wait_ui_contains "Priya Shah" 10; then
@@ -4347,17 +4347,17 @@ print("%.0f %.0f" % (cands[0][1], cands[0][0]))
         "http://127.0.0.1:${PORT:-8798}/v1/me/soulmate/enable" >/dev/null 2>&1 || true
     fi
     ios_launch_signed_in --likeminded-start-soulmate
-    if ! ios_wait_ui_contains "View full introduction" 35 \
+    if ! ios_wait_ui_contains "View introduction" 35 \
       || ! ios_ui_contains "Priya Shah"; then
       ios_capture_failure_diagnostics "match-row-readiness"
       FLOW_FAIL=1
     fi
     if [[ "$FLOW_FAIL" -eq 0 ]]; then
-      ios_tap_button "View full introduction" "Start chatting" "Open chat" "What they're into" \
-        || ios_tap_any_label "View full introduction" "Start chatting"
+      ios_tap_button "View introduction" "Message" "Open chat" "What they're into" \
+        || ios_tap_any_label "View introduction" "Message"
     fi
     if [[ "$FLOW_FAIL" -eq 0 ]]; then
-      if ! ios_wait_ui_contains "Start chatting" 15 \
+      if ! ios_wait_ui_contains "Message" 15 \
         && ! ios_wait_ui_contains "Open chat" 8 \
         && ! ios_wait_ui_contains "What they're into" 8; then
         ios_capture_failure_diagnostics "match-row-detail"

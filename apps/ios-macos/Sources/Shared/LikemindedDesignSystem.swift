@@ -185,4 +185,192 @@ extension View {
             .foregroundStyle(LMColor.inkSecondary)
             .textCase(.uppercase)
     }
+
+    func lmE1Card() -> some View {
+        background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous)
+                    .stroke(LMColor.hairline, lineWidth: 1)
+            )
+            .shadow(color: LMColor.inkPrimary.opacity(0.05), radius: 16, y: 6)
+    }
+
+    func lmE0Card() -> some View {
+        background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous)
+                    .stroke(LMColor.hairline, lineWidth: 1)
+            )
+    }
+}
+
+/// Breathing voice orb used on Welcome and Voice Profile.
+struct LMVoiceOrb: View {
+    var size: CGFloat = 150
+    var isRecording = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var breathe = false
+
+    var body: some View {
+        let fill = isRecording ? LMColor.liveClay : LMColor.accent
+        ZStack {
+            Circle()
+                .stroke(LMColor.ochre.opacity(0.55), lineWidth: 2)
+                .frame(width: size + 28, height: size + 28)
+            Circle()
+                .stroke(fill.opacity(0.18), lineWidth: 10)
+                .frame(width: size + 14, height: size + 14)
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [
+                            fill.opacity(0.92),
+                            fill,
+                            LMColor.accentPressed
+                        ],
+                        center: .topLeading,
+                        startRadius: 8,
+                        endRadius: size * 0.72
+                    )
+                )
+                .frame(width: size, height: size)
+        }
+        .scaleEffect(reduceMotion ? 1 : (breathe ? 1.04 : 1.0))
+        .animation(
+            reduceMotion ? nil : .easeInOut(duration: 4).repeatForever(autoreverses: true),
+            value: breathe
+        )
+        .onAppear { breathe = true }
+        .accessibilityHidden(true)
+    }
+}
+
+struct LMVoiceNotePreview: View {
+    var durationLabel: String = "0:32"
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "play.fill")
+                .font(LMType.label)
+                .foregroundStyle(LMColor.accent)
+            HStack(alignment: .center, spacing: 3) {
+                ForEach(0..<18, id: \.self) { index in
+                    RoundedRectangle(cornerRadius: 1, style: .continuous)
+                        .fill(LMColor.accent.opacity(0.72))
+                        .frame(width: 3, height: CGFloat(8 + (index * 7) % 16))
+                }
+            }
+            Spacer(minLength: 8)
+            Text(durationLabel)
+                .font(LMType.label.monospacedDigit())
+                .foregroundStyle(LMColor.inkSecondary)
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 44)
+        .background(LMColor.accentTint, in: Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Voice note, \(durationLabel)")
+    }
+}
+
+struct LMAttendeeStack: View {
+    let names: [String]
+    var extraCount: Int = 0
+
+    var body: some View {
+        HStack(spacing: -8) {
+            ForEach(Array(names.prefix(5).enumerated()), id: \.offset) { _, name in
+                LMMonogramAvatar(name: name, size: 28)
+                    .overlay(Circle().stroke(LMColor.surface, lineWidth: 2))
+            }
+            if extraCount > 0 {
+                Text("+\(extraCount)")
+                    .font(LMType.label)
+                    .foregroundStyle(LMColor.inkPrimary)
+                    .frame(width: 28, height: 28)
+                    .background(LMColor.surfaceMuted, in: Circle())
+                    .overlay(Circle().stroke(LMColor.hairline, lineWidth: 1))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Equal-height paired actions. Labels stay one line so Save never wraps taller than Message.
+struct LMPairedActionRow<Leading: View, Trailing: View>: View {
+    @ViewBuilder var leading: Leading
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            leading
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            trailing
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+struct LMPairedSecondaryLabel: View {
+    let title: String
+    var systemImage: String? = nil
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .font(LMType.button)
+            }
+            Text(title)
+                .font(LMType.button)
+                .lineLimit(1)
+                .minimumScaleFactor(1)
+        }
+        .foregroundStyle(LMColor.inkPrimary)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.button, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: LMRadius.button, style: .continuous)
+                .stroke(LMColor.hairline, lineWidth: 1)
+        )
+    }
+}
+
+struct LMPairedPrimaryLabel: View {
+    let title: String
+    var systemImage: String? = nil
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .font(LMType.button)
+            }
+            Text(title)
+                .font(LMType.button)
+                .lineLimit(1)
+        }
+        .foregroundStyle(LMColor.onAccent)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .background(LMColor.accent, in: RoundedRectangle(cornerRadius: LMRadius.button, style: .continuous))
+    }
+}
+
+struct LMChipOverflowRow: View {
+    let items: [String]
+    var limit: Int = 4
+
+    var body: some View {
+        let visible = Array(items.prefix(limit))
+        let overflow = max(0, items.count - limit)
+        HStack(spacing: 8) {
+            ForEach(visible, id: \.self) { item in
+                LMChip(text: item)
+            }
+            if overflow > 0 {
+                LMChip(text: "+\(overflow)")
+            }
+        }
+    }
 }

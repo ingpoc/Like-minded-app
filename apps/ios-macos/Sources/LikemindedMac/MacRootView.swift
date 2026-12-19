@@ -296,9 +296,9 @@ struct MacLeftSidebar: View {
             sidebarButton("Circles", icon: "person.2", screen: .circlesRoom, selected: selectedScreen.tab == .circles)
             sidebarButton("Communities", icon: "rectangle.3.group", screen: .communitiesBrowse, selected: selectedScreen.tab == .communities)
             if soulmateEnabled {
-                sidebarButton("Soulmate", icon: "heart", screen: .soulmateDiscover, selected: selectedScreen == .soulmateDiscover || selectedScreen == .soulmateOverview || selectedScreen == .soulmateDetail || selectedScreen == .chat)
+                sidebarButton("Soulmate", icon: "heart", screen: .soulmateDiscover, selected: selectedScreen == .soulmateDiscover || selectedScreen == .soulmateOverview || selectedScreen == .soulmateDetail)
             }
-            sidebarButton("Messages", icon: "bubble.left.and.bubble.right", screen: .messages, selected: selectedScreen == .messages)
+            sidebarButton("Messages", icon: "bubble.left.and.bubble.right", screen: .messages, selected: selectedScreen == .messages || selectedScreen == .chat)
             sidebarButton("Notifications", icon: "bell", screen: .notifications, selected: selectedScreen == .notifications, unread: unreadNotifications)
 
             Spacer(minLength: 12)
