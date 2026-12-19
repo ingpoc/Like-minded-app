@@ -475,6 +475,13 @@ struct MacAgeRangeSlider: View {
         CGFloat(age - bounds.lowerBound) / CGFloat(bounds.upperBound - bounds.lowerBound)
     }
 
+    private func age(at x: CGFloat, width: CGFloat) -> Int {
+        guard width > 0 else { return bounds.lowerBound }
+        let clamped = min(max(x / width, 0), 1)
+        let raw = CGFloat(bounds.lowerBound) + clamped * CGFloat(bounds.upperBound - bounds.lowerBound)
+        return min(max(Int(raw.rounded()), bounds.lowerBound), bounds.upperBound)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -506,55 +513,49 @@ struct MacAgeRangeSlider: View {
                         .fill(MacPalette.accent)
                         .frame(width: 14, height: 14)
                         .offset(x: lo - 7)
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onChanged { value in
+                                    minAge = min(age(at: value.location.x + lo, width: width), maxAge)
+                                }
+                        )
+                        .accessibilityLabel("Minimum age")
+                        .accessibilityValue("\(minAge)")
+                        .accessibilityAdjustableAction { direction in
+                            switch direction {
+                            case .increment:
+                                minAge = min(minAge + 1, maxAge)
+                            case .decrement:
+                                minAge = max(bounds.lowerBound, minAge - 1)
+                            @unknown default:
+                                break
+                            }
+                        }
                     Circle()
                         .fill(MacPalette.accent)
                         .frame(width: 14, height: 14)
                         .offset(x: hi - 7)
+                        .gesture(
+                            DragGesture(minimumDistance: 0)
+                                .onChanged { value in
+                                    maxAge = max(age(at: value.location.x + hi, width: width), minAge)
+                                }
+                        )
+                        .accessibilityLabel("Maximum age")
+                        .accessibilityValue("\(maxAge)")
+                        .accessibilityAdjustableAction { direction in
+                            switch direction {
+                            case .increment:
+                                maxAge = min(bounds.upperBound, maxAge + 1)
+                            case .decrement:
+                                maxAge = max(minAge, maxAge - 1)
+                            @unknown default:
+                                break
+                            }
+                        }
                 }
             }
-            .frame(height: 14)
-            Slider(
-                value: Binding(
-                    get: { Double(minAge) },
-                    set: { minAge = min(Int($0.rounded()), maxAge) }
-                ),
-                in: Double(bounds.lowerBound)...Double(maxAge),
-                step: 1
-            )
-            .tint(MacPalette.accent)
-            .accessibilityLabel("Minimum age")
-            .accessibilityValue("\(minAge)")
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment:
-                    minAge = min(minAge + 1, maxAge)
-                case .decrement:
-                    minAge = max(bounds.lowerBound, minAge - 1)
-                @unknown default:
-                    break
-                }
-            }
-            Slider(
-                value: Binding(
-                    get: { Double(maxAge) },
-                    set: { maxAge = max(Int($0.rounded()), minAge) }
-                ),
-                in: Double(minAge)...Double(bounds.upperBound),
-                step: 1
-            )
-            .tint(MacPalette.accent)
-            .accessibilityLabel("Maximum age")
-            .accessibilityValue("\(maxAge)")
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment:
-                    maxAge = min(bounds.upperBound, maxAge + 1)
-                case .decrement:
-                    maxAge = max(minAge, maxAge - 1)
-                @unknown default:
-                    break
-                }
-            }
+            .frame(height: 18)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Age range")

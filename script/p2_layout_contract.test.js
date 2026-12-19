@@ -65,10 +65,28 @@ test("Notifications never label future Earlier rows as Now", () => {
   const ios = read("apps/ios-macos/Sources/LikemindedApp/Views/NotificationsView.swift");
   const mac = read("apps/ios-macos/Sources/LikemindedMac/MacScreens.swift");
   assert.match(ios, /if seconds < 0 \{ return LikemindedDate\.short\(iso\) \}/);
+  assert.match(ios, /return "Upcoming"/);
+  assert.match(mac, /return "Upcoming"/);
   assert.match(ios, /return "Earlier"/);
   assert.match(mac, /return "Earlier"/);
   assert.doesNotMatch(ios, /if date > Date\(\) \{ return "Today" \}/);
   assert.doesNotMatch(mac, /if date > Date\(\) \{ return "Today" \}/);
+});
+
+test("macOS settings keep a single Age range track", () => {
+  const slider = read("apps/ios-macos/Sources/LikemindedMac/MacDesignSystem.swift");
+  const body = slider.slice(slider.indexOf("struct MacAgeRangeSlider"), slider.indexOf("struct MacRadioCard"));
+  assert.match(body, /accessibilityLabel\("Minimum age"\)/);
+  assert.match(body, /accessibilityLabel\("Maximum age"\)/);
+  assert.doesNotMatch(body, /Slider\(/);
+});
+
+test("macOS chat fixtures load the selected thread", () => {
+  const fixtures = read("apps/ios-macos/Sources/LikemindedMac/MacPrototypeData.swift");
+  const chat = read("apps/ios-macos/Sources/LikemindedMac/MacScreens.swift");
+  assert.match(fixtures, /case "fixture-meera":/);
+  assert.match(fixtures, /Yes! That sounds perfect\./);
+  assert.match(chat, /message\.senderId != match\.userId/);
 });
 
 test("macOS browse screens keep the Scroll for more cue unclipped", () => {

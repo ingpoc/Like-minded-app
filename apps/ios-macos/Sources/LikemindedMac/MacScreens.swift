@@ -1489,7 +1489,7 @@ struct MacScreenView: View {
             return message.senderId != "fixture-ananya"
         }
         if MacChatFixtures.isActive, let match, match.matchId.hasPrefix("fixture-") {
-            return message.senderId != "fixture-arjun"
+            return message.senderId != match.userId
         }
         return message.senderId == appState.authSession?.userId
     }
@@ -4241,13 +4241,15 @@ struct MacScreenView: View {
 
     private var groupedNotificationSections: [NotificationSection] {
         let items = filteredNotifications
+        let upcoming = items.filter { notificationSectionLabel(for: $0.createdAt) == "Upcoming" }
         let today = items.filter { notificationSectionLabel(for: $0.createdAt) == "Today" }
         let yesterday = items.filter { notificationSectionLabel(for: $0.createdAt) == "Yesterday" }
         let earlier = items.filter {
             let label = notificationSectionLabel(for: $0.createdAt)
-            return label != "Today" && label != "Yesterday"
+            return label != "Upcoming" && label != "Today" && label != "Yesterday"
         }
         var sections: [NotificationSection] = []
+        if !upcoming.isEmpty { sections.append(NotificationSection(title: "Upcoming", items: upcoming)) }
         if !today.isEmpty { sections.append(NotificationSection(title: "Today", items: today)) }
         if !yesterday.isEmpty { sections.append(NotificationSection(title: "Yesterday", items: yesterday)) }
         if !earlier.isEmpty { sections.append(NotificationSection(title: "Earlier", items: earlier)) }
@@ -4256,6 +4258,7 @@ struct MacScreenView: View {
 
     private func notificationSectionLabel(for iso: String?) -> String {
         guard let date = LikemindedDate.parse(iso) else { return "Earlier" }
+        if date > Date() && !Calendar.current.isDateInToday(date) { return "Upcoming" }
         if Calendar.current.isDateInToday(date) { return "Today" }
         if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
         return "Earlier"
@@ -4898,10 +4901,6 @@ struct MacScreenView: View {
                 formLine("Suggested circle", value: circle.name)
                 formLine("Fit", value: circle.fitLabel)
                 Text(circle.placementReason)
-                    .font(MacType.body)
-                    .foregroundStyle(MacPalette.muted)
-            } else {
-                Text("Complete the voice profile step to generate a placement suggestion.")
                     .font(MacType.body)
                     .foregroundStyle(MacPalette.muted)
             }

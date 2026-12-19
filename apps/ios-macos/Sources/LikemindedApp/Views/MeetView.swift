@@ -713,6 +713,10 @@ struct GroupVideoCallView: View {
         return max(meeting.groupSize, callParticipants.count)
     }
 
+    private var selfPreviewName: String {
+        appState.basicInfo?.name ?? appState.authSession?.fullName ?? "You"
+    }
+
     private var callParticipants: [String] {
         var names = [meeting.hostName]
         if let profileName = appState.basicInfo?.name {
@@ -784,7 +788,7 @@ struct GroupVideoCallView: View {
 
             HStack {
                 Spacer()
-                VideoTile(name: "You", index: 0, isSelfPreview: true)
+                VideoTile(name: "You", index: 0, isSelfPreview: true, monogramName: selfPreviewName)
                     .frame(width: 96, height: 128)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(LikemindedPalette.whiteOverlay(alpha: 0.35), lineWidth: 2))
@@ -886,6 +890,7 @@ private struct VideoTile: View {
     let index: Int
     var isHost = false
     var isSelfPreview = false
+    var monogramName: String? = nil
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -902,11 +907,9 @@ private struct VideoTile: View {
                 )
                 .aspectRatio(isSelfPreview ? nil : 0.78, contentMode: .fit)
                 .overlay {
-                    if !isSelfPreview {
-                        Text(String(name.prefix(1)))
-                            .font(LikemindedTypography.scaled(size: 52, weight: .semibold, design: .serif, textStyle: .largeTitle))
-                            .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.75))
-                    }
+                    Text(String((monogramName ?? name).prefix(1)).uppercased())
+                        .font(LikemindedTypography.scaled(size: isSelfPreview ? 28 : 52, weight: .semibold, design: .serif, textStyle: .largeTitle))
+                        .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.75))
                 }
 
             if isHost {

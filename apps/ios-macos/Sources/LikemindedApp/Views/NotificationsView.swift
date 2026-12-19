@@ -227,13 +227,15 @@ struct NotificationsView: View {
 
     private var groupedNotificationSections: [NotificationSection] {
         let items = filteredNotifications
+        let upcoming = items.filter { notificationSectionLabel(for: $0.createdAt) == "Upcoming" }
         let today = items.filter { notificationSectionLabel(for: $0.createdAt) == "Today" }
         let yesterday = items.filter { notificationSectionLabel(for: $0.createdAt) == "Yesterday" }
         let earlier = items.filter {
             let label = notificationSectionLabel(for: $0.createdAt)
-            return label != "Today" && label != "Yesterday"
+            return label != "Upcoming" && label != "Today" && label != "Yesterday"
         }
         var sections: [NotificationSection] = []
+        if !upcoming.isEmpty { sections.append(NotificationSection(title: "Upcoming", items: upcoming)) }
         if !today.isEmpty { sections.append(NotificationSection(title: "Today", items: today)) }
         if !yesterday.isEmpty { sections.append(NotificationSection(title: "Yesterday", items: yesterday)) }
         if !earlier.isEmpty { sections.append(NotificationSection(title: "Earlier", items: earlier)) }
@@ -242,6 +244,7 @@ struct NotificationsView: View {
 
     private func notificationSectionLabel(for iso: String?) -> String {
         guard let date = LikemindedDate.parse(iso) else { return "Earlier" }
+        if date > Date() && !Calendar.current.isDateInToday(date) { return "Upcoming" }
         if Calendar.current.isDateInToday(date) { return "Today" }
         if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
         return "Earlier"

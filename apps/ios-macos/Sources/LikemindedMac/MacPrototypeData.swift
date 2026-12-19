@@ -219,16 +219,37 @@ enum MacChatFixtures {
     ]
 
     static func messages(for matchId: String, currentUserId: String?) -> [ChatMessage] {
-        guard matchId == "fixture-arjun" else { return [] }
         let mine = currentUserId ?? "validation-self"
-        return [
-            ChatMessage(id: "fixture-msg-1", matchId: matchId, senderId: "fixture-arjun", text: "That Coltrane track you mentioned in the meetup was 🔥", createdAt: iso(minutesAgo: 39)),
-            ChatMessage(id: "fixture-msg-2", matchId: matchId, senderId: mine, text: "Glad you noticed! What's your go-to these days?", createdAt: iso(minutesAgo: 37)),
-            ChatMessage(id: "fixture-msg-3", matchId: matchId, senderId: "fixture-arjun", text: "Lately, it's been Ballads. Soothing on slow Sundays.", createdAt: iso(minutesAgo: 36)),
-            ChatMessage(id: "fixture-msg-4", matchId: matchId, senderId: mine, text: "Same here. Anything beyond jazz you've been enjoying?", createdAt: iso(minutesAgo: 35)),
-            ChatMessage(id: "fixture-msg-5", matchId: matchId, senderId: "fixture-arjun", text: "I've been reading a lot of essays. Really into long-form thinking.", createdAt: iso(minutesAgo: 33)),
-            ChatMessage(id: "fixture-msg-6", matchId: matchId, senderId: mine, text: "Nice! Any recommendations?", createdAt: iso(minutesAgo: 32)),
-        ]
+        switch matchId {
+        case "fixture-arjun":
+            return [
+                ChatMessage(id: "fixture-msg-1", matchId: matchId, senderId: "fixture-arjun", text: "That Coltrane track you mentioned in the meetup was 🔥", createdAt: iso(minutesAgo: 39)),
+                ChatMessage(id: "fixture-msg-2", matchId: matchId, senderId: mine, text: "Glad you noticed! What's your go-to these days?", createdAt: iso(minutesAgo: 37)),
+                ChatMessage(id: "fixture-msg-3", matchId: matchId, senderId: "fixture-arjun", text: "Lately, it's been Ballads. Soothing on slow Sundays.", createdAt: iso(minutesAgo: 36)),
+                ChatMessage(id: "fixture-msg-4", matchId: matchId, senderId: mine, text: "Same here. Anything beyond jazz you've been enjoying?", createdAt: iso(minutesAgo: 35)),
+                ChatMessage(id: "fixture-msg-5", matchId: matchId, senderId: "fixture-arjun", text: "I've been reading a lot of essays. Really into long-form thinking.", createdAt: iso(minutesAgo: 33)),
+                ChatMessage(id: "fixture-msg-6", matchId: matchId, senderId: mine, text: "Nice! Any recommendations?", createdAt: iso(minutesAgo: 32)),
+            ]
+        case "fixture-meera":
+            return [
+                ChatMessage(id: "fixture-msg-meera-1", matchId: matchId, senderId: mine, text: "Want to keep the Sunday table going next week?", createdAt: iso(minutesAgo: 72)),
+                ChatMessage(id: "fixture-msg-meera-2", matchId: matchId, senderId: "fixture-meera", text: "Yes! That sounds perfect.", createdAt: iso(minutesAgo: 60)),
+            ]
+        case "fixture-rohan":
+            return [
+                ChatMessage(id: "fixture-msg-rohan-1", matchId: matchId, senderId: "fixture-rohan", text: "Looking forward to our next circle check-in.", createdAt: iso(minutesAgo: 1440)),
+            ]
+        case "fixture-ananya":
+            return [
+                ChatMessage(id: "fixture-msg-ananya-chat-1", matchId: matchId, senderId: "fixture-ananya", text: "The essay you recommended was brilliant.", createdAt: iso(minutesAgo: 4320)),
+            ]
+        case "fixture-vikram":
+            return [
+                ChatMessage(id: "fixture-msg-vikram-1", matchId: matchId, senderId: "fixture-vikram", text: "Let's catch up soon!", createdAt: iso(minutesAgo: 10080)),
+            ]
+        default:
+            return []
+        }
     }
 }
 
