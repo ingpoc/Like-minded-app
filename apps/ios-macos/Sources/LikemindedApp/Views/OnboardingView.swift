@@ -26,13 +26,26 @@ struct OnboardingView: View {
     ]
 
     var body: some View {
-        FeatureCard(title: cardTitle, eyebrow: "Onboarding") {
-            VStack(alignment: .leading, spacing: 18) {
-                stepSidebar
-                stepContent
+        VStack(alignment: .leading, spacing: 20) {
+            progressBar
+            Text(questionTitle)
+                .font(LMType.screenTitle)
+                .tracking(LMType.screenTitleTracking)
+                .foregroundStyle(LMColor.inkPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+
+            stepContent
+
+            if let basicsStatus, step == 1 {
+                Text(basicsStatus)
+                    .font(LMType.secondary)
+                    .foregroundStyle(LMColor.inkSecondary)
             }
         }
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .lmE0Card()
         .task {
             if appState.isSignedIn {
                 await appState.loadCurrentPlacement()
@@ -48,26 +61,26 @@ struct OnboardingView: View {
         }
     }
 
-    private var cardTitle: String {
-        switch step {
-        case 2: return "Voice profile"
-        case 3: return "Join your first circle"
-        default: return "About you"
+    private var progressBar: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(LMColor.surfaceMuted)
+                Capsule()
+                    .fill(LMColor.accent)
+                    .frame(width: proxy.size.width * CGFloat(step) / 3)
+            }
         }
+        .frame(height: 3)
+        .accessibilityLabel("Onboarding progress")
+        .accessibilityValue("Step \(step) of 3")
     }
 
-    private var stepSidebar: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            stepRow(number: "1", title: "About you", subtitle: "Basic info & interests", selected: step == 1)
-            stepRow(number: "2", title: "Voice profile", subtitle: "Record & analyze", selected: step == 2)
-            stepRow(number: "3", title: "Join your first circle", subtitle: "Start connecting", selected: step == 3)
-            Label("Your privacy, always. We never share your data without permission.", systemImage: "shield")
-                .font(PrototypeTypography.caption)
-                .foregroundStyle(PrototypePalette.subink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
+    private var questionTitle: String {
+        switch step {
+        case 2: return "Tell us how you connect."
+        case 3: return "Join your first circle."
+        default: return "What should we call you?"
         }
-        // Keep step buttons as individual AX targets (Voice profile step, etc.).
     }
 
     @ViewBuilder
@@ -83,130 +96,90 @@ struct OnboardingView: View {
     }
 
     private var basicsStep: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("About you")
-                        .font(PrototypeTypography.sectionTitle)
-                        .foregroundStyle(PrototypePalette.ink)
-                    Text("Share a bit about yourself.")
-                        .font(PrototypeTypography.caption)
-                        .foregroundStyle(PrototypePalette.subink)
-                }
-                Spacer(minLength: 0)
-                basicsAvatar
-            }
-
-            profileField(label: "What should we call you?", text: $name, prompt: "Your name")
-            profileField(label: "Where are you based?", text: $city, prompt: "City", trailingIcon: "mappin.and.ellipse")
+        VStack(alignment: .leading, spacing: 16) {
+            onboardingField(label: "Your name", text: $name, prompt: "Your name")
+            onboardingField(label: "Where are you based?", text: $city, prompt: "City")
+            onboardingField(label: "Pincode", text: $pincode, prompt: "Pincode")
+                .keyboardType(.numberPad)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Gender")
-                    .font(PrototypeTypography.metadata)
-                    .foregroundStyle(PrototypePalette.ink)
-                HStack(spacing: 8) {
+                    .font(LMType.eyebrow)
+                    .tracking(LMType.eyebrowTracking)
+                    .foregroundStyle(LMColor.inkSecondary)
+                    .textCase(.uppercase)
+                FlowLayout(spacing: 8) {
                     ForEach(Gender.allCases) { option in
-                        Button(option.label) {
-                            gender = option
-                        }
-                        .font(PrototypeTypography.metadata)
-                        .foregroundStyle(gender == option ? LikemindedPalette.inverseText : PrototypePalette.ink)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(gender == option ? PrototypePalette.accent : PrototypePalette.background)
-                        .clipShape(Capsule(style: .continuous))
-                        .overlay(Capsule().stroke(PrototypePalette.rule, lineWidth: gender == option ? 0 : 1))
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(option.label)
+                        Button(option.label) { gender = option }
+                            .font(LMType.label)
+                            .foregroundStyle(gender == option ? LMColor.accent : LMColor.inkPrimary)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 32)
+                            .background(gender == option ? LMColor.accentTint : LMColor.surfaceMuted, in: RoundedRectangle(cornerRadius: LMRadius.chip, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: LMRadius.chip, style: .continuous)
+                                    .stroke(LMColor.hairline, lineWidth: 1)
+                            )
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(option.label)
                     }
                 }
             }
 
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Birthday")
-                    .font(PrototypeTypography.metadata.weight(.semibold))
-                    .foregroundStyle(PrototypePalette.ink)
+                    .font(LMType.eyebrow)
+                    .tracking(LMType.eyebrowTracking)
+                    .foregroundStyle(LMColor.inkSecondary)
+                    .textCase(.uppercase)
                 DatePicker("", selection: $dateOfBirth, displayedComponents: .date)
                     .datePickerStyle(.compact)
                     .labelsHidden()
                     .accessibilityLabel("Birthday")
             }
 
-            VStack(alignment: .leading, spacing: 7) {
-                Text("Pincode")
-                    .font(PrototypeTypography.metadata.weight(.semibold))
-                    .foregroundStyle(PrototypePalette.ink)
-                TextField("Pincode", text: $pincode)
-                    .keyboardType(.numberPad)
-                    .textFieldStyle(.roundedBorder)
-                    .accessibilityLabel("Pincode numeric")
-            }
-
             VStack(alignment: .leading, spacing: 10) {
-                Text("What are you into? (Pick a few)")
-                    .font(PrototypeTypography.metadata.weight(.semibold))
-                    .foregroundStyle(PrototypePalette.ink)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 8)], alignment: .leading, spacing: 8) {
+                Text("What are you into?")
+                    .font(LMType.eyebrow)
+                    .tracking(LMType.eyebrowTracking)
+                    .foregroundStyle(LMColor.inkSecondary)
+                    .textCase(.uppercase)
+                FlowLayout(spacing: 8) {
                     ForEach(onboardingInterestOptions, id: \.self) { interest in
                         onboardingInterestChip(interest)
                     }
                 }
             }
 
-            if let basicsStatus {
-                Text(basicsStatus)
-                    .font(PrototypeTypography.caption)
-                    .foregroundStyle(PrototypePalette.subink)
-            }
-
             Button {
                 Task { await saveBasicsAndContinue() }
             } label: {
-                PrimaryActionButton(title: isSavingBasics ? "Saving…" : "Continue", systemImage: "arrow.right")
+                Text(isSavingBasics ? "Saving…" : "Continue")
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(LMPrimaryButtonStyle())
             .disabled(isSavingBasics || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || city.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || pincode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .accessibilityLabel("Continue")
         }
     }
 
-    private var basicsAvatar: some View {
-        Circle()
-            .fill(PrototypePalette.accentSoft)
-            .frame(width: 44, height: 44)
-            .overlay {
-                Text(basicsAvatarInitials)
-                    .font(PrototypeTypography.bodyStrong)
-                    .foregroundStyle(PrototypePalette.accent)
-            }
-            .accessibilityHidden(true)
-    }
-
-    private var basicsAvatarInitials: String {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.isEmpty { return "?" }
-        let parts = trimmed.split(separator: " ")
-        if parts.count >= 2 {
-            return String(parts[0].prefix(1) + parts[1].prefix(1)).uppercased()
-        }
-        return String(trimmed.prefix(1)).uppercased()
-    }
-
-    private func profileField(label: String, text: Binding<String>, prompt: String, trailingIcon: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
+    private func onboardingField(label: String, text: Binding<String>, prompt: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
             Text(label)
-                .font(PrototypeTypography.metadata.weight(.semibold))
-                .foregroundStyle(PrototypePalette.ink)
-            HStack(spacing: 8) {
-                TextField(prompt, text: text)
-                    .textFieldStyle(.roundedBorder)
-                    .accessibilityLabel(label)
-                if let trailingIcon {
-                    Image(systemName: trailingIcon)
-                        .font(PrototypeTypography.body)
-                        .foregroundStyle(PrototypePalette.subink)
-                }
-            }
+                .font(LMType.eyebrow)
+                .tracking(LMType.eyebrowTracking)
+                .foregroundStyle(LMColor.inkSecondary)
+                .textCase(.uppercase)
+            TextField(prompt, text: text)
+                .font(LMType.body)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.input, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: LMRadius.input, style: .continuous)
+                        .stroke(LMColor.hairline, lineWidth: 1)
+                )
+                .accessibilityLabel(label)
         }
     }
 
@@ -219,19 +192,16 @@ struct OnboardingView: View {
                 draftInterests.insert(interest)
             }
         } label: {
-            HStack(spacing: 6) {
-                if selected {
-                    Image(systemName: "checkmark")
-                        .font(LikemindedTypography.compact.weight(.bold))
-                }
-                Text(interest)
-                    .font(PrototypeTypography.metadata.weight(.semibold))
-            }
-            .foregroundStyle(selected ? LikemindedPalette.inverseText : PrototypePalette.ink)
-            .padding(.horizontal, 13)
-            .padding(.vertical, 8)
-            .background(selected ? PrototypePalette.accent : PrototypePalette.background, in: Capsule())
-            .overlay(Capsule().stroke(PrototypePalette.rule, lineWidth: selected ? 0 : 1))
+            Text(interest)
+                .font(LMType.label)
+                .foregroundStyle(selected ? LMColor.accent : LMColor.inkPrimary)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 32)
+                .background(selected ? LMColor.accentTint : LMColor.surfaceMuted, in: RoundedRectangle(cornerRadius: LMRadius.chip, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: LMRadius.chip, style: .continuous)
+                        .stroke(LMColor.hairline, lineWidth: 1)
+                )
         }
         .buttonStyle(.plain)
         .accessibilityLabel(interest)
@@ -239,25 +209,39 @@ struct OnboardingView: View {
     }
 
     private var voiceStep: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Answer a few reflection prompts to build your private profile signals.")
-                .font(PrototypeTypography.caption)
-                .foregroundStyle(PrototypePalette.subink)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Spacer()
+                LMVoiceOrb(size: 120, isRecording: false)
+                Spacer()
+            }
 
             Text(voiceReflectionPrompts[voicePromptIndex])
-                .font(PrototypeTypography.sectionTitle)
-                .foregroundStyle(PrototypePalette.ink)
+                .font(LMType.sectionTitle)
+                .tracking(LMType.sectionTitleTracking)
+                .foregroundStyle(LMColor.inkPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("Two minutes. Speak or type. Your answers stay private.")
+                .font(LMType.secondary)
+                .foregroundStyle(LMColor.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             TextField("Your answer", text: $voiceDraft, axis: .vertical)
+                .font(LMType.body)
                 .lineLimit(2...5)
-                .textFieldStyle(.roundedBorder)
+                .padding(14)
+                .background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.input, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: LMRadius.input, style: .continuous)
+                        .stroke(LMColor.hairline, lineWidth: 1)
+                )
                 .accessibilityLabel("Your answer")
 
             if let voiceStatus {
                 Text(voiceStatus)
-                    .font(PrototypeTypography.caption)
-                    .foregroundStyle(PrototypePalette.subink)
+                    .font(LMType.secondary)
+                    .foregroundStyle(LMColor.inkSecondary)
             }
 
             HStack(spacing: 12) {
@@ -268,89 +252,60 @@ struct OnboardingView: View {
                             ? voiceAnswers[voicePromptIndex]
                             : ""
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(LMSecondaryButtonStyle())
                 }
 
-                Button(isSavingVoice ? "Saving…" : voicePromptIndex == voiceReflectionPrompts.count - 1 ? "Save voice profile" : "Next prompt") {
+                Button(isSavingVoice ? "Saving…" : voicePromptIndex == voiceReflectionPrompts.count - 1 ? "Finish & save" : "Continue") {
                     Task { await advanceVoiceReflection() }
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(PrototypePalette.accent)
+                .buttonStyle(LMPrimaryButtonStyle())
                 .disabled(isSavingVoice || voiceDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
     }
 
     private var joinCircleStep: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             Text("Review your placement and accept a starter circle to finish onboarding.")
-                .font(PrototypeTypography.caption)
-                .foregroundStyle(PrototypePalette.subink)
+                .font(LMType.body)
+                .foregroundStyle(LMColor.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             if let placement = appState.slice?.placement {
                 let circle = placement.primaryCircle
                 formLine("Suggested circle", value: circle.name)
                 formLine("Fit", value: circle.fitLabel)
                 Text(circle.placementReason)
-                    .font(PrototypeTypography.body)
-                    .foregroundStyle(PrototypePalette.subink)
+                    .font(LMType.body)
+                    .foregroundStyle(LMColor.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Complete the voice profile step to generate a placement suggestion.")
-                    .font(PrototypeTypography.body)
-                    .foregroundStyle(PrototypePalette.subink)
+                    .font(LMType.body)
+                    .foregroundStyle(LMColor.inkSecondary)
             }
 
             Button {
                 appState.requestedTab = .circles
             } label: {
-                PrimaryActionButton(title: "Open circles", systemImage: "person.2")
+                Text("Open circles")
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(LMPrimaryButtonStyle())
             .accessibilityLabel("Join first circle")
         }
     }
 
-    private func stepRow(number: String, title: String, subtitle: String? = nil, selected: Bool) -> some View {
-        Button {
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
-                step = Int(number) ?? 1
-            }
-        } label: {
-            HStack(alignment: .top, spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(selected ? PrototypePalette.accent : PrototypePalette.background)
-                        .frame(width: 28, height: 28)
-                    Text(number)
-                        .font(PrototypeTypography.metadata.weight(.bold))
-                        .foregroundStyle(selected ? LikemindedPalette.inverseText : PrototypePalette.subink)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(PrototypeTypography.bodyStrong)
-                        .foregroundStyle(selected ? PrototypePalette.accent : PrototypePalette.ink)
-                    if let subtitle {
-                        Text(subtitle)
-                            .font(PrototypeTypography.caption)
-                            .foregroundStyle(PrototypePalette.subink)
-                    }
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(title) step")
-        .accessibilityAddTraits(.isButton)
-    }
-
     private func formLine(_ label: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label.uppercased())
-                .font(PrototypeTypography.eyebrow)
-                .foregroundStyle(PrototypePalette.accent)
+            Text(label)
+                .font(LMType.eyebrow)
+                .tracking(LMType.eyebrowTracking)
+                .foregroundStyle(LMColor.inkSecondary)
+                .textCase(.uppercase)
             Text(value)
-                .font(PrototypeTypography.bodyStrong)
-                .foregroundStyle(PrototypePalette.ink)
+                .font(LMType.cardTitle)
+                .foregroundStyle(LMColor.inkPrimary)
         }
     }
 

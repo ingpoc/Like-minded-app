@@ -49,11 +49,10 @@ struct SocialAuthButtonsView: View {
                 Button {
                     showWalletProviders = true
                 } label: {
-                    Text("More sign-in options")
-                        .font(LikemindedTypography.caption.weight(.medium))
-                        .foregroundStyle(titleColor.opacity(0.72))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 2)
+                    Text("Other ways to sign in")
+                        .font(LMType.button)
+                        .foregroundStyle(LMColor.accent)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("More sign-in options")
@@ -84,14 +83,14 @@ private struct AuthProviderButton: View {
                 brand.view
                     .frame(width: 22, height: 22)
                 Text(isActiveProvider ? "Signing in" : title)
-                    .font(LikemindedTypography.caption.weight(.semibold))
+                    .font(LMType.button)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
+            .frame(minHeight: 48)
             .foregroundStyle(titleColor)
-            .background(LikemindedPalette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.button, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: LMRadius.button, style: .continuous)
                     .stroke(borderColor, lineWidth: 1)
             )
         }

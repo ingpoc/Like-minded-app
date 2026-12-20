@@ -30,6 +30,10 @@ struct NotificationsView: View {
                 }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
+                        Text("Notifications")
+                            .font(LMType.screenTitle)
+                            .tracking(LMType.screenTitleTracking)
+                            .foregroundStyle(LMColor.inkPrimary)
                         if appState.notifications.isEmpty && appState.activityItems.isEmpty {
                             emptyState
                         } else {
@@ -38,26 +42,29 @@ struct NotificationsView: View {
                         }
                     }
                     .padding(20)
+                    .padding(.bottom, 120)
                 }
+                .safeAreaPadding(.top, 4)
+                .clipped()
             }
             .background(PrototypePalette.background.ignoresSafeArea())
             .navigationTitle("Notifications")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 12) {
-                        Button("Mark all read") {
-                            appState.markNotificationsRead()
-                            statusMessage = "All notifications marked read."
-                        }
-                        .foregroundStyle(PrototypePalette.accent)
-                        .accessibilityIdentifier("mark-all-read")
-                        .accessibilityLabel("Mark all notifications as read")
-                        Button("Done") { closeNotifications() }
-                            .foregroundStyle(PrototypePalette.accent)
-                            .accessibilityIdentifier("done")
-                            .accessibilityLabel("Done")
+                    Button("Mark all read") {
+                        appState.markNotificationsRead()
+                        statusMessage = "All notifications marked read."
                     }
+                    .foregroundStyle(LMColor.accent)
+                    .accessibilityIdentifier("mark-all-read")
+                    .accessibilityLabel("Mark all notifications as read")
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Done") { closeNotifications() }
+                        .foregroundStyle(LMColor.accent)
+                        .accessibilityIdentifier("done")
+                        .accessibilityLabel("Done")
                 }
             }
             .task {
@@ -87,10 +94,6 @@ struct NotificationsView: View {
 
     private var notificationsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("NOTIFICATIONS")
-                .font(PrototypeTypography.eyebrow)
-                .foregroundStyle(PrototypePalette.accent)
-
             filterPills(selection: $notificationFilter, options: ["All", "Unread", "Mentions"], group: "notifications")
 
             if filteredNotifications.isEmpty {
@@ -224,13 +227,15 @@ struct NotificationsView: View {
 
     private var groupedNotificationSections: [NotificationSection] {
         let items = filteredNotifications
+        let upcoming = items.filter { notificationSectionLabel(for: $0.createdAt) == "Upcoming" }
         let today = items.filter { notificationSectionLabel(for: $0.createdAt) == "Today" }
         let yesterday = items.filter { notificationSectionLabel(for: $0.createdAt) == "Yesterday" }
         let earlier = items.filter {
             let label = notificationSectionLabel(for: $0.createdAt)
-            return label != "Today" && label != "Yesterday"
+            return label != "Upcoming" && label != "Today" && label != "Yesterday"
         }
         var sections: [NotificationSection] = []
+        if !upcoming.isEmpty { sections.append(NotificationSection(title: "Upcoming", items: upcoming)) }
         if !today.isEmpty { sections.append(NotificationSection(title: "Today", items: today)) }
         if !yesterday.isEmpty { sections.append(NotificationSection(title: "Yesterday", items: yesterday)) }
         if !earlier.isEmpty { sections.append(NotificationSection(title: "Earlier", items: earlier)) }
@@ -239,6 +244,7 @@ struct NotificationsView: View {
 
     private func notificationSectionLabel(for iso: String?) -> String {
         guard let date = LikemindedDate.parse(iso) else { return "Earlier" }
+        if date > Date() && !Calendar.current.isDateInToday(date) { return "Upcoming" }
         if Calendar.current.isDateInToday(date) { return "Today" }
         if Calendar.current.isDateInYesterday(date) { return "Yesterday" }
         return "Earlier"
@@ -413,6 +419,7 @@ private enum NotificationTimeLabel {
     static func text(for iso: String) -> String {
         guard let date = LikemindedDate.parse(iso) else { return LikemindedDate.short(iso) }
         let seconds = Int(Date().timeIntervalSince(date))
+        if seconds < 0 { return LikemindedDate.short(iso) }
         if seconds < 60 { return "Now" }
         if seconds < 3600 { return "\(max(1, seconds / 60))m ago" }
         if seconds < 86_400 { return "\(max(1, seconds / 3600))h ago" }

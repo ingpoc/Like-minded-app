@@ -128,11 +128,12 @@ struct SettingsPrototypeView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.top, 12)
-            .padding(.bottom, 180)
+            .padding(.bottom, 120)
         }
         .background(PrototypePalette.background.ignoresSafeArea())
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
+        .likemindedTabBarHidden()
         // System nav already provides Back; prototype overlay was a second chevron
         // over the SOULMATE header and is not needed here.
         .task {
@@ -229,8 +230,9 @@ struct SettingsPrototypeView: View {
     private func settingsSection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title.uppercased())
-                .font(PrototypeTypography.eyebrow)
-                .foregroundStyle(PrototypePalette.accent)
+                .font(LMType.eyebrow)
+                .tracking(LMType.eyebrowTracking)
+                .foregroundStyle(LMColor.inkSecondary)
                 .accessibilityLabel(title)
 
             VStack(spacing: 0) {
@@ -724,16 +726,17 @@ private struct SettingsRowLabel: View {
             }
 
             Text(title)
-                .font(PrototypeTypography.caption)
-                .foregroundStyle(PrototypePalette.ink)
+                .font(LMType.cardTitle)
+                .foregroundStyle(LMColor.inkPrimary)
 
             Spacer()
 
             Image(systemName: "chevron.right")
-                .font(LikemindedTypography.compact.weight(.semibold))
-                .foregroundStyle(PrototypePalette.subink)
+                .font(LMType.label)
+                .foregroundStyle(LMColor.inkTertiary)
         }
-        .padding(.vertical, 14)
+        .frame(minHeight: 52)
+        .padding(.vertical, 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
@@ -771,16 +774,17 @@ private struct SettingsRow: View {
                 }
 
                 Text(title)
-                    .font(PrototypeTypography.caption)
-                    .foregroundStyle(titleColor)
+                    .font(LMType.cardTitle)
+                    .foregroundStyle(role == .destructive ? LMColor.destructive : LMColor.inkPrimary)
 
                 Spacer()
 
                 Image(systemName: "chevron.right")
-                    .font(LikemindedTypography.compact.weight(.semibold))
-                    .foregroundStyle(PrototypePalette.subink)
+                    .font(LMType.label)
+                    .foregroundStyle(LMColor.inkTertiary)
             }
-            .padding(.vertical, 14)
+            .frame(minHeight: 52)
+            .padding(.vertical, 4)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

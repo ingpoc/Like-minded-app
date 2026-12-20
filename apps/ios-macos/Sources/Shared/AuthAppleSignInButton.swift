@@ -10,16 +10,16 @@ struct AuthAppleSignInButton: View {
             HStack(spacing: 10) {
                 Image(systemName: "applelogo")
                     .font(LikemindedTypography.title3)
-                Text(isActiveProvider ? "Signing in" : "Sign in with Apple")
-                    .font(LikemindedTypography.button)
+                Text(isActiveProvider ? "Signing in" : "Continue with Apple")
+                    .font(LMType.button)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .background(LikemindedPalette.appleSignInBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .foregroundStyle(LikemindedPalette.appleSignInForeground)
+            .frame(minHeight: 48)
+            .background(LMColor.accent, in: RoundedRectangle(cornerRadius: LMRadius.button, style: .continuous))
+            .foregroundStyle(LMColor.onAccent)
         }
         .buttonStyle(.plain)
         .disabled(isAuthenticating)
-        .accessibilityLabel(isActiveProvider ? "Signing in with Apple" : "Sign in with Apple")
+        .accessibilityLabel(isActiveProvider ? "Signing in with Apple" : "Continue with Apple")
     }
 }

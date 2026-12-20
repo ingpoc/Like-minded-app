@@ -4,30 +4,14 @@ import SwiftUI
 /// Each asset is scene-relevant to its id and contains no baked-in lettering —
 /// UI typography is always drawn by SwiftUI over a scrim.
 enum DoodleArt {
-    static let portraitDefault = "DoodlePortraitDefault"
-    static let portraitMale = "DoodlePortraitDefault"
-    static let portraitFemale = "DoodlePortraitFemale"
-
     static func portrait(for gender: Gender?) -> String {
-        switch gender {
-        case .female:
-            return portraitFemale
-        case .male:
-            return portraitMale
-        default:
-            return portraitDefault
-        }
+        _ = gender
+        return ""
     }
 
     static func portrait(forGenderString gender: String?) -> String {
-        switch gender?.lowercased() {
-        case "female":
-            return portraitFemale
-        case "male":
-            return portraitMale
-        default:
-            return portraitDefault
-        }
+        _ = gender
+        return ""
     }
     static let eventJazzListening = "EventJazzListening"
     static let eventMeetup = "DoodleEventMeetup"
@@ -164,14 +148,10 @@ extension View {
 struct DoodlePortrait: View {
     let assetName: String
     var size: CGFloat = 40
+    var displayName: String = "Member"
 
     var body: some View {
-        Image(assetName)
-            .resizable()
-            .scaledToFill()
-            .frame(width: size, height: size)
-            .clipShape(Circle())
-            .overlay(Circle().stroke(LikemindedPalette.whiteOverlay(alpha: 0.85), lineWidth: 1))
+        LMMonogramAvatar(name: displayName.isEmpty ? "Member" : displayName, size: size)
     }
 }
 
