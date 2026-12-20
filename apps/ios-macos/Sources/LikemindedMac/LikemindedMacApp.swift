@@ -15,6 +15,27 @@ struct LikemindedMacApp: App {
         Task { @MainActor in
             GoogleSignInSupport.configureIfNeeded()
         }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            Self.restoreCollapsedWindows()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            Self.restoreCollapsedWindows()
+        }
+    }
+
+    private static func restoreCollapsedWindows() {
+        for window in NSApp.windows where window.frame.height < 200 || window.frame.width < 400 {
+            var frame = window.frame
+            frame.size = NSSize(width: MacWindowMetrics.defaultWidth, height: MacWindowMetrics.defaultHeight)
+            if let screen = window.screen ?? NSScreen.main {
+                let visible = screen.visibleFrame
+                frame.origin.x = visible.midX - frame.size.width / 2
+                frame.origin.y = visible.midY - frame.size.height / 2
+            }
+            window.setFrame(frame, display: true)
+            window.makeKeyAndOrderFront(nil)
+        }
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     var body: some Scene {

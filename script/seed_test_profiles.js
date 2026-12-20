@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 const assert = require("node:assert/strict");
 
-const baseURL = process.env.LIKEMINDED_API_BASE_URL || "http://127.0.0.1:8787";
+const baseURL = process.env.LIKEMINDED_API_BASE_URL || "http://127.0.0.1:8794";
 
 const cases = [
   {

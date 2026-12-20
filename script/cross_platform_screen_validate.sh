@@ -7,12 +7,12 @@
 #   - iOS: explicit simulator UDID (not booted); 15–60s post-launch wait.
 #   - Never bare pkill/open/simctl outside cross_platform_validation_lock.sh.
 #
-# Does not restart validation API or re-seed when :8787 is already healthy on validation-db.
+# Does not restart validation API or re-seed when :8798 is already healthy on validation-db.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOCK="$ROOT/script/cross_platform_validation_lock.sh"
-PORT="${PORT:-8787}"
+export PORT="${PORT:-8798}"
 BUNDLE_ID="${BUNDLE_ID:-com.gurusharan.likeminded}"
 USER_TOKEN="${LIKEMINDED_VALIDATION_USER:-validation-gurusharan}"
 USER_NAME="${LIKEMINDED_VALIDATION_NAME:-Gurusharan Gupta}"
@@ -56,7 +56,7 @@ done
 }
 
 api_healthy() {
-  curl -fsS "http://127.0.0.1:$PORT/health" >/dev/null 2>&1
+  "$ROOT/script/run_validation_api.sh" --check
 }
 
 wait_for_api() {
@@ -81,23 +81,25 @@ ensure_validation_api() {
   echo "validation API down — acquiring api + seed locks" >&2
   "$LOCK" with_lock api bash -c "
     set -euo pipefail
-    if curl -fsS 'http://127.0.0.1:${PORT}/health' >/dev/null 2>&1; then
+    if '$ROOT/script/run_validation_api.sh' --check; then
       exit 0
     fi
-    if lsof -ti :'${PORT}' >/dev/null 2>&1; then
-      kill \"\$(lsof -ti :'${PORT}')\" >/dev/null 2>&1 || true
-      sleep 1
-    fi
-    '$ROOT/script/run_validation_api.sh' >'$API_LOG' 2>&1 &
-    echo \$! > /tmp/likeminded-validation-api.pid
+    '$ROOT/script/run_validation_api.sh' >'$API_LOG' 2>&1 200>&- &
+    api_pid=\$!
+    echo \$api_pid > /tmp/likeminded-validation-api.pid
     deadline=\$((SECONDS + 20))
     while (( SECONDS < deadline )); do
-      if curl -fsS 'http://127.0.0.1:${PORT}/health' >/dev/null 2>&1; then
+      if '$ROOT/script/run_validation_api.sh' --check; then
         exit 0
+      fi
+      if ! kill -0 \$api_pid 2>/dev/null; then
+        wait \$api_pid || true
+        break
       fi
       sleep 0.3
     done
-    echo 'API failed to start' >&2
+    echo 'API failed to start:' >&2
+    tail -n 12 '$API_LOG' >&2 || true
     exit 1
   "
 
@@ -311,7 +313,7 @@ ios_sim_launch_and_capture() {
   local wait="$3"
   local idb_ctl="$4"
   shift 4
-  SIMCTL_CHILD_LIKEMINDED_API_BASE_URL="http://127.0.0.1:${PORT:-8787}" xcrun simctl launch --terminate-running-process "$sim_id" "$BUNDLE_ID" "$@" >/dev/null
+  SIMCTL_CHILD_LIKEMINDED_API_BASE_URL="http://127.0.0.1:${PORT:-8798}" xcrun simctl launch --terminate-running-process "$sim_id" "$BUNDLE_ID" "$@" >/dev/null
   sleep "$wait"
 
   account_verification_present() {

@@ -5,6 +5,8 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=macos_canonical_app.sh
 source "$ROOT_DIR/script/macos_canonical_app.sh"
 
+export PORT="${PORT:-8798}"
+
 SCREEN_REQUEST="${1:-meetOverview}"
 SCREEN="$SCREEN_REQUEST"
 EXTRA_LAUNCH_ARGS=()
@@ -22,7 +24,7 @@ USER_NAME="${LIKEMINDED_VALIDATION_NAME:-Gurusharan Gupta}"
 WINDOW_WIDTH="${LIKEMINDED_MAC_WINDOW_WIDTH:-1200}"
 WINDOW_HEIGHT="${LIKEMINDED_MAC_WINDOW_HEIGHT:-760}"
 
-if ! curl -fsS "http://127.0.0.1:${PORT:-8787}/health" >/dev/null 2>&1; then
+if ! "$ROOT_DIR/script/run_validation_api.sh" --check; then
   echo "Start the validation API first: npm run dev:api:validation" >&2
   exit 1
 fi

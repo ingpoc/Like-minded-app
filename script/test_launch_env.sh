@@ -122,7 +122,7 @@ grep -Fq 'parent-api-healthy-after-helper' "$LOG"
 grep -Fq -- '--env LIKEMINDED_API_BASE_URL=http://127.0.0.1:8795' "$LOG"
 launch_count="$(rg -c 'xcrun env=http://127.0.0.1:8795 argv=simctl launch' "$LOG" || true)"
 [[ "$launch_count" -ge 3 ]]
-if rg -q 'http://127\.0\.0\.1:(8787|8765|8788|53366|53367)' "$LOG"; then
+if rg -q 'http://127\.0\.0\.1:(8787|8798|8765|8788|53366|53367)' "$LOG"; then
   echo "A protected legacy port appeared in recorded launches" >&2
   exit 1
 fi

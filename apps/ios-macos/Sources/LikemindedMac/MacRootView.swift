@@ -61,90 +61,77 @@ struct MacRootView: View {
         displayedScreen == .circlesRoom
     }
 
+    private var usesPinnedChrome: Bool {
+        switch displayedScreen {
+        case .chat, .messages, .meetVideoCall, .createEvent, .createCommunity, .profileOnboarding,
+             .notifications:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private var showsSidebar: Bool {
+        appState.isSignedIn && displayedScreen != .welcome
+    }
+
     var body: some View {
-        ZStack {
-            MacPalette.background.ignoresSafeArea()
-            if displayedScreen != .welcome, !isCirclesPlacementScreen {
-                RadialGradient(colors: [MacPalette.accentSoft.opacity(0.45), .clear], center: .topTrailing, startRadius: 30, endRadius: 520)
-                    .ignoresSafeArea()
+        HStack(spacing: 0) {
+            if showsSidebar {
+                MacLeftSidebar(
+                    selectedScreen: displayedScreen,
+                    soulmateEnabled: shouldShowSoulmateTab,
+                    unreadNotifications: appState.notifications.contains { !appState.readNotificationIds.contains($0.id) }
+                ) { destination in
+                    returnScreen = nil
+                    selectedScreen = destination
+                }
             }
 
-            Group {
-                if displayedScreen == .welcome || isCirclesPlacementScreen {
-                    screenContent
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                } else {
-                    VStack(spacing: 0) {
-                        GeometryReader { proxy in
-                            MacScrollCanvas {
-                                VStack(spacing: 18) {
-                                    screenContent
+            ZStack {
+                (displayedScreen == .meetVideoCall ? LMColor.callCanvas : MacPalette.background)
+                    .ignoresSafeArea()
+
+                Group {
+                    if displayedScreen == .welcome || isCirclesPlacementScreen || usesPinnedChrome {
+                        screenContent
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .padding(displayedScreen == .welcome || displayedScreen == .meetVideoCall ? 0 : 24)
+                    } else {
+                        VStack(spacing: 0) {
+                            GeometryReader { proxy in
+                                MacScrollCanvas {
+                                    VStack(spacing: 18) {
+                                        screenContent
+                                    }
+                                    .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 48), alignment: .top)
+                                    .padding(.horizontal, 28)
+                                    .padding(.top, 18)
+                                    .padding(.bottom, 36)
                                 }
-                                .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 72), alignment: .top)
-                                .padding(.horizontal, 28)
-                                .padding(.top, 18)
-                                .padding(.bottom, 28)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                             }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                if appState.isSignedIn,
-                   displayedScreen != .welcome,
-                   displayedScreen != .notifications {
-                    MacTopNavigation(selectedTab: activeTab, soulmateEnabled: shouldShowSoulmateTab) { tab in
-                        returnScreen = nil
-                        selectedScreen = tab.primaryScreen
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .topLeading) {
+                    if appState.isSignedIn,
+                       displayedScreen != .welcome,
+                       !showsSidebar,
+                       backDestination != nil {
+                        MacBackButton {
+                            navigateBack()
+                        }
+                        .padding(.top, 18)
+                        .padding(.leading, 20)
                     }
-                    .padding(.horizontal, 88)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity)
-                    .background(.ultraThinMaterial)
-                }
-            }
-            .overlay(alignment: .topLeading) {
-                if appState.isSignedIn,
-                   displayedScreen != .welcome,
-                   backDestination != nil {
-                    MacBackButton {
-                        navigateBack()
-                    }
-                    .padding(.top, 18)
-                    .padding(.leading, 28)
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                if titleActionAvailable {
-                    Button {
-                        performTitleAction()
-                    } label: {
-                        // Single circular control — labeled pills stacked with AX text look like
-                        // duplicate "Notifications" chrome. Keep CUA via accessibilityLabel.
-                        Image(systemName: titleActionIcon)
-                            .font(MacType.button)
-                            .foregroundStyle(MacPalette.ink)
-                            .frame(width: 30, height: 30)
-                            .background(MacPalette.surface, in: Circle())
-                            .overlay(Circle().stroke(MacPalette.line, lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(titleActionAccessibilityLabel)
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityIdentifier(
-                        selectedScreen == .meetOverview || selectedScreen == .meetRecap
-                            ? "meet-bell"
-                            : "title-action"
-                    )
-                    .padding(.top, 18)
-                    .padding(.trailing, 28)
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(MacPalette.background.ignoresSafeArea())
         .containerBackground(MacPalette.background, for: .window)
         .toolbarBackground(.hidden, for: .windowToolbar)
         .foregroundStyle(MacPalette.ink)
@@ -163,11 +150,29 @@ struct MacRootView: View {
                 selectedScreen = .welcome
             }
             if appState.isSignedIn {
+                await appState.loadCurrentProfile()
                 await appState.fetchMeetings()
                 await appState.fetchCircles()
                 await appState.fetchCommunities()
                 await appState.fetchSoulmateStatus()
                 await appState.fetchNotifications()
+                routeEmptyProfileIfNeeded()
+            }
+        }
+        .onAppear {
+            DispatchQueue.main.async {
+                for window in NSApp.windows where window.frame.height < 200 || window.frame.width < 400 {
+                    var frame = window.frame
+                    frame.size = NSSize(width: MacWindowMetrics.defaultWidth, height: MacWindowMetrics.defaultHeight)
+                    if let screen = window.screen ?? NSScreen.main {
+                        let visible = screen.visibleFrame
+                        frame.origin.x = visible.midX - frame.size.width / 2
+                        frame.origin.y = visible.midY - frame.size.height / 2
+                    }
+                    window.setFrame(frame, display: true)
+                    window.makeKeyAndOrderFront(nil)
+                }
+                NSApp.activate(ignoringOtherApps: true)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .macPrototypeSelectMeet)) { _ in
@@ -186,7 +191,11 @@ struct MacRootView: View {
             selectedScreen = .soulmateDiscover
         }
         .onAppear {
+            NSApplication.shared.setActivationPolicy(.regular)
             NSApplication.shared.activate(ignoringOtherApps: true)
+            for window in NSApplication.shared.windows {
+                window.makeKeyAndOrderFront(nil)
+            }
         }
         .onChange(of: appState.isSignedIn) { _, isSignedIn in
             if !isSignedIn {
@@ -197,6 +206,7 @@ struct MacRootView: View {
             if selectedScreen == .welcome {
                 selectedScreen = .meetOverview
             }
+            routeEmptyProfileIfNeeded()
         }
     }
 
@@ -270,39 +280,91 @@ struct MacRootView: View {
         returnScreen = nil
     }
 
+    private func routeEmptyProfileIfNeeded() {
+        let emptyPreview = ProcessInfo.processInfo.arguments.contains("--likeminded-dev-profile-empty")
+        if emptyPreview {
+            selectedScreen = .profileOnboarding
+            return
+        }
+        guard macScreenDeepLink == nil else { return }
+        if appState.profile == nil && appState.loadError != nil {
+            selectedScreen = .profileOnboarding
+        }
+    }
+
 }
 
-struct MacTopNavigation: View {
-    let selectedTab: MacTab
+struct MacLeftSidebar: View {
+    let selectedScreen: MacPrototypeScreen
     let soulmateEnabled: Bool
-    let select: (MacTab) -> Void
+    let unreadNotifications: Bool
+    let select: (MacPrototypeScreen) -> Void
 
     var body: some View {
-        let tabs = MacTab.visible(soulmateEnabled: soulmateEnabled)
-        let tabWidth: CGFloat = 144
-        HStack(spacing: 4) {
-            ForEach(tabs) { tab in
-                Button {
-                    select(tab)
-                } label: {
-                    Label(tab.rawValue, systemImage: tab.systemImage)
-                        .font(MacType.small.weight(.semibold))
-                        .foregroundStyle(selectedTab == tab ? MacPalette.accent : MacPalette.muted)
-                        .frame(width: tabWidth)
-                        .padding(.vertical, 12)
-                        .background(selectedTab == tab ? MacPalette.accentSoft.opacity(0.62) : .clear, in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .focusable(false)
-                .accessibilityLabel(tab.rawValue)
-                .accessibilityValue(selectedTab == tab ? "Selected" : "Not selected")
-                .accessibilityAddTraits(selectedTab == tab ? [.isButton, .isSelected] : .isButton)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Likeminded")
+                .font(LMType.sectionTitle)
+                .foregroundStyle(LMColor.inkPrimary)
+                .padding(.horizontal, 20)
+                .padding(.top, 28)
+                .padding(.bottom, 12)
+
+            sidebarButton("Meet", icon: "house", screen: .meetOverview, selected: selectedScreen.tab == .meet && selectedScreen != .messages && selectedScreen != .notifications)
+            sidebarButton("Circles", icon: "person.2", screen: .circlesRoom, selected: selectedScreen.tab == .circles)
+            sidebarButton("Communities", icon: "rectangle.3.group", screen: .communitiesBrowse, selected: selectedScreen.tab == .communities)
+            if soulmateEnabled {
+                sidebarButton("Soulmate", icon: "heart", screen: .soulmateDiscover, selected: selectedScreen == .soulmateDiscover || selectedScreen == .soulmateOverview || selectedScreen == .soulmateDetail)
             }
+            sidebarButton("Messages", icon: "bubble.left.and.bubble.right", screen: .messages, selected: selectedScreen == .messages || selectedScreen == .chat)
+            sidebarButton("Notifications", icon: "bell", screen: .notifications, selected: selectedScreen == .notifications, unread: unreadNotifications)
+
+            Spacer(minLength: 12)
+
+            sidebarButton("Profile", icon: "person", screen: .myProfile, selected: selectedScreen.tab == .profile && selectedScreen != .settingsSoulmate)
+            sidebarButton("Settings", icon: "gearshape", screen: .settingsSoulmate, selected: selectedScreen == .settingsSoulmate)
+                .padding(.bottom, 20)
         }
-        .padding(8)
-        .background(MacPalette.surface, in: Capsule())
-        .overlay(Capsule().stroke(MacPalette.line, lineWidth: 1))
-        .shadow(color: LikemindedPalette.blackOverlay(alpha: 0.08), radius: 18, y: 10)
+        .frame(width: 220)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(LMColor.sidebarRail)
+        .overlay(alignment: .trailing) {
+            Rectangle()
+                .fill(LMColor.hairline)
+                .frame(width: 1)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("mac-left-sidebar")
+        .accessibilityLabel("Main navigation")
+    }
+
+    private func sidebarButton(_ title: String, icon: String, screen: MacPrototypeScreen, selected: Bool, unread: Bool = false) -> some View {
+        Button {
+            select(screen)
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(LMType.button)
+                    .frame(width: 20)
+                Text(title)
+                    .font(LMType.label)
+                Spacer(minLength: 0)
+                if unread {
+                    Circle()
+                        .fill(LMColor.liveClay)
+                        .frame(width: 8, height: 8)
+                        .accessibilityHidden(true)
+                }
+            }
+            .foregroundStyle(selected ? LMColor.accent : LMColor.inkSecondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(selected ? LMColor.accentTint : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 14)
+        .accessibilityLabel(title)
+        .accessibilityValue(selected ? "Selected" : "Not selected")
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
 

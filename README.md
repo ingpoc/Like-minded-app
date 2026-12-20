@@ -43,8 +43,8 @@ npm run dev:api
 Then check:
 
 ```sh
-curl http://127.0.0.1:8787/health
-curl http://127.0.0.1:8787/v1/system/architecture
+curl http://127.0.0.1:8794/health
+curl http://127.0.0.1:8794/v1/system/architecture
 ```
 
 The default native run path generates the Xcode project, builds the `Likeminded` iOS app, boots an available `iPhone 17` simulator, installs the app, and launches bundle id `com.gurusharan.likeminded`.
@@ -63,6 +63,13 @@ npm run verify:ledger-progress
 #   npm run dev:macos:validation -- <mac-screen>, then use bundled @Computer
 npm run verify:simulator-local
 ```
+
+`npm run test:api` checks installed dependencies before launching the API tests. If one is missing, install the locked dependencies with `npm ci` and rerun the same command.
+
+For the local Developer Observability Inbox, run `npm run test:api:observed`.
+On a new machine, enroll its log once with
+`developer-observability register-log likeminded "$HOME/.local/share/developer-observability/sources/likeminded/api-tests.jsonl"`.
+Rerun from the same checkout with the same command after fixing a missing dependency so the collector can verify recovery. The command does not change CI or the default local test log.
 
 Full contract: `docs/workflows/validation.md`.
 

@@ -79,9 +79,13 @@ struct ScreenContainer<Content: View, TrailingHeader: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.top, 28)
-            .padding(.bottom, 180)
+            .padding(.bottom, 120)
+            .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 56 : 0)
         }
         .contentMargins(.top, 12, for: .scrollContent)
+        .contentMargins(.bottom, 120, for: .scrollContent)
+        .safeAreaPadding(.top, 4)
+        .clipped()
         .background {
             PrototypePalette.background.ignoresSafeArea()
         }
@@ -194,6 +198,7 @@ struct StatPill: View {
                 .font(PrototypeTypography.metric)
                 .foregroundStyle(PrototypePalette.ink)
                 .lineLimit(2)
+                .minimumScaleFactor(LMType.metricScaleFloor)
 
             Text(label)
                 .font(PrototypeTypography.metadata)
@@ -727,24 +732,23 @@ struct PrototypeRadioCard: View {
 }
 
 enum PrototypeTypography {
-    static let eyebrow = LikemindedTypography.scaled(size: 14, weight: .semibold, design: .default, textStyle: .caption).smallCaps()
-    static let display = LikemindedTypography.largeTitle
-    static let pageTitle = LikemindedTypography.pageTitle
-    static let hero = LikemindedTypography.largeTitle
-    static let cardTitle = LikemindedTypography.title
-    static let heroBody = LikemindedTypography.body
-    static let sectionTitle = LikemindedTypography.title2
-    static let quote = LikemindedTypography.title3
-    static let metric = LikemindedTypography.scaled(size: 17, weight: .semibold, design: .default, textStyle: .headline)
-    static let body = LikemindedTypography.body
-    static let bodyStrong = LikemindedTypography.body.weight(.semibold)
-    static let button = LikemindedTypography.button
+    static let eyebrow = LMType.eyebrow
+    static let display = LMType.display
+    static let pageTitle = LMType.screenTitle
+    static let hero = LMType.display
+    static let cardTitle = LMType.sectionTitle
+    static let heroBody = LMType.body
+    static let sectionTitle = LMType.sectionTitle
+    static let quote = LMType.cardTitle
+    static let metric = LMType.metric
+    static let body = LMType.body
+    static let bodyStrong = LMType.cardTitle
+    static let button = LMType.button
     static let iconSmall = LikemindedTypography.iconSmall
     static let icon = LikemindedTypography.icon
     static let iconLarge = LikemindedTypography.iconLarge
-    static let metadata = LikemindedTypography.caption.weight(.medium)
-    // Existing call sites use `caption` for supporting copy, not tertiary timestamps.
-    static let caption = LikemindedTypography.caption
+    static let metadata = LMType.label
+    static let caption = LMType.secondary
 }
 
 typealias PrototypePalette = LikemindedPalette

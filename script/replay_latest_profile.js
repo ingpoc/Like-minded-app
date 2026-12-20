@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const baseURL = process.env.LIKEMINDED_API_BASE_URL || "http://127.0.0.1:8787";
+const baseURL = process.env.LIKEMINDED_API_BASE_URL || "http://127.0.0.1:8794";
 const storePath = path.resolve(process.env.LIKEMINDED_DB_DIR || "data", "mvp-store.json");
 const outputPath = path.resolve("output/validation/replay_latest_profile.json");
 const sourceProfileId = process.env.REPLAY_SOURCE_PROFILE_ID || null;
