@@ -117,7 +117,7 @@ struct SoulmatePrototypeView: View {
         NavigationStack {
             ScreenContainer(
                 title: "Soulmate",
-                subtitle: "This week’s introduction.",
+                subtitle: "This week's introduction.",
                 caption: "A slower way to meet someone, shaped by how you connect."
             ) {
                 if let error = appState.soulmateError {
@@ -160,7 +160,7 @@ struct SoulmatePrototypeView: View {
 
                 if !appState.soulmatePendingSelections.isEmpty {
                     Button { showingSelection = true } label: {
-                        SecondaryActionButton(title: "Choose after your recent meetup", systemImage: "heart.circle")
+                        SecondaryActionButton(title: "Choose later", systemImage: "heart.circle")
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Choose who you connected with")
@@ -215,73 +215,75 @@ struct SoulmatePrototypeView: View {
     private func featuredIntroduction(_ match: SoulmateMatch) -> some View {
         let detail = featuredMatchDetail?.matchId == match.matchId ? featuredMatchDetail : nil
         let reasons = connectionReasons(for: match, detail: detail)
-        return VStack(alignment: .leading, spacing: 8) {
-            Text("THIS WEEK’S MUTUAL INTRODUCTION")
-                .font(PrototypeTypography.eyebrow)
-                .foregroundStyle(PrototypePalette.accent)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Mutual introduction")
+                .font(LMType.eyebrow)
+                .tracking(LMType.eyebrowTracking)
+                .foregroundStyle(LMColor.accent)
+                .textCase(.uppercase)
 
             HStack(spacing: 14) {
-                DoodlePortrait(
-                    assetName: DoodleArt.portrait(forGenderString: detail?.basicInfo.gender),
-                    size: 72
-                )
-                    .accessibilityHidden(true)
+                LMMonogramAvatar(name: match.name, size: 56)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(match.name)
-                        .font(PrototypeTypography.sectionTitle)
-                        .foregroundStyle(PrototypePalette.ink)
+                        .font(LMType.screenTitle)
+                        .tracking(LMType.screenTitleTracking)
+                        .foregroundStyle(LMColor.inkPrimary)
                     Text(SoulmateMeetingCopy.context(for: match))
-                        .font(PrototypeTypography.caption)
-                        .foregroundStyle(PrototypePalette.subink)
+                        .font(LMType.secondary)
+                        .foregroundStyle(LMColor.inkSecondary)
                 }
             }
 
+            LMVoiceNotePreview()
+
             if let detail, !detail.interests.isEmpty {
-                TokenRow(items: Array(detail.interests.map(\.label).prefix(3)))
+                LMChipOverflowRow(items: detail.interests.map(\.label), limit: 4)
             }
 
             Text("Why you may connect")
-                .font(PrototypeTypography.bodyStrong)
-                .foregroundStyle(PrototypePalette.ink)
+                .font(LMType.cardTitle)
+                .foregroundStyle(LMColor.inkPrimary)
             ForEach(Array(reasons.prefix(2).enumerated()), id: \.offset) { _, reason in
                 Label(reason.text, systemImage: reason.icon)
+                    .font(LMType.secondary)
+                    .foregroundStyle(LMColor.inkPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             NavigationLink {
                 SoulmateMatchDetailView(match: match)
             } label: {
-                PrimaryActionButton(title: "View full introduction", systemImage: "person.text.rectangle")
+                Text("View introduction")
+                    .font(LMType.button)
+                    .foregroundStyle(LMColor.accent)
+                    .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.plain)
 
-            HStack(spacing: 10) {
+            LMPairedActionRow {
                 NavigationLink {
                     ChatView(match: match)
                 } label: {
-                    SecondaryActionButton(title: "Message", systemImage: "bubble.left.and.bubble.right")
+                    LMPairedSecondaryLabel(title: "Message", systemImage: "bubble.left")
                 }
                 .buttonStyle(.plain)
-
+            } trailing: {
                 Button { deferredMatchId = match.matchId } label: {
-                    SecondaryActionButton(title: "Keep for later", systemImage: "bookmark")
+                    LMPairedSecondaryLabel(title: "Save", systemImage: "bookmark")
                 }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Keeps this introduction available here for later")
-                    .accessibilityIdentifier("soulmate-defer-introduction")
+                .buttonStyle(.plain)
+                .accessibilityLabel("Save")
+                .accessibilityHint("Keeps this introduction available here for later")
+                .accessibilityIdentifier("soulmate-defer-introduction")
             }
 
             Label("Private until the choice was mutual.", systemImage: "lock")
-                .font(PrototypeTypography.caption)
-                .foregroundStyle(PrototypePalette.subink)
+                .font(LMType.label)
+                .foregroundStyle(LMColor.inkSecondary)
         }
-        .font(PrototypeTypography.body)
-        .foregroundStyle(PrototypePalette.ink)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(PrototypePalette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(PrototypePalette.rule, lineWidth: 1))
+        .padding(16)
+        .lmE1Card()
     }
 
     private func deferredIntroduction(_ match: SoulmateMatch) -> some View {
@@ -522,14 +524,7 @@ struct SoulmateMatchDetailView: View {
 
                     Spacer(minLength: 8)
 
-                    Circle()
-                        .fill(PrototypePalette.accentSoft)
-                        .frame(width: 72, height: 72)
-                        .overlay(
-                            Text(String(displayName.prefix(1)))
-                                .font(LikemindedTypography.title)
-                                .foregroundStyle(PrototypePalette.accent)
-                        )
+            LMMonogramAvatar(name: displayName, size: 72)
                 }
 
                 if let detail {
@@ -557,13 +552,23 @@ struct SoulmateMatchDetailView: View {
                         }
                     }
 
-                    NavigationLink {
-                        ChatView(match: match)
-                    } label: {
-                        PrimaryActionButton(title: "Start chatting", systemImage: "message.fill")
+                    LMVoiceNotePreview()
+
+                    LMPairedActionRow {
+                        NavigationLink {
+                            ChatView(match: match)
+                        } label: {
+                            LMPairedPrimaryLabel(title: "Message", systemImage: "bubble.left")
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Message")
+                    } trailing: {
+                        Button {} label: {
+                            LMPairedSecondaryLabel(title: "Save", systemImage: "bookmark")
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Save")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Start chatting")
                 } else if let error {
                     Text(error)
                         .font(PrototypeTypography.body)
@@ -673,12 +678,35 @@ struct ConversationListView: View {
     let matches: [SoulmateMatch]
 
     var body: some View {
-        ScreenContainer(title: "Chats", subtitle: "Recent conversations.") {
+        ScreenContainer(title: "Messages", subtitle: "Messages") {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(LMColor.inkTertiary)
+                Text("Search messages")
+                    .font(LMType.body)
+                    .foregroundStyle(LMColor.inkTertiary)
+                Spacer()
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 44)
+            .background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.input, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: LMRadius.input, style: .continuous)
+                    .stroke(LMColor.hairline, lineWidth: 1)
+            )
+            .accessibilityLabel("Search messages")
+
             if matches.isEmpty {
                 Text("No conversations yet. Mutual matches appear here after meetups.")
-                    .font(PrototypeTypography.body)
-                    .foregroundStyle(PrototypePalette.subink)
-            } else {
+                    .font(LMType.body)
+                    .foregroundStyle(LMColor.inkSecondary)
+            } else if matches.count < 3 {
+                Text("Mutual matches appear here after meetups.")
+                    .font(LMType.secondary)
+                    .foregroundStyle(LMColor.inkSecondary)
+            }
+
+            if !matches.isEmpty {
                 LazyVStack(spacing: 12) {
                     ForEach(matches) { match in
                         NavigationLink {
@@ -736,14 +764,7 @@ private struct ConversationListRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Circle()
-                .fill(PrototypePalette.accentSoft)
-                .frame(width: 46, height: 46)
-                .overlay(
-                    Text(String(displayName.prefix(1)))
-                        .font(PrototypeTypography.bodyStrong)
-                        .foregroundStyle(PrototypePalette.accent)
-                )
+            LMMonogramAvatar(name: displayName, size: 40)
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
@@ -805,18 +826,13 @@ struct ChatView: View {
                     }
                 }
                 .padding(20)
+                .padding(.bottom, 12)
             }
+            .defaultScrollAnchor(.bottom)
             .background(PrototypePalette.background)
 
             HStack(alignment: .bottom, spacing: 10) {
-                TextField("Message \(partnerName)...", text: $draft, axis: .vertical)
-                    .lineLimit(1...4)
-                    .font(PrototypeTypography.body)
-                    .padding(12)
-                    .background(PrototypePalette.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .accessibilityLabel("Message input")
-
+                chatComposerField
                 Button {
                     Task { await send() }
                 } label: {
@@ -828,10 +844,24 @@ struct ChatView: View {
                 .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .padding(16)
-            .padding(.bottom, 96)
-            .background(.regularMaterial)
+            .background(LMColor.surface)
         }
         .navigationTitle(partnerName)
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.visible, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                PrototypeBackButton(label: "Back")
+            }
+            ToolbarItem(placement: .principal) {
+                Text(partnerName)
+                    .font(LMType.cardTitle)
+                    .foregroundStyle(LMColor.inkPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(1)
+            }
+        }
         .likemindedTabBarHidden()
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -840,6 +870,7 @@ struct ChatView: View {
                     showCallSheet = true
                 } label: {
                     Image(systemName: "phone")
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Voice call")
                 .accessibilityIdentifier("voice-call-header")
@@ -849,6 +880,7 @@ struct ChatView: View {
                     showCallSheet = true
                 } label: {
                     Image(systemName: "video")
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Video call")
                 .accessibilityIdentifier("video-call-header")
@@ -857,6 +889,7 @@ struct ChatView: View {
                     showConversationInfo = true
                 } label: {
                     Image(systemName: "info.circle")
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Conversation info")
                 .accessibilityIdentifier("conversation-info-header")
@@ -925,6 +958,22 @@ struct ChatView: View {
         }
     }
 
+    private var chatComposerField: some View {
+        let placeholder = "Message \(partnerName)…"
+        return TextField(placeholder, text: $draft, prompt: Text(placeholder).foregroundStyle(LMColor.inkTertiary), axis: .vertical)
+            .lineLimit(1...4)
+            .font(LMType.body)
+            .foregroundStyle(LMColor.inkPrimary)
+            .padding(12)
+            .background(LMColor.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(LMColor.hairline, lineWidth: 1)
+            )
+            .accessibilityLabel("Message input")
+    }
+
     private func isOutgoing(_ message: ChatMessage) -> Bool {
         #if DEBUG
         if IOSChatFixtures.isActive, match.matchId.hasPrefix("fixture-") {
@@ -987,13 +1036,14 @@ private struct MessageBubble: View {
         HStack {
             if isOutgoing { Spacer(minLength: 48) }
             Text(message.text)
-                .font(PrototypeTypography.body)
-                .foregroundStyle(isOutgoing ? LikemindedPalette.inverseText : PrototypePalette.ink)
+                .font(LMType.body)
+                .foregroundStyle(isOutgoing ? LMColor.onAccent : LMColor.inkPrimary)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(isOutgoing ? PrototypePalette.accent : PrototypePalette.surface)
+                .background(isOutgoing ? LMColor.accent : LMColor.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .frame(maxWidth: 260, alignment: isOutgoing ? .trailing : .leading)
+                .frame(maxWidth: .infinity, alignment: isOutgoing ? .trailing : .leading)
             if !isOutgoing { Spacer(minLength: 48) }
         }
     }
@@ -1086,21 +1136,25 @@ struct SoulmateSelectionDialog: View {
                                 }
                                 feedbackTrigger += 1
                             } label: {
-                                HStack {
+                                HStack(spacing: 12) {
+                                    LMMonogramAvatar(name: potentialMatch.name, size: 40)
                                     Text(potentialMatch.name)
-                                        .font(PrototypeTypography.bodyStrong)
-                                        .foregroundStyle(PrototypePalette.ink)
+                                        .font(LMType.cardTitle)
+                                        .foregroundStyle(LMColor.inkPrimary)
                                     Spacer()
                                     Image(systemName: selectedUserIds.contains(potentialMatch.userId) ? "checkmark.circle.fill" : "circle")
                                         .foregroundStyle(
                                             selectedUserIds.contains(potentialMatch.userId)
-                                                ? PrototypePalette.accent
-                                                : PrototypePalette.muted
+                                                ? LMColor.accent
+                                                : LMColor.inkTertiary
                                         )
                                 }
                                 .padding(14)
-                                .background(PrototypePalette.surface)
-                                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                .background(LMColor.surface, in: RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: LMRadius.card, style: .continuous)
+                                        .stroke(selectedUserIds.contains(potentialMatch.userId) ? LMColor.accent : LMColor.hairline, lineWidth: selectedUserIds.contains(potentialMatch.userId) ? 2 : 1)
+                                )
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("match-toggle")
@@ -1129,14 +1183,10 @@ struct SoulmateSelectionDialog: View {
                             dismiss()
                         }
                     } label: {
-                        PrimaryActionButton(
-                            title: selectedUserIds.isEmpty
-                                ? "Choose someone"
-                                : "Confirm \(selectedUserIds.count) choice\(selectedUserIds.count == 1 ? "" : "s")",
-                            systemImage: "checkmark"
-                        )
+                        Text(selectedUserIds.isEmpty ? "Choose someone" : "Confirm")
+                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(LMPrimaryButtonStyle())
                     .disabled(selectedUserIds.isEmpty)
                     .accessibilityIdentifier("submit")
                     .accessibilityLabel(selectedUserIds.isEmpty ? "Choose someone" : "Confirm choices")

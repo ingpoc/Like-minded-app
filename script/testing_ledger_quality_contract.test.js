@@ -257,16 +257,16 @@ test("Soulmate management remains Settings-owned on both native platforms", () =
     assert.doesNotMatch(source, /How it works/);
     assert.doesNotMatch(source, /Refresh matches/);
     assert.doesNotMatch(source, /Button\("Not now"/);
-    assert.match(source, /Keep for later/);
+    assert.match(source, /"Save"/);
     assert.match(source, /Saved for later/);
-    assert.match(source, /View full introduction/);
+    assert.match(source, /View introduction/);
     assert.doesNotMatch(source, /also spends time on/);
     assert.match(source, /Private until the choice was mutual\./);
     assert.match(source, /You both privately chose each other\./);
   }
-  assert.match(ios, /SecondaryActionButton\(title: "Keep for later", systemImage: "bookmark"\)/);
-  assert.match(macSoulmate, /Label\("Keep for later", systemImage: "bookmark"\)/);
-  assert.match(macSoulmate, /Label\("Private until the choice was mutual\.", systemImage: "lock"\)\s+\.font\(MacType\.body\)/);
+  assert.match(ios, /LMPairedSecondaryLabel\(title: "Save", systemImage: "bookmark"\)/);
+  assert.match(macSoulmate, /LMPairedSecondaryLabel\(title: "Save", systemImage: "bookmark"\)/);
+  assert.match(macSoulmate, /Label\("Private until the choice was mutual\.", systemImage: "lock"\)/);
   assert.doesNotMatch(macSoulmate, /Text\("This week’s introduction"\)/);
   assert.doesNotMatch(ios.slice(ios.indexOf("var body"), ios.indexOf("private func featuredIntroduction")), /trailingHeader:/);
 
@@ -301,8 +301,8 @@ test("Soulmate management remains Settings-owned on both native platforms", () =
     iosProof.indexOf("soulmate-overview/post-meet-select)")
   );
   assert.match(iosProof, /soulmate-overview\/save-introduction\)/);
-  assert.match(iosProof, /ios_tap_button "Keep for later" "Saved for later"/);
-  assert.match(matchRowProof, /ios_tap_button "View full introduction" "Start chatting"/);
+  assert.match(iosProof, /ios_tap_button "Save" "Saved for later"/);
+  assert.match(matchRowProof, /ios_tap_button "View introduction" "Message"/);
   assert.doesNotMatch(matchRowProof, /MUTUAL MATCHES/);
   assert.doesNotMatch(iosProof, /soulmate-overview\/refresh-matches\)/);
 });
@@ -415,7 +415,7 @@ test("Profile uses deliberate mobile disclosure and keeps Review signals with it
   assert.match(livingProfile, /\.prefix\(2\)/);
   assert.match(livingProfile, /Button\("Review all"\)/);
   assert.doesNotMatch(livingProfile, /ScrollView\(\.horizontal/);
-  assert.ok(livingProfile.indexOf('Text("Why this placement")') < livingProfile.indexOf('Text("Voice-informed signals")'));
+  assert.ok(livingProfile.indexOf('Text("Why this placement")') < livingProfile.indexOf('Text("What you care about")'));
   assert.match(livingProfile, /Context for your circle—not proof of personality\./);
   assert.doesNotMatch(ios, /Voice profile active/);
   assert.match(shared, /struct FlexibleTagLayout[\s\S]*FlowLayout\(spacing: 8\)/);
@@ -425,7 +425,7 @@ test("Profile uses deliberate mobile disclosure and keeps Review signals with it
     path.join(root, "apps/ios-macos/Sources/LikemindedMac/MacScreens.swift"),
     "utf8"
   );
-  const signals = mac.indexOf('Text("Voice-informed signals")');
+  const signals = mac.indexOf('Text("What you care about")');
   const review = mac.indexOf('Button("Review signals")', signals);
   const placement = mac.indexOf('Text("Why this placement")', signals);
   assert.ok(signals >= 0 && review > signals && review < placement);
@@ -457,7 +457,7 @@ test("Profile ledger follows the current progressive-disclosure design", () => {
   }
   assert.match(proof, /profile-populated\/review-signals\)/);
   assert.match(proof, /ios_scroll_label_into_safe_band "Review signals" 10/);
-  assert.match(proof, /ios_scroll_label_into_safe_band "Voice-informed signals" 10/);
+  assert.match(proof, /ios_scroll_label_into_safe_band "What you care about" 10/);
   assert.match(proof, /ios_scroll_label_into_safe_band "Startups"/);
   assert.match(proof, /profile-populated-interests\.png/);
   assert.doesNotMatch(proof, /Communication, Energy, Trust/);
@@ -497,11 +497,13 @@ test("native navigation and Soulmate heading hierarchy stay cross-platform consi
   assert.match(macData, /case \.soulmateOverview, \.soulmateDiscover: "A slower way to meet someone, shaped by how you connect\."/);
   assert.match(iosProof, /ios_tap_button "Soulmate" "This week’s introduction\."/);
   assert.doesNotMatch(iosProof, /ios_tap_button "Soulmate" "Matches are mutual\."/);
-  assert.match(iosTabBar, /LikemindedTypography\.scaled\(size: 14, weight: isSelected \? \.semibold : \.medium, design: \.rounded, textStyle: \.caption\)/);
+  assert.match(iosTabBar, /\.font\(LMType\.label\)|\.font\(LikemindedTypography\.tabLabel\)/);
   assert.doesNotMatch(iosTabBar, /\.font\(\.system\(size: 12,/);
-  assert.match(macDesign, /static var small: Font \{ LikemindedTypography\.scaled\(size: 16,/);
+  assert.doesNotMatch(iosTabBar, /design: \.rounded/);
+  assert.match(macDesign, /static var small: Font \{ LMType\.secondary \}/);
   assert.match(macRoot, /case \.soulmateOverview, \.soulmateDiscover:\s+return false/);
-  assert.match(macRoot, /let tabWidth: CGFloat = 144/);
+  assert.match(macRoot, /MacLeftSidebar/);
+  assert.match(macRoot, /\.frame\(width: 220\)/);
 });
 
 test("macOS chat send proof starts from a live match instead of fixture chat", () => {

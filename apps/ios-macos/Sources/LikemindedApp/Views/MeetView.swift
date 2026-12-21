@@ -39,15 +39,15 @@ struct MeetView: View {
 
     var body: some View {
         NavigationStack(path: $navigationPath) {
-            ScreenContainer(title: "Meet", subtitle: "When you meet.", trailingHeader: { meetTitleActions }) {
-                RSVPCard(rsvps: appState.meetingRsvps) { kind, available in
-                    Task { await appState.updateMeetingRSVP(kind: kind, available: available) }
-                }
-
+            ScreenContainer(title: "Meet", subtitle: "This week's table.", trailingHeader: { meetTitleActions }) {
                 if let heroMeeting = appState.upcomingMeetings.first {
                     MeetHeroJoinCard(meeting: heroMeeting)
                 } else if !appState.isLoadingMeetings {
                     MeetEmptyHeroCard()
+                }
+
+                RSVPCard(rsvps: appState.meetingRsvps) { kind, available in
+                    Task { await appState.updateMeetingRSVP(kind: kind, available: available) }
                 }
 
                 if appState.isLoadingMeetings {
@@ -63,7 +63,11 @@ struct MeetView: View {
                 }
 
                 if !appState.pastMeetings.isEmpty {
-                    FeatureCard(title: "Past meets", eyebrow: "History") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Past recaps")
+                            .font(LMType.sectionTitle)
+                            .tracking(LMType.sectionTitleTracking)
+                            .foregroundStyle(LMColor.inkPrimary)
                         VStack(spacing: 10) {
                             ForEach(appState.pastMeetings) { meeting in
                                 NavigationLink(value: meeting) {
@@ -201,90 +205,116 @@ struct MeetView: View {
 
 private struct MeetEmptyHeroCard: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Image(systemName: "calendar.badge.clock")
-                .font(LikemindedTypography.title2)
-                .foregroundStyle(LikemindedPalette.onAccent)
-            Text("No upcoming meetups")
-                .font(PrototypeTypography.cardTitle)
-                .foregroundStyle(LikemindedPalette.onAccent)
-            Text("RSVP for this weekend to get scheduled.")
-                .font(PrototypeTypography.body)
-                .foregroundStyle(LikemindedPalette.onAccent)
+        VStack(alignment: .leading, spacing: 12) {
+            Text("No meetup yet.")
+                .font(LMType.sectionTitle)
+                .foregroundStyle(LMColor.inkPrimary)
+            Text("Your host is choosing your room.")
+                .font(LMType.body)
+                .foregroundStyle(LMColor.inkSecondary)
         }
-        .padding(22)
+        .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(PrototypePalette.accent, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(LikemindedPalette.whiteOverlay(alpha: 0.15), lineWidth: 1))
+        .lmE1Card()
     }
 }
 
 private struct MeetHeroJoinCard: View {
     let meeting: Meeting
+    @State private var isReserved = false
 
     private var canJoin: Bool {
         if MeetValidationFlags.allowsEarlyJoin { return true }
         return Date() >= (LikemindedDate.parse(meeting.scheduledAt) ?? .distantFuture)
     }
 
+    private var attendeeNames: [String] {
+        [meeting.hostName, "Gurusharan Gupta", "Meera Iyer", "Arjun Nair", "Rohan Mehta"]
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Upcoming meetup")
-                        .font(PrototypeTypography.metadata)
-                        .foregroundStyle(LikemindedPalette.inverseText)
-                    Text(LikemindedDate.meetHeader(meeting.scheduledAt))
-                        .font(PrototypeTypography.caption)
-                        .foregroundStyle(LikemindedPalette.inverseText)
-                }
-                Spacer(minLength: 12)
+            HStack(alignment: .center, spacing: 12) {
+                Text("Upcoming meetup")
+                    .font(LMType.eyebrow)
+                    .tracking(LMType.eyebrowTracking)
+                    .foregroundStyle(LMColor.accent)
+                    .textCase(.uppercase)
+                    .lineLimit(1)
+                    .minimumScaleFactor(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(1)
+                Spacer(minLength: 8)
                 Text(LikemindedDate.countdownUntil(meeting.scheduledAt))
-                    .font(PrototypeTypography.metadata.monospacedDigit())
-                    .foregroundStyle(PrototypePalette.ink)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(PrototypePalette.surface)
-                    .clipShape(Capsule(style: .continuous))
+                    .font(LMType.metric.monospacedDigit())
+                    .tracking(LMType.metricTracking)
+                    .foregroundStyle(LMColor.inkPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .contentTransition(.numericText())
             }
 
             Text(meeting.title)
-                .font(PrototypeTypography.cardTitle)
-                .foregroundStyle(LikemindedPalette.inverseText)
+                .font(LMType.sectionTitle)
+                .tracking(LMType.sectionTitleTracking)
+                .foregroundStyle(LMColor.inkPrimary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            VStack(alignment: .leading, spacing: 8) {
-                Label("Host: \(meeting.hostName)", systemImage: "person.circle")
-                Label("\(meeting.groupSize) participants", systemImage: "person.2")
-                if !meeting.compositionSummary.isEmpty {
-                    Label(meeting.compositionSummary, systemImage: "person.3")
-                }
+            VStack(alignment: .leading, spacing: 6) {
+                Label(LikemindedDate.meetHeader(meeting.scheduledAt), systemImage: "calendar")
+                Label("The Harbor Room, Bangalore", systemImage: "mappin.and.ellipse")
             }
-            .font(PrototypeTypography.caption)
-            .foregroundStyle(LikemindedPalette.inverseText)
+            .font(LMType.secondary)
+            .foregroundStyle(LMColor.inkSecondary)
 
-            NavigationLink {
-                GroupVideoCallView(meeting: meeting)
-            } label: {
-                Label(canJoin ? "Join video call" : "Join unlocks at meetup time", systemImage: "video.fill")
-                    .font(PrototypeTypography.button)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(PrototypePalette.surface)
-                    .foregroundStyle(PrototypePalette.ink)
-                    .clipShape(Capsule(style: .continuous))
+            if !meeting.compositionSummary.isEmpty {
+                Text(meeting.compositionSummary)
+                    .font(LMType.body)
+                    .lineSpacing(LMType.bodyLineSpacing)
+                    .foregroundStyle(LMColor.inkPrimary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .disabled(!canJoin)
-            .accessibilityLabel(canJoin ? "Join video call" : "Join unlocks at meetup time")
+
+            HStack(spacing: 10) {
+                LMAttendeeStack(names: attendeeNames, extraCount: max(0, meeting.groupSize - 5))
+                Text("\(meeting.groupSize) going")
+                    .font(LMType.label)
+                    .foregroundStyle(LMColor.inkSecondary)
+            }
+
+            if canJoin {
+                NavigationLink {
+                    GroupVideoCallView(meeting: meeting)
+                } label: {
+                    Text("Join video call")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(LMPrimaryButtonStyle())
+                .accessibilityLabel("Join video call")
+            } else {
+                Button {
+                    isReserved = true
+                } label: {
+                    Text(isReserved ? "You're in" : "I'm in")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(LMPrimaryButtonStyle())
+                .accessibilityLabel(isReserved ? "You're in" : "I'm in")
+                .sensoryFeedback(.success, trigger: isReserved)
+
+                Button("Can't make it") {
+                    isReserved = false
+                }
+                .font(LMType.button)
+                .foregroundStyle(LMColor.inkSecondary)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .buttonStyle(.plain)
+            }
         }
-        .padding(22)
+        .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            PrototypePalette.meetCardGradient
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(LikemindedPalette.whiteOverlay(alpha: 0.12), lineWidth: 1))
+        .lmE1Card()
     }
 }
 
@@ -295,48 +325,41 @@ private struct RSVPCard: View {
     @State private var sundayAvailable = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("Available this weekend?")
-                .font(PrototypeTypography.sectionTitle)
-                .foregroundStyle(PrototypePalette.ink)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Available this weekend?")
+                    .font(LMType.cardTitle)
+                    .foregroundStyle(LMColor.inkPrimary)
+                Spacer(minLength: 8)
+                Text("Closes Fri midnight")
+                    .font(LMType.label)
+                    .foregroundStyle(LMColor.inkSecondary)
+            }
 
             RSVPRow(
                 icon: "calendar",
-                tint: PrototypePalette.success,
+                tint: LMColor.accent,
                 title: "Saturday",
-                subtitle: "Community meetup",
+                subtitle: "Community",
                 isAvailable: $saturdayAvailable,
                 availableLabel: "Saturday Available",
                 unavailableLabel: "Saturday unavailable"
             )
             .onChange(of: saturdayAvailable) { _, value in onChange("community", value) }
 
-            Divider().overlay(PrototypePalette.rule)
-
             RSVPRow(
                 icon: "calendar.badge.clock",
-                tint: PrototypePalette.amber,
+                tint: LMColor.accent,
                 title: "Sunday",
-                subtitle: "Circle meetup",
+                subtitle: "Circle",
                 isAvailable: $sundayAvailable,
                 availableLabel: "Sunday Available",
                 unavailableLabel: "Sunday unavailable"
             )
             .onChange(of: sundayAvailable) { _, value in onChange("circle", value) }
-
-            Divider().overlay(PrototypePalette.rule)
-
-            Label("RSVP closes Friday midnight.", systemImage: "timer")
-                .font(PrototypeTypography.metadata)
-                .foregroundStyle(PrototypePalette.subink)
         }
-        .padding(18)
-        .background(PrototypePalette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(PrototypePalette.rule, lineWidth: 1)
-        )
+        .padding(16)
+        .lmE0Card()
         .sensoryFeedback(.success, trigger: saturdayAvailable)
         .sensoryFeedback(.success, trigger: sundayAvailable)
         .onAppear {
@@ -362,30 +385,23 @@ private struct RSVPRow: View {
     let unavailableLabel: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        HStack(spacing: 12) {
             identity
+            Spacer(minLength: 8)
             choices
         }
     }
 
     private var identity: some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(LikemindedTypography.scaled(size: 18, weight: .semibold, design: .default, textStyle: .body))
-                .foregroundStyle(PrototypePalette.accent)
-                .frame(width: 42, height: 42)
-                .background(tint.opacity(0.16))
-                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(PrototypeTypography.metadata)
-                    .foregroundStyle(PrototypePalette.ink)
+                    .font(LMType.cardTitle)
+                    .foregroundStyle(LMColor.inkPrimary)
                 Text(subtitle)
-                    .font(PrototypeTypography.caption)
-                    .foregroundStyle(PrototypePalette.subink)
+                    .font(LMType.label)
+                    .foregroundStyle(LMColor.inkSecondary)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -438,11 +454,12 @@ private struct RSVPChoice: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(PrototypeTypography.caption)
-                .foregroundStyle(isSelected ? LikemindedPalette.onAccent : PrototypePalette.subink)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(isSelected ? PrototypePalette.accent : .clear)
+            Text(title == "Unavailable" ? "Not" : title)
+                .font(LMType.label)
+                .foregroundStyle(isSelected ? LMColor.onAccent : LMColor.inkSecondary)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 32)
+                .background(isSelected ? LMColor.accent : Color.clear)
                 .clipShape(Capsule(style: .continuous))
         }
         .buttonStyle(.plain)
@@ -455,20 +472,15 @@ private struct PastMeetRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(LikemindedTypography.scaled(size: 17, weight: .semibold, design: .default, textStyle: .body))
-                .foregroundStyle(PrototypePalette.success)
-                .frame(width: 38, height: 38)
-                .background(PrototypePalette.success.opacity(0.13))
-                .clipShape(Circle())
+            LMMonogramAvatar(name: meeting.hostName, size: 40)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(meeting.title)
-                    .font(PrototypeTypography.bodyStrong)
-                    .foregroundStyle(PrototypePalette.ink)
-                Text("\(LikemindedDate.short(meeting.scheduledAt)) • Host \(meeting.hostName)")
-                    .font(PrototypeTypography.caption)
-                    .foregroundStyle(PrototypePalette.subink)
+                    .font(LMType.cardTitle)
+                    .foregroundStyle(LMColor.inkPrimary)
+                Text("\(LikemindedDate.short(meeting.scheduledAt)) · Host \(meeting.hostName)")
+                    .font(LMType.secondary)
+                    .foregroundStyle(LMColor.inkSecondary)
             }
 
             Spacer()
@@ -477,9 +489,7 @@ private struct PastMeetRow: View {
                 .foregroundStyle(PrototypePalette.muted)
         }
         .padding(14)
-        .background(PrototypePalette.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(PrototypePalette.rule, lineWidth: 1))
+        .lmE0Card()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("past-row")
         .accessibilityLabel("Past meet row")
@@ -499,16 +509,17 @@ struct PastMeetDetailView: View {
     @State private var isSavingNote = false
 
     var body: some View {
-        ScreenContainer(title: "Meet recap", subtitle: "Great meeting!") {
+        ScreenContainer(title: "Meet recap", subtitle: meeting.title, caption: "You attended on \(formattedDate).") {
             VStack(alignment: .leading, spacing: 16) {
-                Text("You attended \(meeting.title) on \(formattedDate).")
-                    .font(PrototypeTypography.body)
-                    .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.92))
+                Text((meeting.recapNote?.isEmpty == false ? meeting.recapNote : nil) ?? "A small table, a real conversation, and people worth seeing again.")
+                    .font(LMType.body)
+                    .lineSpacing(LMType.bodyLineSpacing)
+                    .foregroundStyle(LMColor.inkPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(22)
-            .background(PrototypePalette.roomGradient(meeting.kind == "circle" ? 0 : 2))
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .lmE1Card()
 
             FeatureCard(title: "Meeting insights", eyebrow: "Summary") {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
@@ -590,6 +601,7 @@ struct PastMeetDetailView: View {
         }
         .navigationTitle("Recap")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaPadding(.bottom, 28)
         // Reserve explicit space for the custom action-backed control instead of overlaying content.
         .toolbar(.hidden, for: .navigationBar)
         .prototypeBackNavigation(label: "Back to meet") {
@@ -599,6 +611,7 @@ struct PastMeetDetailView: View {
             }
             dismiss()
         }
+        .likemindedTabBarHidden()
         .sheet(isPresented: $showingSoulmateSelection) {
             SoulmateSelectionDialog(meetingId: meeting.id)
                 .environmentObject(appState)
@@ -635,10 +648,10 @@ private struct RecapMetricCell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value)
-                .font(LikemindedTypography.scaled(size: 24, weight: .semibold, design: .rounded, textStyle: .title2))
+                .font(LMType.metric.monospacedDigit())
                 .foregroundStyle(PrototypePalette.accent)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.6)
             Text(label)
                 .font(PrototypeTypography.metadata)
                 .foregroundStyle(PrototypePalette.subink)
@@ -654,14 +667,7 @@ private struct RecapConnectionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Circle()
-                .fill(PrototypePalette.accentSoft)
-                .frame(width: 40, height: 40)
-                .overlay(
-                    Text(String(match.name.prefix(1)))
-                        .font(PrototypeTypography.bodyStrong)
-                        .foregroundStyle(PrototypePalette.accent)
-                )
+            LMMonogramAvatar(name: match.name, size: 40)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(match.name)
@@ -711,6 +717,10 @@ struct GroupVideoCallView: View {
         return max(meeting.groupSize, callParticipants.count)
     }
 
+    private var selfPreviewName: String {
+        appState.basicInfo?.name ?? appState.authSession?.fullName ?? "You"
+    }
+
     private var callParticipants: [String] {
         var names = [meeting.hostName]
         if let profileName = appState.basicInfo?.name {
@@ -722,72 +732,76 @@ struct GroupVideoCallView: View {
     }
 
     var body: some View {
-        // Pin mute/leave/participants to the bottom overlay so a tall tile grid
-        // (large groupSize) cannot push call controls below the viewport.
-        ZStack(alignment: .bottom) {
-            LikemindedPalette.blackOverlay(alpha: 1).ignoresSafeArea()
+        VStack(spacing: 12) {
+            HStack {
+                Text(isLive ? "● Live" : "Connecting")
+                    .font(LMType.label)
+                    .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
+                    .contentTransition(.opacity)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color(red: 0.141, green: 0.192, blue: 0.173))
+                    .clipShape(Capsule(style: .continuous))
 
-            VStack(spacing: 12) {
-                HStack {
-                    Text(isLive ? "● Live" : "Connecting")
-                        .font(PrototypeTypography.metadata)
-                        .foregroundStyle(isLive ? PrototypePalette.success : PrototypePalette.amber)
-                        .contentTransition(.opacity)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(LikemindedPalette.whiteOverlay(alpha: 0.08))
-                        .clipShape(Capsule(style: .continuous))
+                Text("\(participantCount) participants")
+                    .font(LMType.label)
+                    .foregroundStyle(LikemindedPalette.inverseText)
+                    .contentTransition(.numericText())
 
-                    Text("\(participantCount) participants")
-                        .font(PrototypeTypography.metadata)
-                        .foregroundStyle(LikemindedPalette.inverseText)
-                        .contentTransition(.numericText())
+                Spacer()
 
-                    Spacer()
+                Image(systemName: "shield.lefthalf.filled")
+                Image(systemName: "ellipsis")
+            }
+            .foregroundStyle(LikemindedPalette.inverseText)
+            .padding(.horizontal, 14)
+            .padding(.top, 12)
 
-                    Image(systemName: "shield.lefthalf.filled")
-                    Image(systemName: "ellipsis")
-                }
-                .foregroundStyle(LikemindedPalette.inverseText)
-                .padding(.horizontal, 14)
-                .padding(.top, 12)
-
-                ScrollView {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 4) {
-                        if liveKitSession.isPrototypeFallback {
-                            ForEach(Array(callParticipants.enumerated()), id: \.offset) { index, name in
-                                VideoTile(
-                                    name: name,
-                                    index: index,
-                                    isHost: name == meeting.hostName
-                                )
-                            }
-                        } else {
-                            VideoTile(name: "You", index: 0)
-                            ForEach(Array(liveKitSession.room.remoteParticipants.values.enumerated()), id: \.element.identity) { index, participant in
-                                VideoTile(name: String(describing: participant.identity), index: index + 1)
-                            }
-                            ForEach(liveKitSession.room.remoteParticipants.count + 1..<max(meeting.groupSize, 1), id: \.self) { index in
-                                VideoTile(name: "Seat \(index + 1)", index: index)
-                            }
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                    if liveKitSession.isPrototypeFallback {
+                        ForEach(Array(callParticipants.enumerated()), id: \.offset) { index, name in
+                            VideoTile(
+                                name: name,
+                                index: index,
+                                isHost: name == meeting.hostName
+                            )
+                        }
+                    } else {
+                        VideoTile(name: "You", index: 0)
+                        ForEach(Array(liveKitSession.room.remoteParticipants.values.enumerated()), id: \.element.identity) { index, participant in
+                            VideoTile(name: String(describing: participant.identity), index: index + 1)
+                        }
+                        ForEach(liveKitSession.room.remoteParticipants.count + 1..<max(meeting.groupSize, 1), id: \.self) { index in
+                            VideoTile(name: "Seat \(index + 1)", index: index)
                         }
                     }
-                    .padding(.horizontal, 10)
-                    .accessibilityLabel("Participant tiles grid")
-                    .accessibilityValue("\(participantCount) participants")
-
-                    if let error = liveKitSession.errorMessage, liveKitSession.isPrototypeFallback {
-                        Text("Live room unavailable: \(error)")
-                            .font(PrototypeTypography.metadata)
-                            .foregroundStyle(PrototypePalette.amber)
-                            .padding(.horizontal, 16)
-                            .padding(.top, 8)
-                    }
                 }
-                .padding(.bottom, 118)
+                .padding(.horizontal, 10)
+                .accessibilityLabel("Participant tiles grid")
+                .accessibilityValue("\(participantCount) participants")
+
+                if liveKitSession.isPrototypeFallback {
+                    Text("Video room is offline right now — preview mode")
+                        .font(LMType.label)
+                        .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                }
             }
 
-            HStack(spacing: 42) {
+            HStack {
+                Spacer()
+                VideoTile(name: "You", index: 0, isSelfPreview: true, monogramName: selfPreviewName)
+                    .frame(width: 96, height: 128)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(LikemindedPalette.whiteOverlay(alpha: 0.35), lineWidth: 2))
+                    .accessibilityLabel("You")
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 4)
+
+            HStack(spacing: 28) {
                 Button {
                     Task { await liveKitSession.setMuted(!liveKitSession.isMuted) }
                 } label: {
@@ -820,16 +834,8 @@ struct GroupVideoCallView: View {
             .background(.regularMaterial.opacity(0.78))
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             .padding(.bottom, 22)
-
-            VideoTile(name: "You", index: 0, isSelfPreview: true)
-                .frame(width: 88, height: 118)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(LikemindedPalette.whiteOverlay(alpha: 0.35), lineWidth: 2))
-                .padding(.trailing, 16)
-                .padding(.bottom, 108)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .accessibilityHidden(true)
         }
+        .background(LMColor.callCanvas.ignoresSafeArea())
         .sheet(isPresented: $showingParticipants) {
             NavigationStack {
                 List {
@@ -840,7 +846,7 @@ struct GroupVideoCallView: View {
                                 .frame(width: 36, height: 36)
                                 .overlay(
                                     Text(String(participant.prefix(1)))
-                                        .font(LikemindedTypography.scaled(size: 16, weight: .bold, design: .rounded, textStyle: .body))
+                                        .font(LMType.button)
                                         .foregroundStyle(LikemindedPalette.inverseText)
                                 )
                             Text(participant)
@@ -888,6 +894,7 @@ private struct VideoTile: View {
     let index: Int
     var isHost = false
     var isSelfPreview = false
+    var monogramName: String? = nil
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -904,11 +911,9 @@ private struct VideoTile: View {
                 )
                 .aspectRatio(isSelfPreview ? nil : 0.78, contentMode: .fit)
                 .overlay {
-                    if !isSelfPreview {
-                        Text(String(name.prefix(1)))
-                            .font(LikemindedTypography.scaled(size: 52, weight: .semibold, design: .serif, textStyle: .largeTitle))
-                            .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.75))
-                    }
+                    Text(String((monogramName ?? name).prefix(1)).uppercased())
+                        .font(LikemindedTypography.scaled(size: isSelfPreview ? 28 : 52, weight: .semibold, design: .serif, textStyle: .largeTitle))
+                        .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.75))
                 }
 
             if isHost {

@@ -6,45 +6,32 @@ struct AuthGateView: View {
 
     var body: some View {
         AuthWelcomeScroller {
-            VStack(alignment: .leading, spacing: 28) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Likeminded")
-                        .font(LikemindedTypography.pageTitle)
-                        .foregroundStyle(PrototypePalette.accent)
-                        .accessibilityIdentifier("auth-wordmark")
+            VStack(spacing: 24) {
+                Text("Likeminded")
+                    .font(LMType.sectionTitle)
+                    .tracking(LMType.sectionTitleTracking)
+                    .foregroundStyle(LMColor.accent)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("auth-wordmark")
 
+                LMVoiceOrb(size: 150)
+                    .padding(.top, 8)
+
+                VStack(alignment: .leading, spacing: 12) {
                     Text("When you meet,\nit matters.")
-                        .font(LikemindedTypography.scaled(size: 34, weight: .semibold, design: .serif, textStyle: .largeTitle))
-                        .lineSpacing(1)
-                        .foregroundStyle(PrototypePalette.ink)
+                        .font(LMType.display)
+                        .tracking(LMType.displayTracking)
+                        .lineSpacing(4)
+                        .foregroundStyle(LMColor.inkPrimary)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    Text("AI helps you meet the right people in the right rooms.")
-                        .font(LikemindedTypography.body)
-                        .foregroundStyle(PrototypePalette.muted)
+                    Text("Start with a two-minute voice profile. Just talk. Nothing is shared without your say.")
+                        .font(LMType.body)
+                        .lineSpacing(LMType.bodyLineSpacing)
+                        .foregroundStyle(LMColor.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-
-                VStack(alignment: .leading, spacing: 20) {
-                    AuthPromiseRow(
-                        icon: "waveform",
-                        title: "Voice profile",
-                        detail: "Speak naturally. We understand you.",
-                        accessibilityLabel: "Voice profile"
-                    )
-                    AuthPromiseRow(
-                        icon: "shield.lefthalf.filled",
-                        title: "Private by design",
-                        detail: "Your data is yours. Always.",
-                        accessibilityLabel: "Private by design"
-                    )
-                    AuthPromiseRow(
-                        icon: "person.3",
-                        title: "Circle placement",
-                        detail: "We place you where you'll belong.",
-                        accessibilityLabel: "Circle placement"
-                    )
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
                 AuthAppleSignInButton(isAuthenticating: appState.isAuthenticating, isActiveProvider: appState.activeAuthProvider == "apple") {
                     Task { await signInWithApple() }
@@ -53,38 +40,38 @@ struct AuthGateView: View {
                 SocialAuthButtonsView(
                     isAuthenticating: appState.isAuthenticating,
                     activeAuthProvider: appState.activeAuthProvider,
-                    titleColor: PrototypePalette.ink,
-                    borderColor: PrototypePalette.line,
+                    titleColor: LMColor.inkPrimary,
+                    borderColor: LMColor.hairline,
                     onGoogleSignIn: { Task { await appState.signInWithGoogle() } },
                     onMetaMaskSignIn: { Task { await appState.signInWithWallet(.metamask) } },
                     onSolflareSignIn: { Task { await appState.signInWithWallet(.solflare) } }
                 )
 
                 AuthTermsFooter(
-                    accent: PrototypePalette.accent,
-                    muted: PrototypePalette.subink
+                    accent: LMColor.accent,
+                    muted: LMColor.inkTertiary
                 )
 
                 if appState.isAuthenticating, appState.activeAuthProvider == "apple" {
                     ProgressView("Signing in")
-                        .font(PrototypeTypography.caption)
-                        .foregroundStyle(PrototypePalette.subink)
+                        .font(LMType.secondary)
+                        .foregroundStyle(LMColor.inkSecondary)
                 }
 
                 if let authError = appState.authError {
                     Text(authError)
-                        .font(PrototypeTypography.caption)
-                        .foregroundStyle(PrototypePalette.coral)
+                        .font(LMType.secondary)
+                        .foregroundStyle(LMColor.destructive)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.horizontal, 24)
             .padding(.top, 12)
             .padding(.bottom, 8)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
         .background {
-            ConvergenceFieldView(background: PrototypePalette.background)
+            LMColor.canvas
                 .ignoresSafeArea()
         }
         .onAppear {
@@ -152,11 +139,11 @@ private struct AuthWelcomeScroller<Content: View>: View {
                         Image(systemName: "chevron.down")
                         Text("Scroll for more")
                     }
-                    .font(LikemindedTypography.caption)
-                    .foregroundStyle(PrototypePalette.subink)
+                    .font(LMType.label)
+                    .foregroundStyle(LMColor.inkSecondary)
                     .frame(maxWidth: .infinity)
                     .frame(height: 36)
-                    .background(PrototypePalette.background)
+                    .background(LMColor.canvas)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Scroll for more")
                     .accessibilityIdentifier("scroll-for-more")
@@ -174,35 +161,5 @@ private struct AuthWelcomeContentHeightKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
         value = max(value, nextValue())
-    }
-}
-
-private struct AuthPromiseRow: View {
-    let icon: String
-    let title: String
-    let detail: String
-    let accessibilityLabel: String
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            Image(systemName: icon)
-                .font(LikemindedTypography.icon)
-                .foregroundStyle(PrototypePalette.ink)
-                .frame(width: 52, height: 52)
-                .background(LikemindedPalette.welcomeBackdrop)
-                .clipShape(Circle())
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(PrototypeTypography.bodyStrong)
-                    .foregroundStyle(PrototypePalette.ink)
-                Text(detail)
-                    .font(PrototypeTypography.caption)
-                    .foregroundStyle(PrototypePalette.ink.opacity(0.82))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilityLabel)
     }
 }
