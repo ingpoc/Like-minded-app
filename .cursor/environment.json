@@ -1,0 +1,4 @@
+{
+  "platform": "macos",
+  "install": "npm install"
+}
