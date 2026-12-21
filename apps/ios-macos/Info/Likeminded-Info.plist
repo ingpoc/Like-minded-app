@@ -34,6 +34,10 @@
 	<string>$(GOOGLE_CLIENT_ID_IOS)</string>
 	<key>LIKEMINDED_API_BASE_URL</key>
 	<string>$(LIKEMINDED_API_BASE_URL)</string>
+	<key>AMPLITUDE_API_KEY</key>
+	<string>$(AMPLITUDE_API_KEY)</string>
+	<key>AMPLITUDE_SERVER_ZONE</key>
+	<string>$(AMPLITUDE_SERVER_ZONE)</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

@@ -313,6 +313,21 @@ struct MacScreenView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onAppear {
+            switch screen {
+            case .welcome:
+                LikemindedAnalytics.shared.track("Welcome Viewed")
+            case .settingsSoulmate:
+                LikemindedAnalytics.shared.track("Settings Viewed")
+            default:
+                break
+            }
+        }
+        .onChange(of: profileOnboardingStep) { _, step in
+            if step == 2 {
+                appState.markVoiceProfileStarted(mode: "written_reflection")
+            }
+        }
         // Keep membership AX in sync on every screen (detail deep-link never mounts browse).
         .onReceive(appState.$joinedCommunities) { joinedCommunities in
             joinedCommunityIDs = Set(joinedCommunities.map(\.id))
@@ -5248,6 +5263,16 @@ struct MacScreenView: View {
             }
         case .privacy:
             MacPanel(title: "Privacy & safety") {
+                Toggle("Share product analytics", isOn: Binding(
+                    get: { !LikemindedAnalytics.shared.isOptedOut },
+                    set: { LikemindedAnalytics.shared.setOptedOut(!$0) }
+                ))
+                .toggleStyle(.switch)
+                .tint(MacPalette.accent)
+                .accessibilityIdentifier("settings-analytics-toggle")
+                Text("Helps us see whether onboarding and meetups work. No email, name, or transcripts.")
+                    .font(MacType.small)
+                    .foregroundStyle(MacPalette.muted)
                 macPrivacyPolicyContent
             }
         case .notifications:

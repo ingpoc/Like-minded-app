@@ -11,6 +11,7 @@ struct LikemindedApp: App {
 
     init() {
         LikemindedTypeRuntime.applyLaunchOverride()
+        LikemindedAnalytics.shared.start()
         Task { @MainActor in
             GoogleSignInSupport.configureIfNeeded()
         }

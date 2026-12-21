@@ -9,6 +9,7 @@ struct SettingsPrototypeView: View {
     @State private var appleSignInController = AppleSignInController()
     /// Local mirror so the Toggle does not snap back while `setSoulmateEnabled` awaits the API.
     @State private var soulmateToggleOn = false
+    @State private var analyticsOptedOut = LikemindedAnalytics.shared.isOptedOut
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
@@ -107,6 +108,43 @@ struct SettingsPrototypeView: View {
 
                         Divider().overlay(PrototypePalette.rule)
 
+                        Button {
+                            analyticsOptedOut.toggle()
+                            LikemindedAnalytics.shared.setOptedOut(analyticsOptedOut)
+                        } label: {
+                            HStack(alignment: .center, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 6) {
+                                    Text("Share product analytics")
+                                        .font(PrototypeTypography.bodyStrong)
+                                        .foregroundStyle(PrototypePalette.ink)
+                                    Text("Helps us see whether onboarding and meetups work. No email, name, or transcripts.")
+                                        .font(PrototypeTypography.caption)
+                                        .foregroundStyle(PrototypePalette.subink)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                                Toggle("", isOn: Binding(
+                                    get: { !analyticsOptedOut },
+                                    set: { enabled in
+                                        analyticsOptedOut = !enabled
+                                        LikemindedAnalytics.shared.setOptedOut(!enabled)
+                                    }
+                                ))
+                                .labelsHidden()
+                                .tint(PrototypePalette.accent)
+                                .allowsHitTesting(false)
+                            }
+                            .padding(.vertical, 8)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Share product analytics")
+                        .accessibilityValue(analyticsOptedOut ? "Off" : "On")
+                        .accessibilityIdentifier("settings-analytics-toggle")
+
+                        Divider().overlay(PrototypePalette.rule)
+
                         SettingsRow(title: "Privacy policy") {
                             activeSheet = .privacy
                         }
@@ -144,6 +182,8 @@ struct SettingsPrototypeView: View {
             soulmateToggleOn = enabled
         }
         .onAppear {
+            LikemindedAnalytics.shared.track("Settings Viewed")
+            analyticsOptedOut = LikemindedAnalytics.shared.isOptedOut
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("--likeminded-start-settings-info") {
                 activeSheet = .howItWorks

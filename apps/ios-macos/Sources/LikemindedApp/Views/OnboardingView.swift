@@ -59,6 +59,11 @@ struct OnboardingView: View {
         .onChange(of: appState.basicInfo?.name) { _, _ in
             seedDraftsFromAppState()
         }
+        .onChange(of: step) { _, newStep in
+            if newStep == 2 {
+                appState.markVoiceProfileStarted(mode: "written_reflection")
+            }
+        }
     }
 
     private var progressBar: some View {

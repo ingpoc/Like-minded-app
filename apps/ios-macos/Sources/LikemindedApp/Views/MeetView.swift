@@ -105,6 +105,10 @@ struct MeetView: View {
             }
             .task {
                 await appState.fetchMeetings()
+                LikemindedAnalytics.shared.track(
+                    "Meet Viewed",
+                    ["upcoming_meeting_count": appState.upcomingMeetings.count]
+                )
                 await appState.fetchSoulmateStatus()
                 openPendingPastMeetDetailIfNeeded()
                 if MeetValidationFlags.opensVideoCallDirectly {

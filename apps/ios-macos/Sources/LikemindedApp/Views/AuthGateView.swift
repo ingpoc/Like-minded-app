@@ -74,6 +74,9 @@ struct AuthGateView: View {
             LMColor.canvas
                 .ignoresSafeArea()
         }
+        .onAppear {
+            LikemindedAnalytics.shared.track("Welcome Viewed")
+        }
     }
 
     @MainActor

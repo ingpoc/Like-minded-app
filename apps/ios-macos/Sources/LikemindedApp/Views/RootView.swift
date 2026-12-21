@@ -129,6 +129,22 @@ struct RootView: View {
                     }
                     appState.requestedTab = nil
                 }
+                .onChange(of: selection) { _, tab in
+                    switch tab {
+                    case .circles, .communities, .profile, .soulmate:
+                        LikemindedAnalytics.shared.track("Tab Viewed", ["tab": tab.rawValue.lowercased()])
+                    case .meet:
+                        break
+                    }
+                }
+                .onAppear {
+                    switch selection {
+                    case .circles, .communities, .profile, .soulmate:
+                        LikemindedAnalytics.shared.track("Tab Viewed", ["tab": selection.rawValue.lowercased()])
+                    case .meet:
+                        break
+                    }
+                }
                 .onChange(of: appState.isSignedIn) { _, signedIn in
                     guard signedIn else { return }
                     let routed = Self.initialSelection()

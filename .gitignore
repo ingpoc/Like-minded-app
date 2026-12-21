@@ -22,6 +22,8 @@ output/doodle-art/
 output/release/
 release/testflight-evidence.json
 apps/product-site/
+apps/ios-macos/Config/Analytics.local.xcconfig
+
 pnpm-lock.yaml
 pnpm-workspace.yaml
 output/observability/
