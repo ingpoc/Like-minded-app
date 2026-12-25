@@ -647,6 +647,7 @@ struct MacScreenView: View {
             .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.88))
             Spacer(minLength: 4)
             Button("Join video call") {
+                appState.selectedCallMeetingId = meeting.id
                 navigate?(.meetVideoCall)
             }
             .frame(maxWidth: .infinity)
@@ -820,26 +821,24 @@ struct MacScreenView: View {
     }
 
     private var activeCallMeeting: Meeting? {
+        let meetings = appState.upcomingMeetings + appState.pastMeetings
+        if let selectedId = appState.selectedCallMeetingId,
+           let selected = meetings.first(where: { $0.id == selectedId }) {
+            return selected
+        }
+
         let args = ProcessInfo.processInfo.arguments
         if let flagIndex = args.firstIndex(of: "--likeminded-meeting-id"),
            args.indices.contains(flagIndex + 1) {
             let meetingId = args[flagIndex + 1]
-            if let selected = (appState.upcomingMeetings + appState.pastMeetings).first(where: { $0.id == meetingId }) {
+            if let selected = meetings.first(where: { $0.id == meetingId }) {
                 return selected
             }
         }
 
-        let now = Date()
-        let joinWindow: TimeInterval = 10 * 60
-        let joinable = appState.upcomingMeetings.filter {
-            $0.scheduledAtDate.timeIntervalSince(now) <= joinWindow
-        }
-        if let current = joinable.min(by: {
-            abs($0.scheduledAtDate.timeIntervalSince(now)) < abs($1.scheduledAtDate.timeIntervalSince(now))
-        }) {
-            return current
-        }
-        return appState.upcomingMeetings.min(by: { $0.scheduledAtDate < $1.scheduledAtDate })
+        // Deep-link / validation opens the call without a tap; use the same upcoming
+        // meeting the Meet hero presents rather than a schedule heuristic.
+        return appState.upcomingMeetings.first
     }
 
     private func connectLiveKitIfNeeded(for meeting: Meeting?) async {

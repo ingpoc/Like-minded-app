@@ -95,6 +95,9 @@ struct MacMeetOverviewConceptView: View {
             VStack(spacing: 10) {
                 Button {
                     if Date() >= (LikemindedDate.parse(meeting?.scheduledAt ?? "") ?? .distantFuture) {
+                        if let meeting {
+                            appState.selectedCallMeetingId = meeting.id
+                        }
                         navigate?(.meetVideoCall)
                     } else {
                         isReserved = true
