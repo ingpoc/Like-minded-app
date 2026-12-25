@@ -1203,7 +1203,8 @@ async function handleRequest(req, res) {
       return;
     }
     try {
-      json(res, 200, await generateParticipantToken(user.id, meetingId));
+      const displayName = (typeof user.fullName === "string" && user.fullName.trim()) || user.id;
+      json(res, 200, await generateParticipantToken(user.id, meetingId, displayName));
     } catch (error) {
       json(res, 503, { error: error.code || "livekit_token_failed", message: error.message });
     }
