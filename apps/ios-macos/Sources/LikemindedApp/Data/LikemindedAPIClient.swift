@@ -383,6 +383,23 @@ struct LikemindedAPIClient {
         applyCommonHeaders(&request)
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse, 200..<300 ~= httpResponse.statusCode else {
+            struct JoinErrorEnvelope: Decodable {
+                let error: String?
+                let message: String?
+            }
+            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+            if let envelope = try? JSONDecoder().decode(JoinErrorEnvelope.self, from: data) {
+                let message = [envelope.message, envelope.error]
+                    .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                    .first { !$0.isEmpty }
+                if let message {
+                    throw NSError(
+                        domain: "LikemindedAPI",
+                        code: statusCode,
+                        userInfo: [NSLocalizedDescriptionKey: message]
+                    )
+                }
+            }
             throw URLError(.badServerResponse)
         }
         return try JSONDecoder().decode(LiveKitJoinToken.self, from: data)

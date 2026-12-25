@@ -712,9 +712,13 @@ struct GroupVideoCallView: View {
 
     private var participantCount: Int {
         if liveKitSession.isConnected {
-            return max(meeting.groupSize, liveKitSession.room.remoteParticipants.count + 1)
+            return liveKitSession.remoteParticipants.count + 1
         }
         return max(meeting.groupSize, callParticipants.count)
+    }
+
+    private var showsRetry: Bool {
+        !liveKitSession.isConnected && (liveKitSession.errorMessage?.isEmpty == false || liveKitSession.isPrototypeFallback)
     }
 
     private var selfPreviewName: String {
@@ -734,7 +738,7 @@ struct GroupVideoCallView: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text(isLive ? "● Live" : "Connecting")
+                Text(isLive ? "● Live" : liveKitSession.statusMessage)
                     .font(LMType.label)
                     .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
                     .contentTransition(.opacity)
@@ -759,21 +763,29 @@ struct GroupVideoCallView: View {
 
             ScrollView {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                    if liveKitSession.isPrototypeFallback {
+                    if liveKitSession.isConnected {
+                        VideoTile(
+                            name: "You",
+                            index: 0,
+                            videoTrack: liveKitSession.localVideoTrack,
+                            isMuted: liveKitSession.isMuted
+                        )
+                        ForEach(Array(liveKitSession.remoteParticipants.enumerated()), id: \.element.id) { index, participant in
+                            VideoTile(
+                                name: participant.displayName,
+                                index: index + 1,
+                                isHost: participant.displayName == meeting.hostName,
+                                videoTrack: participant.videoTrack,
+                                isMuted: participant.isMuted
+                            )
+                        }
+                    } else {
                         ForEach(Array(callParticipants.enumerated()), id: \.offset) { index, name in
                             VideoTile(
                                 name: name,
                                 index: index,
                                 isHost: name == meeting.hostName
                             )
-                        }
-                    } else {
-                        VideoTile(name: "You", index: 0)
-                        ForEach(Array(liveKitSession.room.remoteParticipants.values.enumerated()), id: \.element.identity) { index, participant in
-                            VideoTile(name: String(describing: participant.identity), index: index + 1)
-                        }
-                        ForEach(liveKitSession.room.remoteParticipants.count + 1..<max(meeting.groupSize, 1), id: \.self) { index in
-                            VideoTile(name: "Seat \(index + 1)", index: index)
                         }
                     }
                 }
@@ -788,11 +800,40 @@ struct GroupVideoCallView: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 8)
                 }
+
+                if let errorMessage = liveKitSession.errorMessage, !errorMessage.isEmpty {
+                    Text(errorMessage)
+                        .font(LMType.label)
+                        .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                }
+
+                if showsRetry {
+                    Button("Retry") {
+                        Task { await connectToRoom() }
+                    }
+                    .font(LMType.button)
+                    .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(Color(red: 0.141, green: 0.192, blue: 0.173))
+                    .clipShape(Capsule(style: .continuous))
+                    .padding(.top, 8)
+                    .accessibilityLabel("Retry")
+                }
             }
 
             HStack {
                 Spacer()
-                VideoTile(name: "You", index: 0, isSelfPreview: true, monogramName: selfPreviewName)
+                VideoTile(
+                    name: "You",
+                    index: 0,
+                    isSelfPreview: true,
+                    monogramName: selfPreviewName,
+                    videoTrack: liveKitSession.isConnected ? liveKitSession.localVideoTrack : nil,
+                    isMuted: liveKitSession.isMuted
+                )
                     .frame(width: 96, height: 128)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(LikemindedPalette.whiteOverlay(alpha: 0.35), lineWidth: 2))
@@ -801,7 +842,7 @@ struct GroupVideoCallView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 4)
 
-            HStack(spacing: 28) {
+            HStack(spacing: 22) {
                 Button {
                     Task { await liveKitSession.setMuted(!liveKitSession.isMuted) }
                 } label: {
@@ -809,6 +850,17 @@ struct GroupVideoCallView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(liveKitSession.isMuted ? "Unmute microphone" : "Mute microphone")
+
+                Button {
+                    Task { await liveKitSession.setCameraEnabled(!liveKitSession.isCameraEnabled) }
+                } label: {
+                    CallControl(
+                        icon: liveKitSession.isCameraEnabled ? "video.fill" : "video.slash.fill",
+                        title: liveKitSession.isCameraEnabled ? "Camera" : "Camera off"
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(liveKitSession.isCameraEnabled ? "Turn camera off" : "Turn camera on")
 
                 Button {
                     Task {
@@ -839,7 +891,7 @@ struct GroupVideoCallView: View {
         .sheet(isPresented: $showingParticipants) {
             NavigationStack {
                 List {
-                    ForEach(callParticipants, id: \.self) { participant in
+                    ForEach(liveKitSession.isConnected ? (["You"] + liveKitSession.remoteParticipants.map(\.displayName)) : callParticipants, id: \.self) { participant in
                         HStack(spacing: 12) {
                             Circle()
                                 .fill(PrototypePalette.accent.opacity(0.82))
@@ -883,6 +935,7 @@ struct GroupVideoCallView: View {
             let token = try await appState.joinMeeting(id: meeting.id)
             await liveKitSession.connect(url: token.url, token: token.token)
         } catch {
+            liveKitSession.errorMessage = error.localizedDescription
             await liveKitSession.connect(url: "", token: "")
             liveKitSession.errorMessage = error.localizedDescription
         }
@@ -895,6 +948,8 @@ private struct VideoTile: View {
     var isHost = false
     var isSelfPreview = false
     var monogramName: String? = nil
+    var videoTrack: VideoTrack? = nil
+    var isMuted = false
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -911,9 +966,14 @@ private struct VideoTile: View {
                 )
                 .aspectRatio(isSelfPreview ? nil : 0.78, contentMode: .fit)
                 .overlay {
-                    Text(String((monogramName ?? name).prefix(1)).uppercased())
-                        .font(LikemindedTypography.scaled(size: isSelfPreview ? 28 : 52, weight: .semibold, design: .serif, textStyle: .largeTitle))
-                        .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.75))
+                    if let videoTrack {
+                        SwiftUIVideoView(videoTrack)
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    } else {
+                        Text(String((monogramName ?? name).prefix(1)).uppercased())
+                            .font(LikemindedTypography.scaled(size: isSelfPreview ? 28 : 52, weight: .semibold, design: .serif, textStyle: .largeTitle))
+                            .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.75))
+                    }
                 }
 
             if isHost {
@@ -933,7 +993,11 @@ private struct VideoTile: View {
                     Text(name)
                         .font(PrototypeTypography.caption)
                         .foregroundStyle(LikemindedPalette.inverseText)
-                    if !isSelfPreview {
+                    if isMuted {
+                        Image(systemName: "mic.slash.fill")
+                            .font(LikemindedTypography.compact.weight(.bold))
+                            .foregroundStyle(LikemindedPalette.inverseText)
+                    } else if !isSelfPreview {
                         Image(systemName: "cellularbars")
                             .font(LikemindedTypography.compact.weight(.bold))
                             .foregroundStyle(PrototypePalette.success)
