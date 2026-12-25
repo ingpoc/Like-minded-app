@@ -1,3 +1,4 @@
+import LiveKit
 import SwiftUI
 #if os(macOS)
 import AppKit
@@ -670,7 +671,7 @@ struct MacScreenView: View {
     // MARK: - 21. meetVideoCall
 
     private var meetVideoCall: some View {
-        let meeting = appState.upcomingMeetings.first
+        let meeting = activeCallMeeting
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -685,9 +686,9 @@ struct MacScreenView: View {
                 callStatus(
                     icon: liveKitSession.isConnected ? "dot.radiowaves.left.and.right" : "video.fill",
                     title: liveKitSession.statusMessage,
-                    detail: liveKitSession.isPrototypeFallback ? "Using preview tiles" : "Everyone's camera is on"
+                    detail: liveKitSession.isPrototypeFallback ? "Using preview tiles" : (liveKitSession.isCameraEnabled ? "Your camera is on" : "Your camera is off")
                 )
-                callStatus(icon: "person.2", title: "\(meeting?.groupSize ?? 10) participants", detail: nil)
+                callStatus(icon: "person.2", title: "\(liveParticipantCount(for: meeting)) participants", detail: nil)
             }
             .padding(.bottom, 12)
 
@@ -701,11 +702,32 @@ struct MacScreenView: View {
                     .padding(.bottom, 12)
             }
 
+            if let errorMessage = liveKitSession.errorMessage, !errorMessage.isEmpty {
+                Text(errorMessage)
+                    .font(MacType.small)
+                    .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(Color(red: 0.141, green: 0.192, blue: 0.173), in: Capsule())
+                    .padding(.bottom, 12)
+            }
+
+            if !liveKitSession.isConnected, liveKitSession.errorMessage != nil || liveKitSession.isPrototypeFallback {
+                Button("Retry") {
+                    Task { await connectLiveKitIfNeeded(for: meeting) }
+                }
+                .buttonStyle(.bordered)
+                .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
+                .tint(Color(red: 0.953, green: 0.937, blue: 0.902))
+                .accessibilityLabel("Retry")
+                .padding(.bottom, 12)
+            }
+
             HStack(alignment: .top, spacing: 20) {
                 VStack(spacing: 14) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2), spacing: 10) {
-                        ForEach(callParticipants.prefix(4), id: \.self) { name in
-                            callTile(name)
+                        ForEach(Array(callTiles.prefix(4).enumerated()), id: \.offset) { _, tile in
+                            callTile(tile.name, videoTrack: tile.videoTrack, isMuted: tile.isMuted)
                         }
                     }
                 }
@@ -737,11 +759,11 @@ struct MacScreenView: View {
                                         MacPill(text: "Host", isSelected: true)
                                     }
                                     Spacer()
-                                    Image(systemName: "mic.fill")
+                                    Image(systemName: participantIsMuted(participant) ? "mic.slash.fill" : "mic.fill")
                                         .foregroundStyle(MacPalette.accent)
                                 }
                                 .font(MacType.body)
-                                .accessibilityLabel("\(participant) microphone on")
+                                .accessibilityLabel(participantIsMuted(participant) ? "\(participant) microphone off" : "\(participant) microphone on")
                             }
                             if overflow > 0 {
                                 HStack(spacing: 8) {
@@ -786,15 +808,38 @@ struct MacScreenView: View {
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(LMColor.callCanvas)
-        .task(id: appState.upcomingMeetings.first?.id) {
+        .task(id: activeCallMeeting?.id) {
             if appState.upcomingMeetings.isEmpty {
                 await appState.fetchMeetings()
             }
-            await connectLiveKitIfNeeded(for: appState.upcomingMeetings.first)
+            await connectLiveKitIfNeeded(for: activeCallMeeting)
         }
         .onDisappear {
             Task { await liveKitSession.disconnect() }
         }
+    }
+
+    private var activeCallMeeting: Meeting? {
+        let args = ProcessInfo.processInfo.arguments
+        if let flagIndex = args.firstIndex(of: "--likeminded-meeting-id"),
+           args.indices.contains(flagIndex + 1) {
+            let meetingId = args[flagIndex + 1]
+            if let selected = (appState.upcomingMeetings + appState.pastMeetings).first(where: { $0.id == meetingId }) {
+                return selected
+            }
+        }
+
+        let now = Date()
+        let joinWindow: TimeInterval = 10 * 60
+        let joinable = appState.upcomingMeetings.filter {
+            $0.scheduledAtDate.timeIntervalSince(now) <= joinWindow
+        }
+        if let current = joinable.min(by: {
+            abs($0.scheduledAtDate.timeIntervalSince(now)) < abs($1.scheduledAtDate.timeIntervalSince(now))
+        }) {
+            return current
+        }
+        return appState.upcomingMeetings.min(by: { $0.scheduledAtDate < $1.scheduledAtDate })
     }
 
     private func connectLiveKitIfNeeded(for meeting: Meeting?) async {
@@ -805,25 +850,65 @@ struct MacScreenView: View {
         } catch {
             liveKitSession.errorMessage = error.localizedDescription
             await liveKitSession.connect(url: "", token: "")
+            liveKitSession.errorMessage = error.localizedDescription
         }
     }
 
+    private func liveParticipantCount(for meeting: Meeting?) -> Int {
+        if liveKitSession.isConnected {
+            return liveKitSession.remoteParticipants.count + 1
+        }
+        return meeting?.groupSize ?? callParticipants.count
+    }
+
     private var callParticipants: [String] {
-        var names = [appState.upcomingMeetings.first?.hostName, appState.profile?.basicInfo?.name]
+        if liveKitSession.isConnected {
+            let selfName = appState.profile?.basicInfo?.name ?? "You"
+            return [selfName] + liveKitSession.remoteParticipants.map(\.displayName)
+        }
+        var names = [activeCallMeeting?.hostName, appState.profile?.basicInfo?.name]
             .compactMap { $0 }
         names.append(contentsOf: appState.soulmateMatches.map(\.name))
         names.append(contentsOf: ["Arjun", "Meera", "Rohan", "Karan", "Neha"])
         return Array(NSOrderedSet(array: names).compactMap { $0 as? String }.prefix(8))
     }
 
-    private func callTile(_ name: String) -> some View {
+    private var callTiles: [(name: String, videoTrack: VideoTrack?, isMuted: Bool)] {
+        if liveKitSession.isConnected {
+            let selfName = appState.profile?.basicInfo?.name ?? "You"
+            var tiles: [(name: String, videoTrack: VideoTrack?, isMuted: Bool)] = [
+                (selfName, liveKitSession.localVideoTrack, liveKitSession.isMuted)
+            ]
+            tiles.append(contentsOf: liveKitSession.remoteParticipants.map {
+                ($0.displayName, $0.videoTrack, $0.isMuted)
+            })
+            return tiles
+        }
+        return callParticipants.map { ($0, nil, false) }
+    }
+
+    private func participantIsMuted(_ name: String) -> Bool {
+        guard liveKitSession.isConnected else { return false }
+        let selfName = appState.profile?.basicInfo?.name ?? "You"
+        if name == selfName || name == "You" {
+            return liveKitSession.isMuted
+        }
+        return liveKitSession.remoteParticipants.first(where: { $0.displayName == name })?.isMuted ?? false
+    }
+
+    private func callTile(_ name: String, videoTrack: VideoTrack? = nil, isMuted: Bool = false) -> some View {
         ZStack(alignment: .bottomLeading) {
             LinearGradient(colors: [MacPalette.coverSage, MacPalette.coverForestLight], startPoint: .topLeading, endPoint: .bottomTrailing)
-            Text(String(name.prefix(1)))
-                .font(LMType.display)
-                .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.75))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            Label(name, systemImage: "cellularbars")
+            if let videoTrack {
+                SwiftUIVideoView(videoTrack)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Text(String(name.prefix(1)))
+                    .font(LMType.display)
+                    .foregroundStyle(LikemindedPalette.whiteOverlay(alpha: 0.75))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            Label(name, systemImage: isMuted ? "mic.slash.fill" : "cellularbars")
                 .font(MacType.button)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -866,6 +951,18 @@ struct MacScreenView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(liveKitSession.isMuted ? "Unmute microphone" : "Mute microphone")
             .accessibilityValue(liveKitSession.isMuted ? "Muted" : "Unmuted")
+            Button {
+                Task { await liveKitSession.setCameraEnabled(!liveKitSession.isCameraEnabled) }
+            } label: {
+                Label(liveKitSession.isCameraEnabled ? "Turn camera off" : "Turn camera on", systemImage: liveKitSession.isCameraEnabled ? "video.fill" : "video.slash.fill")
+                    .labelStyle(.iconOnly)
+                    .frame(width: 56, height: 56)
+                    .background(MacPalette.accent, in: Circle())
+                    .foregroundStyle(MacPalette.onAccent)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(liveKitSession.isCameraEnabled ? "Turn camera off" : "Turn camera on")
+            .accessibilityValue(liveKitSession.isCameraEnabled ? "Camera on" : "Camera off")
             Label(liveKitSession.isConnected ? "LiveKit connected" : "Preview room", systemImage: "cellularbars")
                 .font(MacType.button)
                 .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
