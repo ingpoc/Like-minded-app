@@ -89,36 +89,130 @@ enum AppleCredentialStateResult: Equatable {
     case unavailable
 }
 
-struct AuthHTTPError: Error {
+struct AuthHTTPError: Error, LocalizedError {
     let statusCode: Int
+    let message: String?
+
+    init(statusCode: Int, message: String? = nil) {
+        self.statusCode = statusCode
+        self.message = message
+    }
+
+    var errorDescription: String? {
+        AuthErrorMessage.cleanAPIMessage(message)
+    }
+
+    static func from(statusCode: Int, data: Data) -> AuthHTTPError {
+        AuthHTTPError(statusCode: statusCode, message: AuthErrorMessage.apiMessage(from: data))
+    }
 }
 
 enum AuthErrorMessage {
-    static func userFacing(_ error: Error) -> String {
-        let nsError = error as NSError
-        if nsError.domain == "com.google.GIDSignIn", nsError.code == -5 {
-            return "Sign in was canceled."
-        }
+    static func isUserCancellation(_ error: Error) -> Bool {
         if let authError = error as? ASAuthorizationError, authError.code == .canceled {
+            return true
+        }
+        let nsError = error as NSError
+        if nsError.domain == ASAuthorizationError.errorDomain,
+           nsError.code == ASAuthorizationError.canceled.rawValue {
+            return true
+        }
+        if nsError.domain == "com.google.GIDSignIn", nsError.code == -5 {
+            return true
+        }
+        if let urlError = error as? URLError, urlError.code == .cancelled {
+            return true
+        }
+        return false
+    }
+
+    /// Banner text for auth failures. Cancellation returns `nil` so the UI stays quiet.
+    static func bannerMessage(for error: Error) -> String? {
+        if isUserCancellation(error) { return nil }
+        return userFacing(error)
+    }
+
+    static func userFacing(_ error: Error) -> String {
+        if isUserCancellation(error) {
             return "Sign in was canceled."
         }
         if let urlError = error as? URLError {
-            if urlError.code == .cancelled { return "Sign in was canceled." }
             if urlError.code == .timedOut { return "Sign-in is taking too long. Check your connection and try again." }
             if urlError.code == .notConnectedToInternet || urlError.code == .networkConnectionLost {
                 return "You're offline. Connect to the internet and try again."
             }
         }
-        if let httpError = error as? AuthHTTPError,
-           httpError.statusCode == 401 || httpError.statusCode == 403 || httpError.statusCode >= 500 {
-            return "We couldn't sign you in right now. Please try again."
+        if let appleError = error as? AppleSignInError, let description = appleError.errorDescription {
+            return description
+        }
+        if let httpError = error as? AuthHTTPError {
+            if let message = cleanAPIMessage(httpError.message) {
+                return message
+            }
+            return httpFallback(statusCode: httpError.statusCode)
+        }
+        if let localized = error as? LocalizedError,
+           let description = cleanAPIMessage(localized.errorDescription) {
+            return description
         }
         let text = error.localizedDescription.lowercased()
         if text.contains("client_secret") || text.contains("invalid_request") || text.contains("invalid_client") {
             return "Google sign-in isn't available on this Mac yet. Use Sign in with Apple for now."
         }
-        if error is DecodingError || error is AuthHTTPError {
+        if error is DecodingError {
             return "We couldn't sign you in right now. Please try again."
+        }
+        return "We couldn't sign you in right now. Please try again."
+    }
+
+    static func apiMessage(from data: Data) -> String? {
+        struct Envelope: Decodable {
+            let message: String?
+            let error: String?
+        }
+        guard let envelope = try? JSONDecoder().decode(Envelope.self, from: data) else { return nil }
+        return cleanAPIMessage(envelope.message) ?? cleanAPIMessage(envelope.error)
+    }
+
+    static func cleanAPIMessage(_ raw: String?) -> String? {
+        guard var text = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
+            return nil
+        }
+        if text.count > 180 {
+            text = String(text.prefix(180)).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        let lowered = text.lowercased()
+        if lowered.contains("client_secret") || lowered.contains("private_key") || lowered.contains("session_secret") {
+            return nil
+        }
+        switch lowered {
+        case "apple_nonce_mismatch", "nonce_required", "apple_nonce_missing":
+            return "This Apple sign-in expired. Please try again."
+        case "apple_authorization_code_subject_mismatch", "apple_auth_failed":
+            return "Apple couldn't verify this sign-in. Please try again."
+        case "unauthorized":
+            return "Sign in with Apple is required."
+        default:
+            break
+        }
+        if text.contains(" ") || text.contains(".") {
+            return text
+        }
+        if text.contains("_") {
+            return "We couldn't sign you in right now. Please try again."
+        }
+        return text
+    }
+
+    private static func httpFallback(statusCode: Int) -> String {
+        if statusCode == 401 || statusCode == 403 {
+            return "Apple couldn't verify this sign-in. Please try again."
+        }
+        if statusCode == 404 {
+            return "Sign-in isn't available right now. Please try again."
+        }
+        if statusCode >= 500 {
+            return "The sign-in service is having trouble. Please try again."
         }
         return "We couldn't sign you in right now. Please try again."
     }
@@ -130,9 +224,11 @@ enum AuthDiagnostics {
 }
 
 enum AppleSignInSupport {
+    static let nonceCharset: [Character] = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._")
+
     static func randomNonce(length: Int = 32) -> String {
         precondition(length > 0)
-        let charset: [Character] = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        let charset = nonceCharset
         var result = ""
         var remaining = length
 
@@ -165,12 +261,20 @@ enum AppleSignInSupport {
     }
 
     static func payload(from credential: ASAuthorizationAppleIDCredential, rawNonce: String) throws -> AppleSignInCredentialPayload {
-        guard let identityTokenData = credential.identityToken,
-              let identityToken = String(data: identityTokenData, encoding: .utf8) else {
+        guard let identityToken = utf8String(from: credential.identityToken), !identityToken.isEmpty else {
             throw AppleSignInError.missingIdentityToken
         }
 
-        let authorizationCode = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
+        let authorizationCode: String?
+        if let authorizationCodeData = credential.authorizationCode {
+            guard let decoded = utf8String(from: authorizationCodeData), !decoded.isEmpty else {
+                throw AppleSignInError.invalidAuthorizationCode
+            }
+            authorizationCode = decoded
+        } else {
+            authorizationCode = nil
+        }
+
         return AppleSignInCredentialPayload(
             identityToken: identityToken,
             authorizationCode: authorizationCode,
@@ -180,8 +284,17 @@ enum AppleSignInSupport {
         )
     }
 
+    static func utf8String(from data: Data?) -> String? {
+        guard let data else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
     static func userFacingMessage(for error: Error) -> String {
         AuthErrorMessage.userFacing(error)
+    }
+
+    static func bannerMessage(for error: Error) -> String? {
+        AuthErrorMessage.bannerMessage(for: error)
     }
 
     static func credentialState(for userIdentifier: String) async -> AppleCredentialStateResult {
@@ -208,14 +321,20 @@ enum AppleSignInSupport {
 
 enum AppleSignInError: LocalizedError {
     case missingIdentityToken
+    case invalidAuthorizationCode
     case unsupportedCredential
+    case missingPresentationAnchor
 
     var errorDescription: String? {
         switch self {
         case .missingIdentityToken:
             return "Apple did not return an identity token."
+        case .invalidAuthorizationCode:
+            return "Apple did not return a usable authorization code."
         case .unsupportedCredential:
             return "Apple sign-in returned an unsupported credential."
+        case .missingPresentationAnchor:
+            return "Sign in with Apple couldn't open. Bring the app to the foreground and try again."
         }
     }
 }
@@ -225,6 +344,10 @@ final class AppleSignInController: NSObject, ASAuthorizationControllerDelegate, 
     private let requests = AuthorizationRequestCoordinator<AppleSignInCredentialPayload>()
 
     func signIn(requestedScopes: [ASAuthorization.Scope] = [.fullName, .email]) async -> Result<AppleSignInCredentialPayload, Error> {
+        guard resolvedPresentationAnchor() != nil else {
+            return .failure(AppleSignInError.missingPresentationAnchor)
+        }
+
         let rawNonce = AppleSignInSupport.randomNonce()
         let request = ASAuthorizationAppleIDProvider().createRequest()
         request.requestedScopes = requestedScopes
@@ -244,12 +367,31 @@ final class AppleSignInController: NSObject, ASAuthorizationControllerDelegate, 
     }
 
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        if let anchor = resolvedPresentationAnchor() {
+            return anchor
+        }
+        // Protocol requires a window; signIn() already refuses to start without one.
         #if os(macOS)
-        return NSApplication.shared.keyWindow ?? NSApplication.shared.windows.first { $0.isKeyWindow } ?? NSWindow()
+        return NSApplication.shared.windows.first ?? NSWindow()
+        #else
+        return ASPresentationAnchor()
+        #endif
+    }
+
+    private func resolvedPresentationAnchor() -> ASPresentationAnchor? {
+        #if os(macOS)
+        let windows = NSApplication.shared.windows
+        return NSApplication.shared.keyWindow
+            ?? NSApplication.shared.mainWindow
+            ?? windows.first { $0.isKeyWindow }
+            ?? windows.first { $0.isVisible }
+            ?? windows.first
         #else
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        let window = scenes.flatMap(\.windows).first { $0.isKeyWindow } ?? scenes.first?.windows.first
-        return window ?? ASPresentationAnchor()
+        let foreground = scenes.filter { $0.activationState == .foregroundActive }
+        let orderedScenes = foreground.isEmpty ? scenes : foreground
+        let windows = orderedScenes.flatMap(\.windows)
+        return windows.first { $0.isKeyWindow } ?? windows.first
         #endif
     }
 

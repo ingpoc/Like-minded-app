@@ -9,17 +9,27 @@ struct AuthAppleSignInButton: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: "applelogo")
-                    .font(LikemindedTypography.title3)
-                Text(isActiveProvider ? "Signing in" : "Continue with Apple")
+                    .font(.system(size: 19, weight: .medium))
+                    .accessibilityHidden(true)
+                Text("Continue with Apple")
                     .font(LMType.button)
             }
             .frame(maxWidth: .infinity)
             .frame(minHeight: 48)
-            .background(LMColor.accent, in: RoundedRectangle(cornerRadius: LMRadius.button, style: .continuous))
-            .foregroundStyle(LMColor.onAccent)
+            .padding(.horizontal, 16)
+            .background(
+                LikemindedPalette.appleSignInBackground,
+                in: RoundedRectangle(cornerRadius: LMRadius.button, style: .continuous)
+            )
+            .foregroundStyle(LikemindedPalette.appleSignInForeground)
         }
         .buttonStyle(.plain)
         .disabled(isAuthenticating)
-        .accessibilityLabel(isActiveProvider ? "Signing in with Apple" : "Continue with Apple")
+        .opacity(isAuthenticating ? 0.72 : 1)
+        .accessibilityLabel("Continue with Apple")
+        .accessibilityValue(isActiveProvider ? "Signing in" : "")
+        .accessibilityHint("Signs in with your Apple Account")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("sign-in-apple")
     }
 }

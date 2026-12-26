@@ -40,6 +40,17 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "1EA0BCE7584580C4C48458DD"
+               BuildableName = "LikemindedMacAuthTests.xctest"
+               BlueprintName = "LikemindedMacAuthTests"
+               ReferencedContainer = "container:Likeminded.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>
