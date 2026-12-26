@@ -62,11 +62,11 @@ test("server config fails closed without private Apple credentials", () => {
   assert.throws(() => appleServerConfig({ APPLE_CLIENT_ID: config.clientId }), /apple_token_revocation_not_configured/);
 });
 
-test("code-exchanged Apple identity tokens reuse the client nonce", () => {
+test("code-exchanged Apple identity tokens verify subject without requiring a token nonce", () => {
   const source = fs.readFileSync(path.join(__dirname, "../src/server.js"), "utf8");
   const start = source.indexOf("const exchangedPayload");
   const end = source.indexOf("if (exchangedPayload.sub", start);
   assert.ok(start >= 0 && end > start);
-  assert.match(source.slice(start, end), /nonce: typeof body\.nonce/);
-  assert.match(source.slice(start, end), /requireNonce: process\.env\.APPLE_REQUIRE_NONCE/);
+  assert.match(source.slice(start, end), /verifyAppleIdentityToken\(exchanged\.identityToken, \{ requireNonce: false \}\)/);
+  assert.doesNotMatch(source.slice(start, end), /nonce: typeof body\.nonce/);
 });

@@ -144,7 +144,10 @@ async function verifyAppleIdentityToken(identityToken, options = {}) {
   }
 
   const parsed = parseJwt(identityToken);
-  const requireNonce = process.env.APPLE_REQUIRE_NONCE === "1" || options.requireNonce === true;
+  if (parsed.header.alg !== "RS256") throw new Error("invalid_apple_alg");
+  const requireNonce = options.requireNonce === false
+    ? false
+    : (process.env.APPLE_REQUIRE_NONCE === "1" || options.requireNonce === true);
   verifyNonce(options.nonce, parsed.payload.nonce, { requireNonce });
 
   let keys = await appleKeys();
@@ -160,14 +163,30 @@ async function verifyAppleIdentityToken(identityToken, options = {}) {
   if (!isValid) throw new Error("invalid_apple_signature");
 
   const now = Math.floor(Date.now() / 1000);
+  const clockSkewSeconds = 60;
   if (parsed.payload.iss !== APPLE_ISSUER) throw new Error("invalid_apple_issuer");
   if (!audiences.has(parsed.payload.aud)) throw new Error("invalid_apple_audience");
+  if (typeof parsed.payload.exp !== "number" || !Number.isFinite(parsed.payload.exp)) {
+    throw new Error("apple_exp_invalid");
+  }
   if (parsed.payload.exp < now) throw new Error("apple_token_expired");
   if (!parsed.payload.sub) throw new Error("apple_sub_missing");
-  if (typeof parsed.payload.auth_time === "number" && parsed.payload.auth_time > now + 60) {
+  if (parsed.payload.iat !== undefined) {
+    if (typeof parsed.payload.iat !== "number" || !Number.isFinite(parsed.payload.iat) || parsed.payload.iat > now + clockSkewSeconds) {
+      throw new Error("apple_iat_invalid");
+    }
+  }
+  if (parsed.payload.nbf !== undefined) {
+    if (typeof parsed.payload.nbf !== "number" || !Number.isFinite(parsed.payload.nbf)) {
+      throw new Error("apple_nbf_invalid");
+    }
+    if (parsed.payload.nbf > now + clockSkewSeconds) throw new Error("apple_token_not_yet_valid");
+  }
+  if (typeof parsed.payload.auth_time === "number" && parsed.payload.auth_time > now + clockSkewSeconds) {
     throw new Error("apple_auth_time_invalid");
   }
-  if (parsed.payload.email && parsed.payload.email_verified === false) {
+  const emailVerified = parsed.payload.email_verified;
+  if (parsed.payload.email && (emailVerified === false || emailVerified === "false")) {
     throw new Error("apple_email_unverified");
   }
   return parsed.payload;
