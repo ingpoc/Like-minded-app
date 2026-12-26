@@ -262,11 +262,13 @@ final class PrototypeAppState: ObservableObject {
         let result = await controller.signIn()
         guard case .success(let payload) = result else {
             if case .failure(let error) = result {
-                authError = AuthErrorMessage.userFacing(error)
-                LikemindedAnalytics.shared.track(
-                    "Sign In Failed",
-                    ["auth_method": "apple", "error_code": LikemindedAnalytics.errorCode(for: error)]
-                )
+                authError = AuthErrorMessage.bannerMessage(for: error)
+                if authError != nil {
+                    LikemindedAnalytics.shared.track(
+                        "Sign In Failed",
+                        ["auth_method": "apple", "error_code": LikemindedAnalytics.errorCode(for: error)]
+                    )
+                }
             }
             return
         }
@@ -279,11 +281,13 @@ final class PrototypeAppState: ObservableObject {
             )
             await saveSessionAndLoadPlacement(response, authProvider: "apple", appleUserIdentifier: payload.userIdentifier)
         } catch {
-            authError = AuthErrorMessage.userFacing(error)
-            LikemindedAnalytics.shared.track(
-                "Sign In Failed",
-                ["auth_method": "apple", "error_code": LikemindedAnalytics.errorCode(for: error)]
-            )
+            authError = AuthErrorMessage.bannerMessage(for: error)
+            if authError != nil {
+                LikemindedAnalytics.shared.track(
+                    "Sign In Failed",
+                    ["auth_method": "apple", "error_code": LikemindedAnalytics.errorCode(for: error)]
+                )
+            }
         }
     }
 

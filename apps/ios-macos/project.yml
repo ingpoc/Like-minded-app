@@ -103,6 +103,7 @@ targets:
       gatherCoverageData: false
       testTargets:
         - LikemindedAnalyticsTests
+        - LikemindedAuthTests
 
   LikemindedMac:
     type: application
@@ -171,7 +172,8 @@ targets:
           LIKEMINDED_API_BASE_URL: "https://likeminded-api.onrender.com"
     scheme:
       gatherCoverageData: false
-      testTargets: []
+      testTargets:
+        - LikemindedMacAuthTests
 
   LikemindedAnalyticsTests:
     type: bundle.unit-test
@@ -189,4 +191,30 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         AMPLITUDE_API_KEY: ""
         AMPLITUDE_SERVER_ZONE: "US"
+        CODE_SIGNING_ALLOWED: NO
+
+  LikemindedAuthTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Tests/LikemindedAuthTests
+      - path: Sources/Shared/AppleSignInSupport.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gurusharan.likeminded.auth-tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+
+  LikemindedMacAuthTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Tests/LikemindedAuthTests
+      - path: Sources/Shared/AppleSignInSupport.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gurusharan.likeminded.mac-auth-tests
+        GENERATE_INFOPLIST_FILE: YES
         CODE_SIGNING_ALLOWED: NO
