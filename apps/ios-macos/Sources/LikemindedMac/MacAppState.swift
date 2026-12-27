@@ -41,6 +41,7 @@ final class MacAppState: ObservableObject {
     @Published var meetingRsvps = MeetingRsvps(circle: false, community: false)
     @Published var upcomingMeetings: [Meeting] = []
     @Published var pastMeetings: [Meeting] = []
+    @Published var selectedCallMeetingId: String?
     @Published var isLoadingMeetings = false
     @Published var meetingError: String?
     @Published var soulmateEnabled = false
@@ -314,6 +315,7 @@ final class MacAppState: ObservableObject {
         circleDetail = nil
         upcomingMeetings = []
         pastMeetings = []
+        selectedCallMeetingId = nil
         soulmateEnabled = false
         hasLoadedSoulmateStatus = false
         soulmatePreferences = .defaults
