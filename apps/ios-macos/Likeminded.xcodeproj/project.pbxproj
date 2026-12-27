@@ -61,13 +61,16 @@
 		84146F27670847A18F01957F /* PrototypeData.swift in Sources */ = {isa = PBXBuildFile; fileRef = C716780C8187703C6E293080 /* PrototypeData.swift */; };
 		8AF3DD76F0780D1EC6B688E6 /* LiveKitMeetSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000AE075D1E28F6F008AC04D /* LiveKitMeetSession.swift */; };
 		8D27A1FA539B87B3019798C6 /* CommunitiesPrototypeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF864D6E37CD7289F92855DF /* CommunitiesPrototypeView.swift */; };
+		93CD11047D5F3436BEA3A5B0 /* AppleSignInSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186393B55526E674FC56BD25 /* AppleSignInSupportTests.swift */; };
 		94B8BB90A08111BEB7490EEE /* RealtimeVoiceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70685EA3FAE20FBC4827812B /* RealtimeVoiceClient.swift */; };
 		95C72ECB30C332793A90844C /* LikemindedAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CB6DF33594C69A59404E3 /* LikemindedAnalytics.swift */; };
 		967E2C2CC13BBE3AD485EEAA /* LikemindedAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CB6DF33594C69A59404E3 /* LikemindedAnalytics.swift */; };
 		9917E4D207930B06A316F53D /* MacDesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E35A6097677BF379E314306E /* MacDesignSystem.swift */; };
 		9991EE71916006E89457B6E5 /* LikemindedAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DCB9E92C74E864B793C207 /* LikemindedAPIClient.swift */; };
+		99E7BDACFB9071C4F40D73AE /* AppleSignInSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186393B55526E674FC56BD25 /* AppleSignInSupportTests.swift */; };
 		A63BF1AE91583AD2536D5ED4 /* LikemindedDesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A520F954FE6986FB07C5038A /* LikemindedDesignSystem.swift */; };
 		A9F9A505915F176ADA1F3122 /* LikemindedTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 470860CA8CF77E0066ADA271 /* LikemindedTypography.swift */; };
+		AC0719E6736AC52498A27A3D /* AppleSignInSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FCE7C689C2FF701CCB18EB /* AppleSignInSupport.swift */; };
 		AF441928B59342BA1A398EBD /* MeetVenueStreamlineFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1E2884F9FFF95F47CA4932 /* MeetVenueStreamlineFieldView.swift */; };
 		B6865DD6F294D8C495E0F118 /* CustomTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E4CC542091C9D3F04D1DE21 /* CustomTabBar.swift */; };
 		B9E7E4DC406E0482E4C8D26C /* SocialAuthButtonsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85F92FDA4C0807BAC3C64DDC /* SocialAuthButtonsView.swift */; };
@@ -75,6 +78,7 @@
 		BE4F826A0A1C866F945B5AAB /* SettingsPrototypeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E11E3DAEAEA4F6D6B35D2D32 /* SettingsPrototypeView.swift */; };
 		C0779A3AF07F111E9FD05005 /* LikemindedPrivacyPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D2CC8991B9726CA6E09FED /* LikemindedPrivacyPolicy.swift */; };
 		C5FFF5EC3997F782B426F8CC /* ConvergenceField.metal in Sources */ = {isa = PBXBuildFile; fileRef = 814F0CD652DC8A2F1DB1E0CB /* ConvergenceField.metal */; };
+		C7FC257C48FBC862FB3532DE /* AppleSignInSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FCE7C689C2FF701CCB18EB /* AppleSignInSupport.swift */; };
 		CE50886875324458689A2D08 /* LiveKitWebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 02402CF435BA0C350E109525 /* LiveKitWebRTC */; };
 		CFE0601D6BF86208DE3761F3 /* LikemindedPrivacyPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D2CC8991B9726CA6E09FED /* LikemindedPrivacyPolicy.swift */; };
 		D0960611CC66E6642F609ACD /* ProfilePrototypeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75C0F95C041A6C7D0D328202 /* ProfilePrototypeView.swift */; };
@@ -92,11 +96,13 @@
 
 /* Begin PBXFileReference section */
 		000AE075D1E28F6F008AC04D /* LiveKitMeetSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveKitMeetSession.swift; sourceTree = "<group>"; };
+		02F088F2CFFD848E58445F7E /* LikemindedMacAuthTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LikemindedMacAuthTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A1E2884F9FFF95F47CA4932 /* MeetVenueStreamlineFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetVenueStreamlineFieldView.swift; sourceTree = "<group>"; };
 		11A85D2585524F7C7F3B95F6 /* ConvergenceFieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvergenceFieldView.swift; sourceTree = "<group>"; };
 		12C36748D06319EACF593DE7 /* LikemindedMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LikemindedMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		14190A43716DF2A52AB8F7DD /* LikemindedAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedAPIClient.swift; sourceTree = "<group>"; };
 		181BFC9B2D93330133F5C993 /* MacPrototypeData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacPrototypeData.swift; sourceTree = "<group>"; };
+		186393B55526E674FC56BD25 /* AppleSignInSupportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInSupportTests.swift; sourceTree = "<group>"; };
 		296DEAB93269CB0949442024 /* DoodleArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DoodleArt.swift; sourceTree = "<group>"; };
 		2B0C51AF9D64677B65F8D49A /* AuthGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthGateView.swift; sourceTree = "<group>"; };
 		2E4CC542091C9D3F04D1DE21 /* CustomTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTabBar.swift; sourceTree = "<group>"; };
@@ -139,6 +145,7 @@
 		CE323EA9FB8B001BE3FD724E /* WalletSignInSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletSignInSupport.swift; sourceTree = "<group>"; };
 		CF864D6E37CD7289F92855DF /* CommunitiesPrototypeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitiesPrototypeView.swift; sourceTree = "<group>"; };
 		D7FCE7C689C2FF701CCB18EB /* AppleSignInSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInSupport.swift; sourceTree = "<group>"; };
+		D9A1D4DCB5670993BB1EAD98 /* LikemindedAuthTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LikemindedAuthTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E11E3DAEAEA4F6D6B35D2D32 /* SettingsPrototypeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPrototypeView.swift; sourceTree = "<group>"; };
 		E35A6097677BF379E314306E /* MacDesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDesignSystem.swift; sourceTree = "<group>"; };
 		E4A27335D18C85FF61CE549E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -245,7 +252,9 @@
 			children = (
 				583CD7AF0A74916366CBF8AF /* Likeminded.app */,
 				F791B5632F548A1E7DE5A6BD /* LikemindedAnalyticsTests.xctest */,
+				D9A1D4DCB5670993BB1EAD98 /* LikemindedAuthTests.xctest */,
 				12C36748D06319EACF593DE7 /* LikemindedMac.app */,
+				02F088F2CFFD848E58445F7E /* LikemindedMacAuthTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -332,8 +341,17 @@
 			isa = PBXGroup;
 			children = (
 				60A0489511699A32A9308E74 /* LikemindedAnalyticsTests */,
+				E6BA398A50E016B2BB75204F /* LikemindedAuthTests */,
 			);
 			path = Tests;
+			sourceTree = "<group>";
+		};
+		E6BA398A50E016B2BB75204F /* LikemindedAuthTests */ = {
+			isa = PBXGroup;
+			children = (
+				186393B55526E674FC56BD25 /* AppleSignInSupportTests.swift */,
+			);
+			path = LikemindedAuthTests;
 			sourceTree = "<group>";
 		};
 		EAA771AC3901E4377849EA9E /* DoodleArt */ = {
@@ -366,6 +384,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		1EA0BCE7584580C4C48458DD /* LikemindedMacAuthTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 704E7E8393887E5AB66C1264 /* Build configuration list for PBXNativeTarget "LikemindedMacAuthTests" */;
+			buildPhases = (
+				58A1B6B40B18F0C4D32B588D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LikemindedMacAuthTests;
+			packageProductDependencies = (
+			);
+			productName = LikemindedMacAuthTests;
+			productReference = 02F088F2CFFD848E58445F7E /* LikemindedMacAuthTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		243BAC188F1EBCA2009DA9DC /* LikemindedMac */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = E778813250B5D052589CE8E2 /* Build configuration list for PBXNativeTarget "LikemindedMac" */;
@@ -431,6 +466,23 @@
 			productReference = 583CD7AF0A74916366CBF8AF /* Likeminded.app */;
 			productType = "com.apple.product-type.application";
 		};
+		EEC9848061793547C2E1F719 /* LikemindedAuthTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A32DC26B0CD1774BA00A2D63 /* Build configuration list for PBXNativeTarget "LikemindedAuthTests" */;
+			buildPhases = (
+				F20567535F541967EE13C9AD /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LikemindedAuthTests;
+			packageProductDependencies = (
+			);
+			productName = LikemindedAuthTests;
+			productReference = D9A1D4DCB5670993BB1EAD98 /* LikemindedAuthTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -440,6 +492,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					1EA0BCE7584580C4C48458DD = {
+						DevelopmentTeam = 9UPQL479Z5;
+					};
 					243BAC188F1EBCA2009DA9DC = {
 						DevelopmentTeam = 9UPQL479Z5;
 						ProvisioningStyle = Automatic;
@@ -450,6 +505,9 @@
 					7EDE60F74566683E3AA458E5 = {
 						DevelopmentTeam = 9UPQL479Z5;
 						ProvisioningStyle = Automatic;
+					};
+					EEC9848061793547C2E1F719 = {
+						DevelopmentTeam = 9UPQL479Z5;
 					};
 				};
 			};
@@ -476,6 +534,8 @@
 				7EDE60F74566683E3AA458E5 /* Likeminded */,
 				243BAC188F1EBCA2009DA9DC /* LikemindedMac */,
 				60C3BC3F8FC273C2BD4D12EB /* LikemindedAnalyticsTests */,
+				EEC9848061793547C2E1F719 /* LikemindedAuthTests */,
+				1EA0BCE7584580C4C48458DD /* LikemindedMacAuthTests */,
 			);
 		};
 /* End PBXProject section */
@@ -508,6 +568,15 @@
 			files = (
 				967E2C2CC13BBE3AD485EEAA /* LikemindedAnalytics.swift in Sources */,
 				098BC4D461B346FA532F7E46 /* LikemindedAnalyticsTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		58A1B6B40B18F0C4D32B588D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC0719E6736AC52498A27A3D /* AppleSignInSupport.swift in Sources */,
+				93CD11047D5F3436BEA3A5B0 /* AppleSignInSupportTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -591,6 +660,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F20567535F541967EE13C9AD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C7FC257C48FBC862FB3532DE /* AppleSignInSupport.swift in Sources */,
+				99E7BDACFB9071C4F40D73AE /* AppleSignInSupportTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
@@ -653,6 +731,42 @@
 			};
 			name = Release;
 		};
+		43B7EDE64D4613404667633E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gurusharan.likeminded.auth-tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		62A7F83C11492DCECC0623EF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gurusharan.likeminded.mac-auth-tests";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
 		6CDF0FBB57640250D596D476 /* Release */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 32B3A107D30DCD1AA4F74841 /* Analytics.xcconfig */;
@@ -702,6 +816,42 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.gurusharan.likeminded.analytics-tests";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		870D17D42BB8A0414A12338A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gurusharan.likeminded.auth-tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		96514F74C4F53C4E422C114D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gurusharan.likeminded.mac-auth-tests";
+				SDKROOT = macosx;
 			};
 			name = Debug;
 		};
@@ -909,11 +1059,29 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		704E7E8393887E5AB66C1264 /* Build configuration list for PBXNativeTarget "LikemindedMacAuthTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				96514F74C4F53C4E422C114D /* Debug */,
+				62A7F83C11492DCECC0623EF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		7B9C2F030D068FADE55668D8 /* Build configuration list for PBXNativeTarget "Likeminded" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				B1B23D79A8E1C6299343E9DF /* Debug */,
 				E6BD9CBCF3DABBFEDC024CC3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A32DC26B0CD1774BA00A2D63 /* Build configuration list for PBXNativeTarget "LikemindedAuthTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				870D17D42BB8A0414A12338A /* Debug */,
+				43B7EDE64D4613404667633E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

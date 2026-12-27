@@ -75,6 +75,7 @@ const {
   encryptRefreshToken,
   decryptRefreshToken
 } = require("./lib/apple-token");
+const { Pool } = require("pg");
 const { generateParticipantToken } = require("./lib/livekit");
 const { buildMeetings, nextWeekendAt } = require("./lib/scheduling");
 const { modelBackedInterviewTurn, modelBackedProfilePlacement, profilePlacementFromModelResult } = require("./lib/model-placement");
@@ -126,6 +127,32 @@ function readJsonBody(req) {
 
 function authResponse(user) {
   return { user, sessionToken: createSessionToken(user), expiresIn: 60 * 60 * 24 * 30 };
+}
+
+let healthPool = null;
+
+function appleAuthHealth() {
+  const clientId = process.env.APPLE_CLIENT_ID || process.env.APPLE_BUNDLE_ID;
+  const audiencesConfigured = Boolean(
+    process.env.APPLE_CLIENT_IDS || clientId || process.env.APPLE_MAC_BUNDLE_ID
+  );
+  const oauthConfigured = Boolean(
+    clientId && process.env.APPLE_TEAM_ID && process.env.APPLE_KEY_ID && process.env.APPLE_PRIVATE_KEY
+  );
+  return {
+    configured: process.env.APPLE_AUTH_BYPASS === "1" ? true : audiencesConfigured && oauthConfigured,
+    requireNonce: process.env.APPLE_REQUIRE_NONCE === "1"
+  };
+}
+
+async function pingPostgres() {
+  if (!healthPool) {
+    healthPool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.DATABASE_SSL === "0" ? false : { rejectUnauthorized: false }
+    });
+  }
+  await healthPool.query("SELECT 1");
 }
 
 function html(res, statusCode, body) {
@@ -489,6 +516,21 @@ async function handleRequest(req, res) {
   if (req.method === "GET" && url.pathname === "/health") {
     const fs = require("node:fs");
     const dbExists = fs.existsSync(MVP_STORE_PATH);
+    if (process.env.DATABASE_URL) {
+      try {
+        await pingPostgres();
+      } catch {
+        json(res, 503, {
+          status: "error",
+          service: "likeminded-api",
+          version: "0.1.0",
+          db: "postgres",
+          error: "database_unavailable",
+          appleAuth: appleAuthHealth()
+        });
+        return;
+      }
+    }
     json(res, 200, {
       status: "ok",
       service: "likeminded-api",
@@ -497,7 +539,8 @@ async function handleRequest(req, res) {
       dbPath: process.env.DATABASE_URL ? undefined : MVP_STORE_PATH,
       livekit: Boolean(process.env.LIVEKIT_API_KEY && process.env.LIVEKIT_API_SECRET && process.env.LIVEKIT_URL),
       googleAuth: Boolean(process.env.GOOGLE_CLIENT_IDS),
-      walletAuth: Boolean(process.env.WALLETCONNECT_PROJECT_ID) || process.env.WALLET_AUTH_BYPASS === "1"
+      walletAuth: Boolean(process.env.WALLETCONNECT_PROJECT_ID) || process.env.WALLET_AUTH_BYPASS === "1",
+      appleAuth: appleAuthHealth()
     });
     return;
   }
@@ -517,10 +560,7 @@ async function handleRequest(req, res) {
       let appleRefreshTokenCiphertext = null;
       if (process.env.APPLE_AUTH_BYPASS !== "1") {
         const exchanged = await exchangeAuthorizationCode(body.authorizationCode, appleServerConfig());
-        const exchangedPayload = await verifyAppleIdentityToken(exchanged.identityToken, {
-          nonce: typeof body.nonce === "string" ? body.nonce : undefined,
-          requireNonce: process.env.APPLE_REQUIRE_NONCE === "1"
-        });
+        const exchangedPayload = await verifyAppleIdentityToken(exchanged.identityToken, { requireNonce: false });
         if (exchangedPayload.sub !== applePayload.sub) throw new Error("apple_authorization_code_subject_mismatch");
         appleRefreshTokenCiphertext = encryptRefreshToken(exchanged.refreshToken, process.env.SESSION_SECRET);
       }
@@ -534,6 +574,14 @@ async function handleRequest(req, res) {
       recordTestSessionToken(req.method, url.pathname, response.sessionToken);
       json(res, 200, response);
     } catch (error) {
+      if (error instanceof AppleIdentityServiceError) {
+        json(res, 503, { error: "apple_identity_service_unavailable", message: error.code });
+        return;
+      }
+      if (error instanceof AppleOAuthError) {
+        json(res, error.statusCode || 502, { error: error.code });
+        return;
+      }
       json(res, 401, { error: "apple_auth_failed", message: error.message });
     }
     return;
@@ -1418,10 +1466,7 @@ async function handleRequest(req, res) {
           }
           if (process.env.APPLE_AUTH_BYPASS !== "1") {
             const exchanged = await exchangeAppleAuthorizationCode(proof.authorizationCode);
-            const exchangedPayload = await verifyAppleIdentityToken(exchanged.identityToken, {
-              nonce: proof.nonce,
-              requireNonce: true
-            });
+            const exchangedPayload = await verifyAppleIdentityToken(exchanged.identityToken, { requireNonce: false });
             if (exchangedPayload.sub !== applePayload.sub || exchangedPayload.sub !== user.appleSub) {
               json(res, 401, { error: "apple_identity_mismatch" });
               return;

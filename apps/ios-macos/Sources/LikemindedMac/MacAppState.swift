@@ -176,18 +176,22 @@ final class MacAppState: ObservableObject {
                 )
                 await saveSessionAndLoadPlacement(response, authProvider: "apple", appleUserIdentifier: payload.userIdentifier)
             } catch {
-                authError = AppleSignInSupport.userFacingMessage(for: error)
+                authError = AppleSignInSupport.bannerMessage(for: error)
+                if authError != nil {
+                    LikemindedAnalytics.shared.track(
+                        "Sign In Failed",
+                        ["auth_method": "apple", "error_code": LikemindedAnalytics.errorCode(for: error)]
+                    )
+                }
+            }
+        case .failure(let error):
+            authError = AppleSignInSupport.bannerMessage(for: error)
+            if authError != nil {
                 LikemindedAnalytics.shared.track(
                     "Sign In Failed",
                     ["auth_method": "apple", "error_code": LikemindedAnalytics.errorCode(for: error)]
                 )
             }
-        case .failure(let error):
-            authError = AppleSignInSupport.userFacingMessage(for: error)
-            LikemindedAnalytics.shared.track(
-                "Sign In Failed",
-                ["auth_method": "apple", "error_code": LikemindedAnalytics.errorCode(for: error)]
-            )
         }
     }
 
