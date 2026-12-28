@@ -35,50 +35,12 @@ private enum CommunityDetailTab: String, CaseIterable, Identifiable {
     }
 }
 
-private struct CommunityBrowsePlate {
-    let id: String
-    let name: String
-    let summary: String
-    let members: Int
-}
-
-private struct CommunityDetailPlate {
-    let id: String
-    let name: String
-    let summary: String
-    let members: Int
-}
-
-private let communityBrowsePlate: [CommunityBrowsePlate] = [
-    CommunityBrowsePlate(id: "ai-builders", name: "AI Builders", summary: "For builders and thinkers in AI and beyond.", members: 34),
-    CommunityBrowsePlate(id: "design-craft", name: "Design Circle", summary: "Design thinking, aesthetics and UI/UX.", members: 26),
-    CommunityBrowsePlate(id: "mindful-living", name: "Slow Living", summary: "Mindful living. Less rush, more beauty.", members: 28),
-    CommunityBrowsePlate(id: "creative-writing", name: "Writers' Corner", summary: "For storytellers and creative writers.", members: 24),
-    CommunityBrowsePlate(id: "startups", name: "Open Hearts", summary: "Conversations that heal and inspire.", members: 18),
-    CommunityBrowsePlate(id: "longform-reading", name: "The Thinkers' Room", summary: "Analytical · Calm · Curious", members: 22),
-]
-
-private let communityDetailPlates: [CommunityDetailPlate] = [
-    CommunityDetailPlate(
-        id: "jazz-music",
-        name: "Jazz & Music Community",
-        summary: "People who live and breathe music. Listen, share, explore.",
-        members: 18
-    ),
-]
-
 private func communityBrowseDisplay(for community: Community) -> (name: String, summary: String, members: Int) {
-    if let plate = communityBrowsePlate.first(where: { $0.id == community.id }) {
-        return (plate.name, plate.summary, plate.members)
-    }
-    return (community.name, community.summary, community.membersCount)
+    (community.name, community.summary, community.membersCount)
 }
 
 private func communityDetailDisplay(for community: Community) -> (name: String, summary: String, members: Int) {
-    if let plate = communityDetailPlates.first(where: { $0.id == community.id }) {
-        return (plate.name, plate.summary, plate.members)
-    }
-    return communityBrowseDisplay(for: community)
+    communityBrowseDisplay(for: community)
 }
 
 private enum CommunityResourceDetail: String, Identifiable {
@@ -257,21 +219,11 @@ struct CirclesPrototypeView: View {
     }
 
     private func displayMemberCount(for circle: PlacementCircle) -> Int {
-        if circle.membersOnline > 0 { return circle.membersOnline }
-        return 12
+        circle.membersOnline
     }
 
     private func circleDisplay(_ circle: PlacementCircle, index: Int) -> (name: String, subtitle: String, tags: [String], members: Int) {
-        let displays = [
-            ("The Quiet Builders", "Thoughtful • Deep • Intentional", ["Honesty", "Depth", "Growth", "Mindset"], 12),
-            ("Open Hearts", "Warm • Expressive • Supportive", ["Warm", "Expressive", "Supportive"], 18),
-            ("The Thinkers' Room", "Analytical • Calm • Curious", ["Analytical", "Calm", "Curious"], 22),
-            ("Visionaries", "Vision • Ambitious • Growth", ["Vision", "Ambitious", "Growth"], 16),
-            ("Kindred Souls", "Creative • Gentle • Authentic", ["Creative", "Gentle", "Authentic"], 20),
-            ("The Explorers", "Adventurous • Bold • Spontaneous", ["Adventurous", "Bold", "Spontaneous"], 14)
-        ]
-        if displays.indices.contains(index) { return displays[index] }
-        return (circle.name, circle.roomEnergy, Array(circle.themes.prefix(4)), displayMemberCount(for: circle))
+        (circle.name, circle.roomEnergy, Array(circle.themes.prefix(4)), displayMemberCount(for: circle))
     }
 }
 
@@ -671,10 +623,7 @@ struct CommunitiesPrototypeView: View {
         if !query.isEmpty || browseFilter != .all {
             return filteredCommunities
         }
-        let byId = Dictionary(uniqueKeysWithValues: appState.communities.map { ($0.id, $0) })
-        let plated = communityBrowsePlate.compactMap { byId[$0.id] }
-        // Plate IDs can drift from seed/API; never leave Browse empty when communities exist.
-        return plated.isEmpty ? filteredCommunities : plated
+        return filteredCommunities
     }
 
     private func community(for id: String) -> Community? {
@@ -693,26 +642,6 @@ struct CommunitiesPrototypeView: View {
         }
         // Match the requested id only — never fall back to an unrelated plate (that remapped
         // ai-builders → jazz-music and 403'd the members API for the validation user).
-        if let plate = communityDetailPlates.first(where: { $0.id == id }) {
-            return Community(
-                id: plate.id,
-                name: plate.name,
-                summary: plate.summary,
-                themes: ["Jazz", "Music", "Listening", "Creativity"],
-                meetingFormat: "community",
-                membersCount: plate.members
-            )
-        }
-        if let browse = communityBrowsePlate.first(where: { $0.id == id }) {
-            return Community(
-                id: browse.id,
-                name: browse.name,
-                summary: browse.summary,
-                themes: [],
-                meetingFormat: "community",
-                membersCount: browse.members
-            )
-        }
         return Community(
             id: id,
             name: id,

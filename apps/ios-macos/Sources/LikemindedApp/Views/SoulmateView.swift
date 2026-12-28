@@ -94,13 +94,7 @@ enum IOSMatchDetailFixtures {
 
 enum ChatDisplayNames {
     static func displayName(_ raw: String) -> String {
-        if raw.localizedCaseInsensitiveContains("gurusharan") { return "Arjun" }
-        if raw.localizedCaseInsensitiveContains("priya") { return "Meera" }
-        if raw.localizedCaseInsensitiveContains("vivek") { return "Vikram" }
-        if raw.contains("&") || raw.contains("'") {
-            return raw
-        }
-        return raw.components(separatedBy: " ").first ?? raw
+        raw
     }
 }
 

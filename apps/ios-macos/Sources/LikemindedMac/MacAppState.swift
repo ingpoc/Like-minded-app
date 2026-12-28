@@ -67,7 +67,13 @@ final class MacAppState: ObservableObject {
     @Published var isStartingVoice = false
     @Published var didPersistVoiceProfile = false
 
-    private let voiceClient = RealtimeVoiceClient()
+    private var voiceClientStorage: RealtimeVoiceClient?
+    private var voiceClient: RealtimeVoiceClient {
+        if let voiceClientStorage { return voiceClientStorage }
+        let client = RealtimeVoiceClient()
+        voiceClientStorage = client
+        return client
+    }
     private let walletSignInController = WalletSignInController()
 
     static let defaultPlacementConcernCopy = "This doesn't feel like my circle. Placement refresh requested."
@@ -926,7 +932,7 @@ final class MacAppState: ObservableObject {
     }
 
     func stopVoiceProfile() async {
-        await voiceClient.stop()
+        await voiceClientStorage?.stop()
         realtimeInputLevel = 0
         if didPersistVoiceProfile {
             await loadCurrentPlacement()

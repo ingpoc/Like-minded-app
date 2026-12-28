@@ -9,7 +9,7 @@ struct CircleCard: View {
 
     private var resolved: (name: String, subtitle: String, tags: [String], members: Int) {
         if let display { return display }
-        return (circle.name, circle.roomEnergy, Array(circle.themes.prefix(2)), max(circle.membersOnline, 12))
+        return (circle.name, circle.roomEnergy, Array(circle.themes.prefix(2)), circle.membersOnline)
     }
 
     var body: some View {

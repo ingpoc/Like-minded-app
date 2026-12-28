@@ -81,7 +81,13 @@ final class PrototypeAppState: ObservableObject {
     @Published var validationDirectCommunityMembers = false
     @Published var pendingPastMeetDetail = false
 
-    private let voiceClient = RealtimeVoiceClient()
+    private var voiceClientStorage: RealtimeVoiceClient?
+    private var voiceClient: RealtimeVoiceClient {
+        if let voiceClientStorage { return voiceClientStorage }
+        let client = RealtimeVoiceClient()
+        voiceClientStorage = client
+        return client
+    }
     private let walletSignInController = WalletSignInController()
 
     private var client: LikemindedAPIClient {
@@ -399,7 +405,7 @@ final class PrototypeAppState: ObservableObject {
         realtimeSession = nil
         authError = nil
         loadError = nil
-        voiceClient.disconnect()
+        voiceClientStorage?.disconnect()
     }
 
     func deleteAccount() async -> Bool {
@@ -513,11 +519,11 @@ final class PrototypeAppState: ObservableObject {
     }
 
     func stopVoiceSession() async {
-        await voiceClient.stop()
+        await voiceClientStorage?.stop()
     }
 
     func resetVoiceSession() {
-        voiceClient.disconnect()
+        voiceClientStorage?.disconnect()
         realtimeSession = nil
         realtimeStatus = RealtimeVoicePhase.idle.rawValue
         realtimeError = nil
@@ -798,7 +804,7 @@ final class PrototypeAppState: ObservableObject {
     }
 
     func createProfileFromInterview() async {
-        await createProfileFromInterview(transcript: voiceClient.interviewTranscript)
+        await createProfileFromInterview(transcript: voiceClientStorage?.interviewTranscript ?? "")
     }
 
     func startReinterview() async {
@@ -1263,7 +1269,7 @@ final class PrototypeAppState: ObservableObject {
             reflection: ProfileReflection(
                 summary: result.profileSummary?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
                     ? result.profileSummary!
-                    : "AI extracted your personality from \(estimateWordCount(from: voiceClient.interviewTranscript)) words of voice conversation.",
+                    : "AI extracted your personality from \(estimateWordCount(from: voiceClientStorage?.interviewTranscript ?? "")) words of voice conversation.",
                 strengths: deriveStrengths(from: result.signals),
                 nextQuestion: nextQuestion(from: result.signals)
             )
