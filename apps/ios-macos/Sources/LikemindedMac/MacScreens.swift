@@ -3333,13 +3333,7 @@ struct MacScreenView: View {
     private func soulmateInterestsPanel(detail: SoulmateMatchDetail?) -> some View {
         if let detail {
             let theirInterests = detail.interests.map(\.label)
-            let mine = Set(appState.profile?.interests.map { $0.label.lowercased() } ?? [])
-            let shared = theirInterests.filter { mine.contains($0.lowercased()) }
-            if !shared.isEmpty {
-                MacPanel(title: "Interests you share") {
-                    tagWrap(shared)
-                }
-            } else if !theirInterests.isEmpty {
+            if !theirInterests.isEmpty {
                 MacPanel(title: "Their interests") {
                     tagWrap(theirInterests)
                 }
