@@ -491,67 +491,77 @@ struct MacScreenView: View {
     // MARK: - 1. welcome
 
     private var welcome: some View {
-        LMHorizonScaffold {
-            MacScrollCanvas {
-                VStack(spacing: 12) {
-                    Text("Likeminded")
-                        .font(LMType.sectionTitle)
-                        .foregroundStyle(LMColor.accent)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    LMVoiceOrb(size: 132)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("When you meet,\nit matters.")
-                            .font(LMType.display)
-                            .tracking(LMType.displayTracking)
-                            .lineSpacing(4)
-                            .foregroundStyle(LMColor.inkPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("Start with a two-minute voice profile. Just talk. Nothing is shared without your say.")
-                            .font(LMType.body)
-                            .lineSpacing(LMType.bodyLineSpacing)
-                            .foregroundStyle(LMColor.inkSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    AuthAppleSignInButton(isAuthenticating: appState.isAuthenticating, isActiveProvider: appState.activeAuthProvider == "apple") {
-                        Task { await appState.signInWithApple(using: appleSignInController) }
-                    }
+        GeometryReader { proxy in
+            let horizonHeight = LMHorizonMetrics.height(viewport: proxy.size.height)
+            LMHorizonScaffold {
+                VStack(spacing: 0) {
+                    MacScrollCanvas {
+                        VStack(spacing: 8) {
+                            Text("Likeminded")
+                                .font(LMType.sectionTitle)
+                                .foregroundStyle(LMColor.accent)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            LMVoiceOrb(size: 96)
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("When you meet,\nit matters.")
+                                    .font(LMType.display)
+                                    .tracking(LMType.displayTracking)
+                                    .lineSpacing(4)
+                                    .foregroundStyle(LMColor.inkPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text("Start with a two-minute voice profile. Just talk. Nothing is shared without your say.")
+                                    .font(LMType.body)
+                                    .lineSpacing(LMType.bodyLineSpacing)
+                                    .foregroundStyle(LMColor.inkSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            AuthAppleSignInButton(isAuthenticating: appState.isAuthenticating, isActiveProvider: appState.activeAuthProvider == "apple") {
+                                Task { await appState.signInWithApple(using: appleSignInController) }
+                            }
 
-                    SocialAuthButtonsView(
-                        isAuthenticating: appState.isAuthenticating,
-                        activeAuthProvider: appState.activeAuthProvider,
-                        titleColor: LMColor.inkPrimary,
-                        borderColor: LMColor.hairline,
-                        onGoogleSignIn: { Task { await appState.signInWithGoogle() } },
-                        onMetaMaskSignIn: { Task { await appState.signInWithWallet(.metamask) } },
-                        onSolflareSignIn: { Task { await appState.signInWithWallet(.solflare) } }
-                    )
-                    if appState.isAuthenticating, appState.activeAuthProvider == "apple" {
-                        ProgressView("Signing in")
-                            .font(LMType.secondary)
-                            .foregroundStyle(LMColor.inkSecondary)
-                    }
+                            SocialAuthButtonsView(
+                                isAuthenticating: appState.isAuthenticating,
+                                activeAuthProvider: appState.activeAuthProvider,
+                                titleColor: LMColor.inkPrimary,
+                                borderColor: LMColor.hairline,
+                                onGoogleSignIn: { Task { await appState.signInWithGoogle() } },
+                                onMetaMaskSignIn: { Task { await appState.signInWithWallet(.metamask) } },
+                                onSolflareSignIn: { Task { await appState.signInWithWallet(.solflare) } }
+                            )
+                            if appState.isAuthenticating, appState.activeAuthProvider == "apple" {
+                                ProgressView("Signing in")
+                                    .font(LMType.secondary)
+                                    .foregroundStyle(LMColor.inkSecondary)
+                            }
 
-                    if let authError = appState.authError {
-                        Text(authError)
-                            .font(LMType.secondary)
-                            .foregroundStyle(LMColor.destructive)
-                            .fixedSize(horizontal: false, vertical: true)
+                            if let authError = appState.authError {
+                                Text(authError)
+                                    .font(LMType.secondary)
+                                    .foregroundStyle(LMColor.destructive)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .frame(width: 460, alignment: .top)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 8)
+                        .padding(.bottom, 8)
                     }
 
                     AuthTermsFooter(
                         accent: LMColor.accent,
-                        muted: LMColor.inkTertiary
+                        muted: LMColor.inkPrimary
                     )
                     .accessibilityIdentifier("auth-terms-footer")
+                    .frame(width: 460)
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 8)
+                    .background(LMColor.canvas)
                 }
-                .frame(width: 460, alignment: .top)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 12)
-                .padding(.bottom, 168)
+                .padding(.bottom, horizonHeight)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(LMColor.canvas)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(LMColor.canvas)
         }
     }
 
@@ -2506,7 +2516,7 @@ struct MacScreenView: View {
     private var meetRecap: some View {
         let meeting = currentRecapMeeting
         let connectedPeople = appState.soulmateMatches
-        return VStack(alignment: .leading, spacing: 20) {
+        return VStack(alignment: .leading, spacing: 12) {
             Text(meeting.map { LikemindedDate.full($0.scheduledAt) } ?? "Past meetup")
                 .font(LMType.eyebrow)
                 .tracking(LMType.eyebrowTracking)
@@ -2521,8 +2531,8 @@ struct MacScreenView: View {
                 .lineSpacing(LMType.bodyLineSpacing)
                 .foregroundStyle(LMColor.inkPrimary)
                 .frame(maxWidth: 620, alignment: .leading)
-        HStack(alignment: .top, spacing: 24) {
-            VStack(alignment: .leading, spacing: 20) {
+        HStack(alignment: .top, spacing: 16) {
+            VStack(alignment: .leading, spacing: 12) {
                 MacPanel(title: "Meeting insights") {
                     metricRow([
                         ("\(meeting?.groupSize ?? 0)", "People attended"),
@@ -2541,7 +2551,7 @@ struct MacScreenView: View {
                             .padding(14)
                             .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 12))
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(MacPalette.line, lineWidth: 1))
-                            .frame(minHeight: 100)
+                            .frame(minHeight: 56)
                             .accessibilityLabel("Add a private note")
 
                         HStack {
@@ -2595,7 +2605,7 @@ struct MacScreenView: View {
             .frame(width: 360)
         }
         }
-        .padding(.bottom, 180)
+        .padding(.bottom, 24)
         .task {
             if appState.isSignedIn {
                 recapNote = meeting?.recapNote ?? ""

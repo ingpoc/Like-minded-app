@@ -5,77 +5,91 @@ struct AuthGateView: View {
     @State private var appleSignInController = AppleSignInController()
 
     var body: some View {
-        AuthWelcomeScroller {
-            VStack(spacing: 24) {
-                Text("Likeminded")
-                    .font(LMType.sectionTitle)
-                    .tracking(LMType.sectionTitleTracking)
-                    .foregroundStyle(LMColor.accent)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("auth-wordmark")
+        GeometryReader { proxy in
+            VStack(spacing: 0) {
+                AuthWelcomeScroller {
+                    VStack(spacing: 14) {
+                        Text("Likeminded")
+                            .font(LMType.sectionTitle)
+                            .tracking(LMType.sectionTitleTracking)
+                            .foregroundStyle(LMColor.accent)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("auth-wordmark")
 
-                LMVoiceOrb(size: 150)
-                    .padding(.top, 8)
+                        LMVoiceOrb(size: 120)
+                            .padding(.top, 4)
 
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("When you meet,\nit matters.")
-                        .font(LMType.display)
-                        .tracking(LMType.displayTracking)
-                        .lineSpacing(4)
-                        .foregroundStyle(LMColor.inkPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("When you meet,\nit matters.")
+                                .font(LMType.display)
+                                .tracking(LMType.displayTracking)
+                                .lineSpacing(4)
+                                .foregroundStyle(LMColor.inkPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
 
-                    Text("Start with a two-minute voice profile. Just talk. Nothing is shared without your say.")
-                        .font(LMType.body)
-                        .lineSpacing(LMType.bodyLineSpacing)
-                        .foregroundStyle(LMColor.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                            Text("Start with a two-minute voice profile. Just talk. Nothing is shared without your say.")
+                                .font(LMType.body)
+                                .lineSpacing(LMType.bodyLineSpacing)
+                                .foregroundStyle(LMColor.inkSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                        AuthAppleSignInButton(isAuthenticating: appState.isAuthenticating, isActiveProvider: appState.activeAuthProvider == "apple") {
+                            Task { await signInWithApple() }
+                        }
+
+                        SocialAuthButtonsView(
+                            isAuthenticating: appState.isAuthenticating,
+                            activeAuthProvider: appState.activeAuthProvider,
+                            titleColor: LMColor.inkPrimary,
+                            borderColor: LMColor.hairline,
+                            onGoogleSignIn: { Task { await appState.signInWithGoogle() } },
+                            onMetaMaskSignIn: { Task { await appState.signInWithWallet(.metamask) } },
+                            onSolflareSignIn: { Task { await appState.signInWithWallet(.solflare) } }
+                        )
+
+                        if appState.isAuthenticating, appState.activeAuthProvider == "apple" {
+                            ProgressView("Signing in")
+                                .font(LMType.secondary)
+                                .foregroundStyle(LMColor.inkSecondary)
+                        }
+
+                        if let authError = appState.authError {
+                            Text(authError)
+                                .font(LMType.secondary)
+                                .foregroundStyle(LMColor.destructive)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
+                    .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                AuthAppleSignInButton(isAuthenticating: appState.isAuthenticating, isActiveProvider: appState.activeAuthProvider == "apple") {
-                    Task { await signInWithApple() }
-                }
-
-                SocialAuthButtonsView(
-                    isAuthenticating: appState.isAuthenticating,
-                    activeAuthProvider: appState.activeAuthProvider,
-                    titleColor: LMColor.inkPrimary,
-                    borderColor: LMColor.hairline,
-                    onGoogleSignIn: { Task { await appState.signInWithGoogle() } },
-                    onMetaMaskSignIn: { Task { await appState.signInWithWallet(.metamask) } },
-                    onSolflareSignIn: { Task { await appState.signInWithWallet(.solflare) } }
-                )
 
                 AuthTermsFooter(
                     accent: LMColor.accent,
-                    muted: LMColor.inkTertiary
+                    muted: LMColor.inkPrimary
                 )
-
-                if appState.isAuthenticating, appState.activeAuthProvider == "apple" {
-                    ProgressView("Signing in")
-                        .font(LMType.secondary)
-                        .foregroundStyle(LMColor.inkSecondary)
-                }
-
-                if let authError = appState.authError {
-                    Text(authError)
-                        .font(LMType.secondary)
-                        .foregroundStyle(LMColor.destructive)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                .padding(.horizontal, 24)
+                .padding(.top, 4)
+                .padding(.bottom, 10)
+                .frame(maxWidth: .infinity)
+                .background(LMColor.canvas)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
-            .padding(.bottom, 148)
-            .frame(maxWidth: .infinity)
-        }
-        .background {
-            LMColor.canvas
-                .ignoresSafeArea()
-        }
-        .overlay(alignment: .bottom) {
-            LMHorizonBottomOverlay()
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Color.clear
+                    .frame(height: LMHorizonMetrics.height(viewport: proxy.size.height))
+                    .accessibilityHidden(true)
+            }
+            .background {
+                LMColor.canvas
+                    .ignoresSafeArea()
+            }
+            .overlay(alignment: .bottom) {
+                LMHorizonBottomOverlay()
+            }
         }
         .onAppear {
             LikemindedAnalytics.shared.track("Welcome Viewed")

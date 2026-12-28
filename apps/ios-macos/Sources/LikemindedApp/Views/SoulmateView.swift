@@ -110,6 +110,7 @@ struct SoulmatePrototypeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        GeometryReader { proxy in
         NavigationStack {
             ScreenContainer(
                 title: "Soulmate",
@@ -128,11 +129,15 @@ struct SoulmatePrototypeView: View {
                         ProgressView("Loading matches")
                             .font(PrototypeTypography.metadata)
                     } else if appState.soulmateMatches.isEmpty {
+                        if !appState.soulmatePendingSelections.isEmpty {
+                            Button { showingSelection = true } label: {
+                                SecondaryActionButton(title: "Choose later", systemImage: "heart.circle")
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Choose who you connected with")
+                            .accessibilityHint("Opens a private selection from your recent meetup")
+                        }
                         SoulmateHeroCard()
-                        LMEditorialEmptyState(
-                            title: "Matches are mutual.",
-                            message: "Your choices stay private until you both choose each other."
-                        )
                     } else if let featured = appState.soulmateMatches.first {
                         if deferredMatchId == featured.matchId {
                             deferredIntroduction(featured)
@@ -160,7 +165,7 @@ struct SoulmatePrototypeView: View {
                     }
                 }
 
-                if !appState.soulmatePendingSelections.isEmpty {
+                if !appState.soulmatePendingSelections.isEmpty && !appState.soulmateMatches.isEmpty {
                     Button { showingSelection = true } label: {
                         SecondaryActionButton(title: "Choose later", systemImage: "heart.circle")
                     }
@@ -212,11 +217,19 @@ struct SoulmatePrototypeView: View {
                     .environmentObject(appState)
                     .presentationDetents([.medium, .large])
             }
-            .overlay(alignment: .bottom) {
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 if appState.soulmateEnabled && appState.soulmateMatches.isEmpty && !appState.isLoadingSoulmate {
-                    LMHorizonBottomOverlay(bottomClearance: 88)
+                    Color.clear
+                        .frame(height: LMHorizonMetrics.height(viewport: proxy.size.height))
+                        .accessibilityHidden(true)
                 }
             }
+            .overlay(alignment: .bottom) {
+                if appState.soulmateEnabled && appState.soulmateMatches.isEmpty && !appState.isLoadingSoulmate {
+                    LMHorizonBottomOverlay(bottomClearance: 96)
+                }
+            }
+        }
         }
     }
 

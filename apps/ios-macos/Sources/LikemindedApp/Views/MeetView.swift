@@ -569,7 +569,7 @@ struct PastMeetDetailView: View {
                     TextField("Add a private note...", text: $reflectionNote, axis: .vertical)
                         .font(PrototypeTypography.caption)
                         .textFieldStyle(.roundedBorder)
-                        .lineLimit(3...6)
+                        .lineLimit(2...4)
                         .accessibilityLabel("Reflection note field")
 
                     HStack {
@@ -631,7 +631,7 @@ struct PastMeetDetailView: View {
         .navigationTitle("Recap")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaPadding(.bottom, 28)
-        .padding(.bottom, 140)
+        .padding(.bottom, 168)
         // Reserve explicit space for the custom action-backed control instead of overlaying content.
         .toolbar(.hidden, for: .navigationBar)
         .prototypeBackNavigation(label: "Back to meet") {

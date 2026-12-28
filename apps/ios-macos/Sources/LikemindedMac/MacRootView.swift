@@ -64,7 +64,7 @@ struct MacRootView: View {
     private var usesPinnedChrome: Bool {
         switch displayedScreen {
         case .chat, .messages, .meetVideoCall, .createEvent, .createCommunity, .profileOnboarding,
-             .notifications:
+             .notifications, .meetRecap:
             return true
         default:
             return false
@@ -117,6 +117,13 @@ struct MacRootView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .macDetailCrossfade(id: displayedScreen)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if displayedScreen == .meetRecap {
+                        Color.clear
+                            .frame(height: LMHorizonMetrics.height(viewport: MacWindowMetrics.defaultHeight))
+                            .accessibilityHidden(true)
+                    }
+                }
                 .overlay(alignment: .bottom) {
                     if displayedScreen == .meetRecap {
                         LMHorizonBottomOverlay()

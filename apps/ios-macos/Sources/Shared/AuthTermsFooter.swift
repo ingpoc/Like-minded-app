@@ -34,7 +34,9 @@ struct AuthTermsFooter: View {
         .font(LikemindedTypography.caption.weight(.medium))
         .foregroundStyle(muted)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 8)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 4)
+        .background(LMColor.canvas)
         .tint(accent)
         .sheet(isPresented: $showPrivacySheet) {
             NavigationStack {
