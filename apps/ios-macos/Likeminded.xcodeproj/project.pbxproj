@@ -9,11 +9,13 @@
 /* Begin PBXBuildFile section */
 		00C5C47C4D3A69486DC493D3 /* LikemindedMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7700EF7A1FAAF31D9ACEF8F4 /* LikemindedMacApp.swift */; };
 		0306E5047E58AB8F66830636 /* AppleSignInSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FCE7C689C2FF701CCB18EB /* AppleSignInSupport.swift */; };
+		05B001C646AA1B3F804CFD10 /* LikemindedHorizon.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E2690441FA899C7B9E6DC0 /* LikemindedHorizon.swift */; };
 		098BC4D461B346FA532F7E46 /* LikemindedAnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34B1C936F3F736ECDD68ECA0 /* LikemindedAnalyticsTests.swift */; };
 		0F0F08547C69AA374756B919 /* LiveKitTokenProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A931FF701084ED1753234F3A /* LiveKitTokenProvider.swift */; };
 		0F7497EFAC0CD06A96238A40 /* AuthAppleSignInButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBE27F2E2DF0BD86E2ED6C93 /* AuthAppleSignInButton.swift */; };
 		132444A82981B36C69EF5C56 /* LikemindedAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14190A43716DF2A52AB8F7DD /* LikemindedAPIClient.swift */; };
 		1434DA300C4A5A2400A859A3 /* PrototypeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C8C121E18E6BF523CE92D82 /* PrototypeModels.swift */; };
+		1663CE337844845B7CFC7F8A /* LikemindedMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D2D92125E54B00E7C77DD5 /* LikemindedMotion.swift */; };
 		16F14684399DFC422A77AF87 /* GoogleSignInSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B055E6A70526D0FD3D6B7C5 /* GoogleSignInSupport.swift */; };
 		1C099E485B7A23A87435717E /* DeviceIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43D8F9C153E1CAAA2E1D4B53 /* DeviceIdentity.swift */; };
 		23566B8035FB78DD26018713 /* WalletSignInSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE323EA9FB8B001BE3FD724E /* WalletSignInSupport.swift */; };
@@ -30,6 +32,7 @@
 		3C82F0006DF2BAE5048D0B43 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC3A363F271D17248AADFD13 /* OnboardingView.swift */; };
 		3CD3E682BA4AF263823BF3D3 /* MacCirclesRoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8EEC5ED76303942DDB78154 /* MacCirclesRoomView.swift */; };
 		3D96591126672068AD6125E9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E4A27335D18C85FF61CE549E /* Assets.xcassets */; };
+		3E581949ECCE4CB4D75E20CB /* LikemindedMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D2D92125E54B00E7C77DD5 /* LikemindedMotion.swift */; };
 		3FC6508C115AA08A823B19CB /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71F1782CC0FAAD3C06C76E5C /* RootView.swift */; };
 		426F77D11B6EBD12C2E390EA /* LikemindedAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522CB6DF33594C69A59404E3 /* LikemindedAnalytics.swift */; };
 		4319E06107624A793DB13545 /* AuthSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDF2490A9727FEEB417EED9F /* AuthSessionStore.swift */; };
@@ -51,6 +54,7 @@
 		700ECB6154F67EA380B9D2B2 /* LikemindedDesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A520F954FE6986FB07C5038A /* LikemindedDesignSystem.swift */; };
 		7012F56E90C9A8C4AD653736 /* AuthTermsFooter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3263A357DE2335A1968309C8 /* AuthTermsFooter.swift */; };
 		70256BE1244F839DCABB128C /* WalletSignInSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE323EA9FB8B001BE3FD724E /* WalletSignInSupport.swift */; };
+		73AF7E51E0B8787D9C519487 /* LikemindedMotionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91283418B2AF65176447FE45 /* LikemindedMotionTests.swift */; };
 		73DDAF3BEE6DBF7B8E4626AB /* AuthAppleSignInButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBE27F2E2DF0BD86E2ED6C93 /* AuthAppleSignInButton.swift */; };
 		7682F25AC64F1A426B411750 /* MeetVenueStreamlineFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1E2884F9FFF95F47CA4932 /* MeetVenueStreamlineFieldView.swift */; };
 		78D2C9B5B7D72DEFFED0382E /* AmplitudeSwift in Frameworks */ = {isa = PBXBuildFile; productRef = CCD5390F953A56E5868BD190 /* AmplitudeSwift */; };
@@ -59,6 +63,7 @@
 		8298F29B28F7DBDF337EDD96 /* MacRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40664BF795D4C75998E0D941 /* MacRootView.swift */; };
 		840C9EB45DCEBC5391A5C561 /* AppleSignInSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FCE7C689C2FF701CCB18EB /* AppleSignInSupport.swift */; };
 		84146F27670847A18F01957F /* PrototypeData.swift in Sources */ = {isa = PBXBuildFile; fileRef = C716780C8187703C6E293080 /* PrototypeData.swift */; };
+		8481447E0ACEE01B74998218 /* LikemindedMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D2D92125E54B00E7C77DD5 /* LikemindedMotion.swift */; };
 		8AF3DD76F0780D1EC6B688E6 /* LiveKitMeetSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000AE075D1E28F6F008AC04D /* LiveKitMeetSession.swift */; };
 		8D27A1FA539B87B3019798C6 /* CommunitiesPrototypeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF864D6E37CD7289F92855DF /* CommunitiesPrototypeView.swift */; };
 		93CD11047D5F3436BEA3A5B0 /* AppleSignInSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186393B55526E674FC56BD25 /* AppleSignInSupportTests.swift */; };
@@ -68,7 +73,10 @@
 		9917E4D207930B06A316F53D /* MacDesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E35A6097677BF379E314306E /* MacDesignSystem.swift */; };
 		9991EE71916006E89457B6E5 /* LikemindedAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DCB9E92C74E864B793C207 /* LikemindedAPIClient.swift */; };
 		99E7BDACFB9071C4F40D73AE /* AppleSignInSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 186393B55526E674FC56BD25 /* AppleSignInSupportTests.swift */; };
+		9C0A3750559BADF84EB6E022 /* LikemindedChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93EF2FC7EFAF501203DADF49 /* LikemindedChrome.swift */; };
+		9F6E9E57C812DEAE5635FECC /* LikemindedMacMotionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3724FCA8609F3AE2FFFED92 /* LikemindedMacMotionTests.swift */; };
 		A63BF1AE91583AD2536D5ED4 /* LikemindedDesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A520F954FE6986FB07C5038A /* LikemindedDesignSystem.swift */; };
+		A743E062F42235032DA0D755 /* LikemindedMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D2D92125E54B00E7C77DD5 /* LikemindedMotion.swift */; };
 		A9F9A505915F176ADA1F3122 /* LikemindedTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 470860CA8CF77E0066ADA271 /* LikemindedTypography.swift */; };
 		AC0719E6736AC52498A27A3D /* AppleSignInSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FCE7C689C2FF701CCB18EB /* AppleSignInSupport.swift */; };
 		AF441928B59342BA1A398EBD /* MeetVenueStreamlineFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1E2884F9FFF95F47CA4932 /* MeetVenueStreamlineFieldView.swift */; };
@@ -79,6 +87,7 @@
 		C0779A3AF07F111E9FD05005 /* LikemindedPrivacyPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D2CC8991B9726CA6E09FED /* LikemindedPrivacyPolicy.swift */; };
 		C5FFF5EC3997F782B426F8CC /* ConvergenceField.metal in Sources */ = {isa = PBXBuildFile; fileRef = 814F0CD652DC8A2F1DB1E0CB /* ConvergenceField.metal */; };
 		C7FC257C48FBC862FB3532DE /* AppleSignInSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FCE7C689C2FF701CCB18EB /* AppleSignInSupport.swift */; };
+		CBB44FD2F582DB4625E6A017 /* LikemindedHorizon.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E2690441FA899C7B9E6DC0 /* LikemindedHorizon.swift */; };
 		CE50886875324458689A2D08 /* LiveKitWebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 02402CF435BA0C350E109525 /* LiveKitWebRTC */; };
 		CFE0601D6BF86208DE3761F3 /* LikemindedPrivacyPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D2CC8991B9726CA6E09FED /* LikemindedPrivacyPolicy.swift */; };
 		D0960611CC66E6642F609ACD /* ProfilePrototypeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75C0F95C041A6C7D0D328202 /* ProfilePrototypeView.swift */; };
@@ -88,6 +97,7 @@
 		E8AB84E36AAB35559BB66CA4 /* MacMeetOverviewConceptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41EA66FBF90E7C869C23B14C /* MacMeetOverviewConceptView.swift */; };
 		EA5E724579022F5894D30BCE /* MacAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = C848990D583124075A5332A9 /* MacAppState.swift */; };
 		EA9F7CA6176BED311E8CE740 /* LiveKitWebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 5C23684ECD3C73D525192988 /* LiveKitWebRTC */; };
+		EAC6C9CE9680EEFEB6FDE9FC /* LikemindedChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93EF2FC7EFAF501203DADF49 /* LikemindedChrome.swift */; };
 		EC2377C78BA3D60350D3ABAF /* AuthBrandMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 740CEE630B4E824C07E91448 /* AuthBrandMark.swift */; };
 		F5B8DF9B8360B797123A8F3F /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99419D847C29F69421A296E7 /* Models.swift */; };
 		F6EEC99F91A90AFC9A479BC1 /* LikemindedTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 470860CA8CF77E0066ADA271 /* LikemindedTypography.swift */; };
@@ -122,6 +132,7 @@
 		704749A39D4B879E03561B1B /* LikemindedApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedApp.swift; sourceTree = "<group>"; };
 		70685EA3FAE20FBC4827812B /* RealtimeVoiceClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtimeVoiceClient.swift; sourceTree = "<group>"; };
 		71F1782CC0FAAD3C06C76E5C /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		73038FE1BCB910ED4D60B3A5 /* LikemindedMacMotionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LikemindedMacMotionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		740CEE630B4E824C07E91448 /* AuthBrandMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthBrandMark.swift; sourceTree = "<group>"; };
 		75383C5F7FE5874C6F987690 /* SoulmateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoulmateView.swift; sourceTree = "<group>"; };
 		75C0F95C041A6C7D0D328202 /* ProfilePrototypeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePrototypeView.swift; sourceTree = "<group>"; };
@@ -131,6 +142,8 @@
 		83237B0C66BA3537CAB89B87 /* PrototypeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrototypeComponents.swift; sourceTree = "<group>"; };
 		85F92FDA4C0807BAC3C64DDC /* SocialAuthButtonsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialAuthButtonsView.swift; sourceTree = "<group>"; };
 		8C8C121E18E6BF523CE92D82 /* PrototypeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrototypeModels.swift; sourceTree = "<group>"; };
+		91283418B2AF65176447FE45 /* LikemindedMotionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedMotionTests.swift; sourceTree = "<group>"; };
+		93EF2FC7EFAF501203DADF49 /* LikemindedChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedChrome.swift; sourceTree = "<group>"; };
 		99419D847C29F69421A296E7 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		9D7107FDFB96FB4B6E50291C /* MeetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetView.swift; sourceTree = "<group>"; };
 		A06162A83CAB5C8246F34918 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -141,15 +154,19 @@
 		C716780C8187703C6E293080 /* PrototypeData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrototypeData.swift; sourceTree = "<group>"; };
 		C848990D583124075A5332A9 /* MacAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacAppState.swift; sourceTree = "<group>"; };
 		C8EEC5ED76303942DDB78154 /* MacCirclesRoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacCirclesRoomView.swift; sourceTree = "<group>"; };
+		C9E2690441FA899C7B9E6DC0 /* LikemindedHorizon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedHorizon.swift; sourceTree = "<group>"; };
 		CDF2490A9727FEEB417EED9F /* AuthSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSessionStore.swift; sourceTree = "<group>"; };
 		CE323EA9FB8B001BE3FD724E /* WalletSignInSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletSignInSupport.swift; sourceTree = "<group>"; };
 		CF864D6E37CD7289F92855DF /* CommunitiesPrototypeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitiesPrototypeView.swift; sourceTree = "<group>"; };
+		D6D2D92125E54B00E7C77DD5 /* LikemindedMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedMotion.swift; sourceTree = "<group>"; };
 		D7FCE7C689C2FF701CCB18EB /* AppleSignInSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInSupport.swift; sourceTree = "<group>"; };
+		D8A74D0F5D1AC35C1071EEFF /* LikemindedMotionTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LikemindedMotionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9A1D4DCB5670993BB1EAD98 /* LikemindedAuthTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LikemindedAuthTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E11E3DAEAEA4F6D6B35D2D32 /* SettingsPrototypeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPrototypeView.swift; sourceTree = "<group>"; };
 		E35A6097677BF379E314306E /* MacDesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDesignSystem.swift; sourceTree = "<group>"; };
 		E4A27335D18C85FF61CE549E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		EBE27F2E2DF0BD86E2ED6C93 /* AuthAppleSignInButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthAppleSignInButton.swift; sourceTree = "<group>"; };
+		F3724FCA8609F3AE2FFFED92 /* LikemindedMacMotionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedMacMotionTests.swift; sourceTree = "<group>"; };
 		F56463ED6F545F2B4520D83D /* LikemindedPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedPalette.swift; sourceTree = "<group>"; };
 		F693CC73A97F4BA64FD34B2D /* MacScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacScreens.swift; sourceTree = "<group>"; };
 		F791B5632F548A1E7DE5A6BD /* LikemindedAnalyticsTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LikemindedAnalyticsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -207,7 +224,10 @@
 				814F0CD652DC8A2F1DB1E0CB /* ConvergenceField.metal */,
 				11A85D2585524F7C7F3B95F6 /* ConvergenceFieldView.swift */,
 				7B055E6A70526D0FD3D6B7C5 /* GoogleSignInSupport.swift */,
+				93EF2FC7EFAF501203DADF49 /* LikemindedChrome.swift */,
 				A520F954FE6986FB07C5038A /* LikemindedDesignSystem.swift */,
+				C9E2690441FA899C7B9E6DC0 /* LikemindedHorizon.swift */,
+				D6D2D92125E54B00E7C77DD5 /* LikemindedMotion.swift */,
 				F56463ED6F545F2B4520D83D /* LikemindedPalette.swift */,
 				63D2CC8991B9726CA6E09FED /* LikemindedPrivacyPolicy.swift */,
 				470860CA8CF77E0066ADA271 /* LikemindedTypography.swift */,
@@ -255,6 +275,8 @@
 				D9A1D4DCB5670993BB1EAD98 /* LikemindedAuthTests.xctest */,
 				12C36748D06319EACF593DE7 /* LikemindedMac.app */,
 				02F088F2CFFD848E58445F7E /* LikemindedMacAuthTests.xctest */,
+				73038FE1BCB910ED4D60B3A5 /* LikemindedMacMotionTests.xctest */,
+				D8A74D0F5D1AC35C1071EEFF /* LikemindedMotionTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -342,8 +364,18 @@
 			children = (
 				60A0489511699A32A9308E74 /* LikemindedAnalyticsTests */,
 				E6BA398A50E016B2BB75204F /* LikemindedAuthTests */,
+				C4AEC138A65C23355A67E625 /* LikemindedMacMotionTests */,
+				EF35354E22530B109D7410B7 /* LikemindedMotionTests */,
 			);
 			path = Tests;
+			sourceTree = "<group>";
+		};
+		C4AEC138A65C23355A67E625 /* LikemindedMacMotionTests */ = {
+			isa = PBXGroup;
+			children = (
+				F3724FCA8609F3AE2FFFED92 /* LikemindedMacMotionTests.swift */,
+			);
+			path = LikemindedMacMotionTests;
 			sourceTree = "<group>";
 		};
 		E6BA398A50E016B2BB75204F /* LikemindedAuthTests */ = {
@@ -360,6 +392,14 @@
 				296DEAB93269CB0949442024 /* DoodleArt.swift */,
 			);
 			path = DoodleArt;
+			sourceTree = "<group>";
+		};
+		EF35354E22530B109D7410B7 /* LikemindedMotionTests */ = {
+			isa = PBXGroup;
+			children = (
+				91283418B2AF65176447FE45 /* LikemindedMotionTests.swift */,
+			);
+			path = LikemindedMotionTests;
 			sourceTree = "<group>";
 		};
 		F36F7D893B50517CB495A8F7 /* Views */ = {
@@ -424,6 +464,23 @@
 			productReference = 12C36748D06319EACF593DE7 /* LikemindedMac.app */;
 			productType = "com.apple.product-type.application";
 		};
+		2C5982D6F3291A187370B5F7 /* LikemindedMotionTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 90E5BF78AF8CCC1CF66A23FE /* Build configuration list for PBXNativeTarget "LikemindedMotionTests" */;
+			buildPhases = (
+				0D3BF8B5F4416F34016BACA0 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LikemindedMotionTests;
+			packageProductDependencies = (
+			);
+			productName = LikemindedMotionTests;
+			productReference = D8A74D0F5D1AC35C1071EEFF /* LikemindedMotionTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		60C3BC3F8FC273C2BD4D12EB /* LikemindedAnalyticsTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = DD849A162F21DF14A7289AE7 /* Build configuration list for PBXNativeTarget "LikemindedAnalyticsTests" */;
@@ -466,6 +523,23 @@
 			productReference = 583CD7AF0A74916366CBF8AF /* Likeminded.app */;
 			productType = "com.apple.product-type.application";
 		};
+		AC883E858886EFE4971E2F2C /* LikemindedMacMotionTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EBEA3F01382F6F241A967B9D /* Build configuration list for PBXNativeTarget "LikemindedMacMotionTests" */;
+			buildPhases = (
+				298A24DAB2B66B9EFB7FC9E5 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LikemindedMacMotionTests;
+			packageProductDependencies = (
+			);
+			productName = LikemindedMacMotionTests;
+			productReference = 73038FE1BCB910ED4D60B3A5 /* LikemindedMacMotionTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		EEC9848061793547C2E1F719 /* LikemindedAuthTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A32DC26B0CD1774BA00A2D63 /* Build configuration list for PBXNativeTarget "LikemindedAuthTests" */;
@@ -499,12 +573,18 @@
 						DevelopmentTeam = 9UPQL479Z5;
 						ProvisioningStyle = Automatic;
 					};
+					2C5982D6F3291A187370B5F7 = {
+						DevelopmentTeam = 9UPQL479Z5;
+					};
 					60C3BC3F8FC273C2BD4D12EB = {
 						DevelopmentTeam = 9UPQL479Z5;
 					};
 					7EDE60F74566683E3AA458E5 = {
 						DevelopmentTeam = 9UPQL479Z5;
 						ProvisioningStyle = Automatic;
+					};
+					AC883E858886EFE4971E2F2C = {
+						DevelopmentTeam = 9UPQL479Z5;
 					};
 					EEC9848061793547C2E1F719 = {
 						DevelopmentTeam = 9UPQL479Z5;
@@ -536,6 +616,8 @@
 				60C3BC3F8FC273C2BD4D12EB /* LikemindedAnalyticsTests */,
 				EEC9848061793547C2E1F719 /* LikemindedAuthTests */,
 				1EA0BCE7584580C4C48458DD /* LikemindedMacAuthTests */,
+				2C5982D6F3291A187370B5F7 /* LikemindedMotionTests */,
+				AC883E858886EFE4971E2F2C /* LikemindedMacMotionTests */,
 			);
 		};
 /* End PBXProject section */
@@ -562,12 +644,30 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0D3BF8B5F4416F34016BACA0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1663CE337844845B7CFC7F8A /* LikemindedMotion.swift in Sources */,
+				73AF7E51E0B8787D9C519487 /* LikemindedMotionTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		118C40D071820070C2F5A1A8 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				967E2C2CC13BBE3AD485EEAA /* LikemindedAnalytics.swift in Sources */,
 				098BC4D461B346FA532F7E46 /* LikemindedAnalyticsTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		298A24DAB2B66B9EFB7FC9E5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9F6E9E57C812DEAE5635FECC /* LikemindedMacMotionTests.swift in Sources */,
+				8481447E0ACEE01B74998218 /* LikemindedMotion.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -601,7 +701,10 @@
 				9991EE71916006E89457B6E5 /* LikemindedAPIClient.swift in Sources */,
 				426F77D11B6EBD12C2E390EA /* LikemindedAnalytics.swift in Sources */,
 				638037123B69B011D78BF5A7 /* LikemindedApp.swift in Sources */,
+				9C0A3750559BADF84EB6E022 /* LikemindedChrome.swift in Sources */,
 				A63BF1AE91583AD2536D5ED4 /* LikemindedDesignSystem.swift in Sources */,
+				05B001C646AA1B3F804CFD10 /* LikemindedHorizon.swift in Sources */,
+				A743E062F42235032DA0D755 /* LikemindedMotion.swift in Sources */,
 				4342213A875947EF9B60ADE4 /* LikemindedPalette.swift in Sources */,
 				C0779A3AF07F111E9FD05005 /* LikemindedPrivacyPolicy.swift in Sources */,
 				F6EEC99F91A90AFC9A479BC1 /* LikemindedTypography.swift in Sources */,
@@ -639,8 +742,11 @@
 				6817D124A01EACB3443E418A /* GoogleSignInSupport.swift in Sources */,
 				132444A82981B36C69EF5C56 /* LikemindedAPIClient.swift in Sources */,
 				95C72ECB30C332793A90844C /* LikemindedAnalytics.swift in Sources */,
+				EAC6C9CE9680EEFEB6FDE9FC /* LikemindedChrome.swift in Sources */,
 				700ECB6154F67EA380B9D2B2 /* LikemindedDesignSystem.swift in Sources */,
+				CBB44FD2F582DB4625E6A017 /* LikemindedHorizon.swift in Sources */,
 				00C5C47C4D3A69486DC493D3 /* LikemindedMacApp.swift in Sources */,
+				3E581949ECCE4CB4D75E20CB /* LikemindedMotion.swift in Sources */,
 				7F7B71740885079BE3E64889 /* LikemindedPalette.swift in Sources */,
 				CFE0601D6BF86208DE3761F3 /* LikemindedPrivacyPolicy.swift in Sources */,
 				A9F9A505915F176ADA1F3122 /* LikemindedTypography.swift in Sources */,
@@ -731,6 +837,24 @@
 			};
 			name = Release;
 		};
+		2CAD17B896133547C3130EA5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gurusharan.likeminded.mac-motion-tests";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
 		43B7EDE64D4613404667633E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -748,6 +872,24 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
+		};
+		470E77556B01A8A9F2F7EC0B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gurusharan.likeminded.mac-motion-tests";
+				SDKROOT = macosx;
+			};
+			name = Debug;
 		};
 		62A7F83C11492DCECC0623EF /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -837,6 +979,24 @@
 			};
 			name = Debug;
 		};
+		9608C1FBF96FD8C8FBB949AE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gurusharan.likeminded.motion-tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		96514F74C4F53C4E422C114D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -891,6 +1051,24 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
+		};
+		C21DAAE5CD8AFE94596B1647 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gurusharan.likeminded.motion-tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 		C5BC40B70FB6ABBFD54E1117 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -1077,6 +1255,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		90E5BF78AF8CCC1CF66A23FE /* Build configuration list for PBXNativeTarget "LikemindedMotionTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9608C1FBF96FD8C8FBB949AE /* Debug */,
+				C21DAAE5CD8AFE94596B1647 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		A32DC26B0CD1774BA00A2D63 /* Build configuration list for PBXNativeTarget "LikemindedAuthTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -1100,6 +1287,15 @@
 			buildConfigurations = (
 				C5BC40B70FB6ABBFD54E1117 /* Debug */,
 				6CDF0FBB57640250D596D476 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EBEA3F01382F6F241A967B9D /* Build configuration list for PBXNativeTarget "LikemindedMacMotionTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				470E77556B01A8A9F2F7EC0B /* Debug */,
+				2CAD17B896133547C3130EA5 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

@@ -106,6 +106,8 @@ struct SoulmatePrototypeView: View {
     @State private var showValidationConversations = false
     @State private var featuredMatchDetail: SoulmateMatchDetail?
     @State private var deferredMatchId: String?
+    @Namespace private var soulmateZoom
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -127,6 +129,10 @@ struct SoulmatePrototypeView: View {
                             .font(PrototypeTypography.metadata)
                     } else if appState.soulmateMatches.isEmpty {
                         SoulmateHeroCard()
+                        LMEditorialEmptyState(
+                            title: "Matches are mutual.",
+                            message: "Your choices stay private until you both choose each other."
+                        )
                     } else if let featured = appState.soulmateMatches.first {
                         if deferredMatchId == featured.matchId {
                             deferredIntroduction(featured)
@@ -142,10 +148,12 @@ struct SoulmatePrototypeView: View {
                                 ForEach(appState.soulmateMatches.dropFirst()) { match in
                                     NavigationLink {
                                         SoulmateMatchDetailView(match: match)
+                                            .modifier(LMSoulmateZoomModifier(id: match.matchId, namespace: soulmateZoom, reduceMotion: reduceMotion))
                                     } label: {
                                         SoulmateMatchRow(match: match)
                                     }
                                     .buttonStyle(.plain)
+                                    .matchedTransitionSource(id: match.matchId, in: soulmateZoom)
                                 }
                             }
                         }
@@ -191,6 +199,7 @@ struct SoulmatePrototypeView: View {
             }
             .navigationDestination(item: $validationMatchDetail) { match in
                 SoulmateMatchDetailView(match: match)
+                    .modifier(LMSoulmateZoomModifier(id: match.matchId, namespace: soulmateZoom, reduceMotion: reduceMotion))
             }
             .navigationDestination(item: $validationChatMatch) { match in
                 ChatView(match: match)
@@ -202,6 +211,11 @@ struct SoulmatePrototypeView: View {
                 SoulmateSelectionDialog()
                     .environmentObject(appState)
                     .presentationDetents([.medium, .large])
+            }
+            .overlay(alignment: .bottom) {
+                if appState.soulmateEnabled && appState.soulmateMatches.isEmpty && !appState.isLoadingSoulmate {
+                    LMHorizonBottomOverlay(bottomClearance: 88)
+                }
             }
         }
     }
@@ -216,9 +230,11 @@ struct SoulmatePrototypeView: View {
                 .foregroundStyle(LMColor.accent)
                 .textCase(.uppercase)
 
-            HStack(spacing: 14) {
-                LMMonogramAvatar(name: match.name, size: 56)
-                VStack(alignment: .leading, spacing: 4) {
+            LMMutualReveal(
+                selfName: appState.basicInfo?.name ?? "You",
+                matchName: match.name
+            ) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text(match.name)
                         .font(LMType.screenTitle)
                         .tracking(LMType.screenTitleTracking)
@@ -247,6 +263,7 @@ struct SoulmatePrototypeView: View {
 
             NavigationLink {
                 SoulmateMatchDetailView(match: match)
+                    .modifier(LMSoulmateZoomModifier(id: match.matchId, namespace: soulmateZoom, reduceMotion: reduceMotion))
             } label: {
                 Text("View introduction")
                     .font(LMType.button)
@@ -254,22 +271,25 @@ struct SoulmatePrototypeView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.plain)
+            .matchedTransitionSource(id: match.matchId, in: soulmateZoom)
 
-            LMPairedActionRow {
-                NavigationLink {
-                    ChatView(match: match)
-                } label: {
-                    LMPairedSecondaryLabel(title: "Message", systemImage: "bubble.left")
+            LMDelayedReveal {
+                LMPairedActionRow {
+                    NavigationLink {
+                        ChatView(match: match)
+                    } label: {
+                        LMPairedSecondaryLabel(title: "Message", systemImage: "bubble.left")
+                    }
+                    .buttonStyle(.plain)
+                } trailing: {
+                    Button { deferredMatchId = match.matchId } label: {
+                        LMPairedSecondaryLabel(title: "Save", systemImage: "bookmark")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Save")
+                    .accessibilityHint("Keeps this introduction available here for later")
+                    .accessibilityIdentifier("soulmate-defer-introduction")
                 }
-                .buttonStyle(.plain)
-            } trailing: {
-                Button { deferredMatchId = match.matchId } label: {
-                    LMPairedSecondaryLabel(title: "Save", systemImage: "bookmark")
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Save")
-                .accessibilityHint("Keeps this introduction available here for later")
-                .accessibilityIdentifier("soulmate-defer-introduction")
             }
 
             Label("Private until the choice was mutual.", systemImage: "lock")
@@ -487,6 +507,22 @@ private enum SoulmateMeetingCopy {
     }
 }
 
+private struct LMSoulmateZoomModifier<ID: Hashable>: ViewModifier {
+    let id: ID
+    let namespace: Namespace.ID
+    let reduceMotion: Bool
+
+    func body(content: Content) -> some View {
+        if reduceMotion {
+            content
+        } else if #available(iOS 18.0, *) {
+            content.navigationTransition(.zoom(sourceID: id, in: namespace))
+        } else {
+            content
+        }
+    }
+}
+
 struct SoulmateMatchDetailView: View {
     @EnvironmentObject private var appState: PrototypeAppState
     let match: SoulmateMatch
@@ -691,9 +727,10 @@ struct ConversationListView: View {
             .accessibilityLabel("Search messages")
 
             if matches.isEmpty {
-                Text("No conversations yet. Mutual matches appear here after meetups.")
-                    .font(LMType.body)
-                    .foregroundStyle(LMColor.inkSecondary)
+                LMEditorialEmptyState(
+                    title: "No conversations yet.",
+                    message: "Mutual matches appear here after meetups."
+                )
             } else if matches.count < 3 {
                 Text("Mutual matches appear here after meetups.")
                     .font(LMType.secondary)
@@ -716,6 +753,8 @@ struct ConversationListView: View {
                         .accessibilityLabel("Open conversation with \(ChatDisplayNames.displayName(match.name))")
                     }
                 }
+            } else {
+                LMHorizonEtching(viewportHeight: 780)
             }
         }
         .task {
@@ -817,10 +856,12 @@ struct ChatView: View {
 
                     ForEach(messages) { message in
                         MessageBubble(message: message, isOutgoing: isOutgoing(message))
+                            .transition(.opacity)
                     }
                 }
                 .padding(20)
                 .padding(.bottom, 12)
+                .animation(LMMotion.chatInsert, value: messages.count)
             }
             .defaultScrollAnchor(.bottom)
             .background(PrototypePalette.background)

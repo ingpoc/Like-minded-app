@@ -51,6 +51,17 @@
                ReferencedContainer = "container:Likeminded.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "AC883E858886EFE4971E2F2C"
+               BuildableName = "LikemindedMacMotionTests.xctest"
+               BlueprintName = "LikemindedMacMotionTests"
+               ReferencedContainer = "container:Likeminded.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

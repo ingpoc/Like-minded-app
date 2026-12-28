@@ -88,6 +88,7 @@ struct VoiceProfileView: View {
             .sheet(isPresented: $showingVoiceSession) {
                 VoiceProfileSessionSheet()
                     .environmentObject(appState)
+                    .presentationDetents([.large])
             }
             .task {
                 if appState.isSignedIn {
@@ -600,7 +601,9 @@ private struct VoiceProfileSessionSheet: View {
 
                     LMVoiceOrb(
                         size: 120,
-                        isRecording: appState.isVoiceStreaming || appState.realtimeStatus == RealtimeVoicePhase.streaming.rawValue
+                        isRecording: appState.isVoiceStreaming || appState.realtimeStatus == RealtimeVoicePhase.streaming.rawValue,
+                        audioLevel: appState.realtimeInputLevel,
+                        showsWaveform: true
                     )
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("Voice orb")
@@ -693,6 +696,8 @@ private struct VoiceProfileSessionSheet: View {
                         }
                         .buttonStyle(LMPrimaryButtonStyle())
                         .accessibilityLabel(appState.isVoiceStreaming ? "Finish and save" : "Start speaking")
+                        .sensoryFeedback(.impact(flexibility: .soft), trigger: appState.isVoiceStreaming)
+                        .sensoryFeedback(.success, trigger: appState.didPersistVoiceProfile)
                     }
 
                     if appState.didPersistVoiceProfile {

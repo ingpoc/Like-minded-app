@@ -38,6 +38,7 @@ final class PrototypeAppState: ObservableObject {
     @Published var reflectionDraft = PrototypeAppState.defaultReflectionAnswers.joined(separator: "\n")
     @Published var realtimeSession: RealtimeSessionEnvelope?
     @Published var realtimeStatus = "Ready"
+    @Published var realtimeInputLevel = 0.0
     @Published var realtimeError: String?
     @Published var isStartingVoice = false
     @Published var capturedVoiceSignals: [String] = []
@@ -497,7 +498,12 @@ final class PrototypeAppState: ObservableObject {
                 sdpOffer: "",
                 model: session.model,
                 voice: session.voice,
-                ephemeralKey: ephemeralKey
+                ephemeralKey: ephemeralKey,
+                onAudioLevel: { [weak self] level in
+                    Task { @MainActor in
+                        self?.realtimeInputLevel = level
+                    }
+                }
             ) { [weak self] update in
                 self?.applyVoiceUpdate(update)
             }
@@ -526,6 +532,7 @@ final class PrototypeAppState: ObservableObject {
         voiceClientStorage?.disconnect()
         realtimeSession = nil
         realtimeStatus = RealtimeVoicePhase.idle.rawValue
+        realtimeInputLevel = 0
         realtimeError = nil
         realtimeTranscript = ""
         capturedVoiceSignals = []

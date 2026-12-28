@@ -36,6 +36,8 @@ struct MeetView: View {
     @State private var showingNotifications = false
     @State private var showVideoCall = false
     @State private var navigationPath = NavigationPath()
+    @Namespace private var meetZoom
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack(path: $navigationPath) {
@@ -44,6 +46,12 @@ struct MeetView: View {
                     MeetHeroJoinCard(meeting: heroMeeting)
                 } else if !appState.isLoadingMeetings {
                     MeetEmptyHeroCard()
+                    if appState.pastMeetings.isEmpty {
+                        LMEditorialEmptyState(
+                            title: "The table is still being set.",
+                            message: "RSVP for this weekend and your first room will appear here."
+                        )
+                    }
                 }
 
                 RSVPCard(rsvps: appState.meetingRsvps) { kind, available in
@@ -74,6 +82,7 @@ struct MeetView: View {
                                     PastMeetRow(meeting: meeting)
                                 }
                                 .buttonStyle(.plain)
+                                .matchedTransitionSource(id: meeting.id, in: meetZoom)
                             }
                         }
                     }
@@ -87,6 +96,7 @@ struct MeetView: View {
                 }
                 .environmentObject(appState)
                 .accessibilityIdentifier("past-meet-detail")
+                .modifier(LMZoomNavigationModifier(id: meeting.id, namespace: meetZoom, reduceMotion: reduceMotion))
             }
             .navigationDestination(for: MeetRoute.self) { route in
                 switch route {
@@ -102,6 +112,12 @@ struct MeetView: View {
             .sheet(isPresented: $showingNotifications) {
                 NotificationsView()
                     .environmentObject(appState)
+                    .presentationDetents([.medium, .large])
+            }
+            .overlay(alignment: .bottom) {
+                if appState.upcomingMeetings.isEmpty && appState.pastMeetings.isEmpty && !appState.isLoadingMeetings {
+                    LMHorizonBottomOverlay(bottomClearance: 88)
+                }
             }
             .task {
                 await appState.fetchMeetings()
@@ -222,6 +238,7 @@ private struct MeetEmptyHeroCard: View {
 private struct MeetHeroJoinCard: View {
     let meeting: Meeting
     @State private var isReserved = false
+    @Namespace private var rsvpNamespace
 
     private var canJoin: Bool {
         if MeetValidationFlags.allowsEarlyJoin { return true }
@@ -278,9 +295,15 @@ private struct MeetHeroJoinCard: View {
 
             HStack(spacing: 10) {
                 LMAttendeeStack(names: attendeeNames, extraCount: max(0, meeting.groupSize - 5))
-                Text("\(meeting.groupSize) going")
+                if isReserved {
+                    LMMonogramAvatar(name: "You", size: 28)
+                        .matchedGeometryEffect(id: "rsvp-self", in: rsvpNamespace)
+                        .transition(.opacity)
+                }
+                Text("\(meeting.groupSize + (isReserved ? 1 : 0)) going")
                     .font(LMType.label)
                     .foregroundStyle(LMColor.inkSecondary)
+                    .contentTransition(.numericText())
             }
 
             if canJoin {
@@ -294,10 +317,16 @@ private struct MeetHeroJoinCard: View {
                 .accessibilityLabel("Join video call")
             } else {
                 Button {
-                    isReserved = true
+                    withAnimation(LMMotion.snappy) {
+                        isReserved = true
+                    }
                 } label: {
-                    Text(isReserved ? "You're in" : "I'm in")
-                        .frame(maxWidth: .infinity)
+                    HStack(spacing: 8) {
+                        Image(systemName: isReserved ? "checkmark.circle.fill" : "hand.raised")
+                            .symbolEffect(.bounce.up, value: isReserved)
+                        Text(isReserved ? "You're in" : "I'm in")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(LMPrimaryButtonStyle())
                 .accessibilityLabel(isReserved ? "You're in" : "I'm in")
@@ -602,6 +631,7 @@ struct PastMeetDetailView: View {
         .navigationTitle("Recap")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaPadding(.bottom, 28)
+        .padding(.bottom, 140)
         // Reserve explicit space for the custom action-backed control instead of overlaying content.
         .toolbar(.hidden, for: .navigationBar)
         .prototypeBackNavigation(label: "Back to meet") {
@@ -612,6 +642,9 @@ struct PastMeetDetailView: View {
             dismiss()
         }
         .likemindedTabBarHidden()
+        .overlay(alignment: .bottom) {
+            LMHorizonBottomOverlay()
+        }
         .sheet(isPresented: $showingSoulmateSelection) {
             SoulmateSelectionDialog(meetingId: meeting.id)
                 .environmentObject(appState)
@@ -768,7 +801,8 @@ struct GroupVideoCallView: View {
                             name: "You",
                             index: 0,
                             videoTrack: liveKitSession.localVideoTrack,
-                            isMuted: liveKitSession.isMuted
+                            isMuted: liveKitSession.isMuted,
+                            isActiveSpeaker: liveKitSession.localIsSpeaking
                         )
                         ForEach(Array(liveKitSession.remoteParticipants.enumerated()), id: \.element.id) { index, participant in
                             VideoTile(
@@ -776,7 +810,8 @@ struct GroupVideoCallView: View {
                                 index: index + 1,
                                 isHost: participant.displayName == meeting.hostName,
                                 videoTrack: participant.videoTrack,
-                                isMuted: participant.isMuted
+                                isMuted: participant.isMuted,
+                                isActiveSpeaker: participant.isSpeaking
                             )
                         }
                     } else {
@@ -883,8 +918,7 @@ struct GroupVideoCallView: View {
             }
             .padding(.horizontal, 28)
             .padding(.vertical, 16)
-            .background(.regularMaterial.opacity(0.78))
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .lmFloatingGlass(in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .padding(.bottom, 22)
         }
         .background(LMColor.callCanvas.ignoresSafeArea())
@@ -950,6 +984,7 @@ private struct VideoTile: View {
     var monogramName: String? = nil
     var videoTrack: VideoTrack? = nil
     var isMuted = false
+    var isActiveSpeaker = false
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -1010,7 +1045,28 @@ private struct VideoTile: View {
                 .padding(8)
             }
         }
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(isActiveSpeaker ? LMColor.accent : Color.clear, lineWidth: 1.5)
+        )
         .accessibilityLabel("\(name) video tile")
+        .accessibilityValue(isActiveSpeaker ? "Speaking" : "Silent")
+    }
+}
+
+private struct LMZoomNavigationModifier<ID: Hashable>: ViewModifier {
+    let id: ID
+    let namespace: Namespace.ID
+    let reduceMotion: Bool
+
+    func body(content: Content) -> some View {
+        if reduceMotion {
+            content
+        } else if #available(iOS 18.0, *) {
+            content.navigationTransition(.zoom(sourceID: id, in: namespace))
+        } else {
+            content
+        }
     }
 }
 

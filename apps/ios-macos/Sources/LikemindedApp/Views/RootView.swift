@@ -83,15 +83,14 @@ struct RootView: View {
                                 .padding(.horizontal, 4)
                                 .padding(.top, 8)
                                 .padding(.bottom, 10)
-                                .background(.ultraThinMaterial)
-                                .animation(reduceMotion ? nil : .interactive, value: appState.soulmateEnabled)
+                                .animation(LMMotion.animation(.smooth, reduceMotion: reduceMotion), value: appState.soulmateEnabled)
                             }
                         }
                         .onPreferenceChange(LikemindedTabBarHiddenPreferenceKey.self) { tabBarHidden = $0 }
                 }
                 .background(PrototypePalette.background.ignoresSafeArea())
                 .onChange(of: appState.soulmateEnabled) { _, enabled in
-                    withAnimation(reduceMotion ? nil : .interactive) {
+                    withAnimation(LMMotion.animation(.smooth, reduceMotion: reduceMotion)) {
                         if !enabled && selection == .soulmate && !RootView.shouldKeepSoulmateTabForValidation() {
                             selection = .meet
                         }
@@ -118,13 +117,13 @@ struct RootView: View {
                     }
                     #endif
                     guard needsReinterview, !oldValue else { return }
-                    withAnimation(reduceMotion ? nil : .interactive) {
+                    withAnimation(LMMotion.animation(.smooth, reduceMotion: reduceMotion)) {
                         selection = .profile
                     }
                 }
                 .onChange(of: appState.requestedTab) { _, tab in
                     guard let tab else { return }
-                    withAnimation(reduceMotion ? nil : .interactive) {
+                    withAnimation(LMMotion.animation(.smooth, reduceMotion: reduceMotion)) {
                         selection = tab
                     }
                     appState.requestedTab = nil

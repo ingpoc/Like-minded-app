@@ -302,9 +302,8 @@ struct MacPanel<Content: View>: View {
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         if dark {
             shape.fill(MacPalette.coverForest)
-        } else if glass {
-            shape.fill(.ultraThinMaterial)
         } else {
+            // Content cards stay warm paper. Glass is reserved for sidebar/toolbar chrome.
             shape.fill(MacPalette.surface)
         }
     }
@@ -829,4 +828,27 @@ extension Notification.Name {
     static let macPrototypeSelectCommunities = Notification.Name("macPrototypeSelectCommunities")
     static let macPrototypeSelectSoulmate = Notification.Name("macPrototypeSelectSoulmate")
     static let macPrototypeSelectProfile = Notification.Name("macPrototypeSelectProfile")
+    static let macPrototypeSelectSettings = Notification.Name("macPrototypeSelectSettings")
+    static let macPrototypeFocusSearch = Notification.Name("macPrototypeFocusSearch")
+}
+
+private struct MacDetailCrossfadeModifier<ID: Hashable>: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let id: ID
+
+    func body(content: Content) -> some View {
+        content
+            .id(id)
+            .transition(.opacity)
+            .animation(
+                reduceMotion ? LMMotion.reduceMotionCrossfade : LMMotion.macDetailCrossfade,
+                value: id
+            )
+    }
+}
+
+extension View {
+    func macDetailCrossfade<ID: Hashable>(id: ID) -> some View {
+        modifier(MacDetailCrossfadeModifier(id: id))
+    }
 }

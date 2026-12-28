@@ -1,13 +1,8 @@
 import SwiftUI
 
-extension Animation {
-    static let interactive = Animation.spring(response: 0.38, dampingFraction: 0.82)
-    static let celebratory = Animation.spring(response: 0.50, dampingFraction: 0.70)
-    static let snappy = Animation.spring(response: 0.30, dampingFraction: 0.85)
-}
-
 struct CustomTabBar: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var tabPill
     let tabs: [AppTab]
     @Binding var selection: AppTab
 
@@ -20,14 +15,15 @@ struct CustomTabBar: View {
             Spacer(minLength: 0)
         }
         .padding(4)
-        .background(.regularMaterial, in: Capsule())
+        .lmFloatingGlass(in: Capsule())
         .overlay(Capsule().stroke(PrototypePalette.rule, lineWidth: 1))
         .shadow(color: PrototypePalette.ink.opacity(0.10), radius: 24, y: 10)
+        .sensoryFeedback(.selection, trigger: selection)
     }
 
     private func tabButton(_ tab: AppTab) -> some View {
         Button {
-            withAnimation(reduceMotion ? nil : .snappy) {
+            withAnimation(LMMotion.animation(.snappy, reduceMotion: reduceMotion)) {
                 selection = tab
             }
         } label: {
@@ -58,7 +54,13 @@ struct CustomTabBar: View {
         .foregroundStyle(isSelected ? PrototypePalette.accent : PrototypePalette.subink)
         .padding(.horizontal, 6)
         .frame(minHeight: 48)
-        .background(isSelected ? PrototypePalette.accentSoft.opacity(0.70) : .clear, in: Capsule())
+        .background {
+            if isSelected {
+                Capsule()
+                    .fill(PrototypePalette.accentSoft.opacity(0.70))
+                    .matchedGeometryEffect(id: "tab-pill", in: tabPill)
+            }
+        }
         .contentShape(Capsule())
     }
 }

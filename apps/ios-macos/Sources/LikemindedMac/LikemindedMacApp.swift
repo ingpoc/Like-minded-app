@@ -112,6 +112,16 @@ struct LikemindedMacApp: App {
                     NotificationCenter.default.post(name: .macPrototypeSelectProfile, object: nil)
                 }
                 .keyboardShortcut("5", modifiers: .command)
+
+                Button("Settings") {
+                    NotificationCenter.default.post(name: .macPrototypeSelectSettings, object: nil)
+                }
+                .keyboardShortcut("6", modifiers: .command)
+
+                Button("Search") {
+                    NotificationCenter.default.post(name: .macPrototypeFocusSearch, object: nil)
+                }
+                .keyboardShortcut("k", modifiers: .command)
             }
         }
     }

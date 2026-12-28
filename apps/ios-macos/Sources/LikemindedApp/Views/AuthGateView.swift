@@ -67,12 +67,15 @@ struct AuthGateView: View {
             }
             .padding(.horizontal, 24)
             .padding(.top, 12)
-            .padding(.bottom, 8)
+            .padding(.bottom, 148)
             .frame(maxWidth: .infinity)
         }
         .background {
             LMColor.canvas
                 .ignoresSafeArea()
+        }
+        .overlay(alignment: .bottom) {
+            LMHorizonBottomOverlay()
         }
         .onAppear {
             LikemindedAnalytics.shared.track("Welcome Viewed")

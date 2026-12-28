@@ -116,6 +116,12 @@ struct MacRootView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .macDetailCrossfade(id: displayedScreen)
+                .overlay(alignment: .bottom) {
+                    if displayedScreen == .meetRecap {
+                        LMHorizonBottomOverlay()
+                    }
+                }
                 .overlay(alignment: .topLeading) {
                     if appState.isSignedIn,
                        displayedScreen != .welcome,
@@ -189,6 +195,12 @@ struct MacRootView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .macPrototypeSelectSoulmate)) { _ in
             selectedScreen = .soulmateDiscover
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .macPrototypeSelectSettings)) { _ in
+            selectedScreen = .settingsSoulmate
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .macPrototypeFocusSearch)) { _ in
+            selectedScreen = .messages
         }
         .onAppear {
             NSApplication.shared.setActivationPolicy(.regular)
@@ -334,7 +346,7 @@ struct MacLeftSidebar: View {
         }
         .frame(width: 220)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(LMColor.sidebarRail)
+        .lmSidebarGlass()
         .overlay(alignment: .trailing) {
             Rectangle()
                 .fill(LMColor.hairline)

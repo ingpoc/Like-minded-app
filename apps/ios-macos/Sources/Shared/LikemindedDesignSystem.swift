@@ -216,38 +216,55 @@ extension View {
 struct LMVoiceOrb: View {
     var size: CGFloat = 150
     var isRecording = false
+    var audioLevel: Double = 0
+    var showsWaveform = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var breathe = false
 
     var body: some View {
         let fill = isRecording ? LMColor.liveClay : LMColor.accent
-        ZStack {
-            Circle()
-                .stroke(LMColor.ochre.opacity(0.55), lineWidth: 2)
-                .frame(width: size + 28, height: size + 28)
-            Circle()
-                .stroke(fill.opacity(0.18), lineWidth: 10)
-                .frame(width: size + 14, height: size + 14)
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [
-                            fill.opacity(0.92),
-                            fill,
-                            LMColor.accentPressed
-                        ],
-                        center: .topLeading,
-                        startRadius: 8,
-                        endRadius: size * 0.72
+        let ringScale = isRecording
+            ? LMVoiceMotion.ringScale(level: audioLevel, reduceMotion: reduceMotion)
+            : (reduceMotion ? 1 : (breathe ? 1.04 : 1.0))
+        VStack(spacing: 12) {
+            ZStack {
+                if isRecording {
+                    Circle()
+                        .fill(LMColor.liveClay.opacity(0.22))
+                        .frame(width: size + 46, height: size + 46)
+                        .blur(radius: 16)
+                }
+                Circle()
+                    .stroke(isRecording ? LMColor.liveClay.opacity(0.70) : LMColor.ochre.opacity(0.55), lineWidth: 2)
+                    .frame(width: size + 28, height: size + 28)
+                Circle()
+                    .stroke(fill.opacity(0.18), lineWidth: 10)
+                    .frame(width: size + 14, height: size + 14)
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [
+                                fill.opacity(0.92),
+                                fill,
+                                LMColor.accentPressed
+                            ],
+                            center: .topLeading,
+                            startRadius: 8,
+                            endRadius: size * 0.72
+                        )
                     )
-                )
-                .frame(width: size, height: size)
+                    .frame(width: size, height: size)
+            }
+            .scaleEffect(ringScale)
+            .animation(
+                reduceMotion ? LMMotion.reduceMotionCrossfade : (isRecording ? LMMotion.snappy : .easeInOut(duration: 4).repeatForever(autoreverses: true)),
+                value: isRecording ? audioLevel : (breathe ? 1 : 0)
+            )
+            if showsWaveform {
+                LMVoiceWaveform(level: audioLevel, isActive: isRecording)
+                    .frame(width: size + 36)
+            }
         }
-        .scaleEffect(reduceMotion ? 1 : (breathe ? 1.04 : 1.0))
-        .animation(
-            reduceMotion ? nil : .easeInOut(duration: 4).repeatForever(autoreverses: true),
-            value: breathe
-        )
         .onAppear { breathe = true }
         .accessibilityHidden(true)
     }

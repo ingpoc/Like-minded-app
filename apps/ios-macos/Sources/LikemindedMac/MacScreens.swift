@@ -491,66 +491,68 @@ struct MacScreenView: View {
     // MARK: - 1. welcome
 
     private var welcome: some View {
-        MacScrollCanvas {
-            VStack(spacing: 22) {
-                Text("Likeminded")
-                    .font(LMType.sectionTitle)
-                    .foregroundStyle(LMColor.accent)
+        LMHorizonScaffold {
+            MacScrollCanvas {
+                VStack(spacing: 12) {
+                    Text("Likeminded")
+                        .font(LMType.sectionTitle)
+                        .foregroundStyle(LMColor.accent)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    LMVoiceOrb(size: 132)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("When you meet,\nit matters.")
+                            .font(LMType.display)
+                            .tracking(LMType.displayTracking)
+                            .lineSpacing(4)
+                            .foregroundStyle(LMColor.inkPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("Start with a two-minute voice profile. Just talk. Nothing is shared without your say.")
+                            .font(LMType.body)
+                            .lineSpacing(LMType.bodyLineSpacing)
+                            .foregroundStyle(LMColor.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                LMVoiceOrb(size: 150)
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("When you meet,\nit matters.")
-                        .font(LMType.display)
-                        .tracking(LMType.displayTracking)
-                        .lineSpacing(4)
-                        .foregroundStyle(LMColor.inkPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("Start with a two-minute voice profile. Just talk. Nothing is shared without your say.")
-                        .font(LMType.body)
-                        .lineSpacing(LMType.bodyLineSpacing)
-                        .foregroundStyle(LMColor.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                AuthAppleSignInButton(isAuthenticating: appState.isAuthenticating, isActiveProvider: appState.activeAuthProvider == "apple") {
-                    Task { await appState.signInWithApple(using: appleSignInController) }
-                }
+                    AuthAppleSignInButton(isAuthenticating: appState.isAuthenticating, isActiveProvider: appState.activeAuthProvider == "apple") {
+                        Task { await appState.signInWithApple(using: appleSignInController) }
+                    }
 
-                SocialAuthButtonsView(
-                    isAuthenticating: appState.isAuthenticating,
-                    activeAuthProvider: appState.activeAuthProvider,
-                    titleColor: LMColor.inkPrimary,
-                    borderColor: LMColor.hairline,
-                    onGoogleSignIn: { Task { await appState.signInWithGoogle() } },
-                    onMetaMaskSignIn: { Task { await appState.signInWithWallet(.metamask) } },
-                    onSolflareSignIn: { Task { await appState.signInWithWallet(.solflare) } }
-                )
-                if appState.isAuthenticating, appState.activeAuthProvider == "apple" {
-                    ProgressView("Signing in")
-                        .font(LMType.secondary)
-                        .foregroundStyle(LMColor.inkSecondary)
-                }
+                    SocialAuthButtonsView(
+                        isAuthenticating: appState.isAuthenticating,
+                        activeAuthProvider: appState.activeAuthProvider,
+                        titleColor: LMColor.inkPrimary,
+                        borderColor: LMColor.hairline,
+                        onGoogleSignIn: { Task { await appState.signInWithGoogle() } },
+                        onMetaMaskSignIn: { Task { await appState.signInWithWallet(.metamask) } },
+                        onSolflareSignIn: { Task { await appState.signInWithWallet(.solflare) } }
+                    )
+                    if appState.isAuthenticating, appState.activeAuthProvider == "apple" {
+                        ProgressView("Signing in")
+                            .font(LMType.secondary)
+                            .foregroundStyle(LMColor.inkSecondary)
+                    }
 
-                if let authError = appState.authError {
-                    Text(authError)
-                        .font(LMType.secondary)
-                        .foregroundStyle(LMColor.destructive)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                    if let authError = appState.authError {
+                        Text(authError)
+                            .font(LMType.secondary)
+                            .foregroundStyle(LMColor.destructive)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
 
-                AuthTermsFooter(
-                    accent: LMColor.accent,
-                    muted: LMColor.inkTertiary
-                )
-                .accessibilityIdentifier("auth-terms-footer")
+                    AuthTermsFooter(
+                        accent: LMColor.accent,
+                        muted: LMColor.inkTertiary
+                    )
+                    .accessibilityIdentifier("auth-terms-footer")
+                }
+                .frame(width: 460, alignment: .top)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 12)
+                .padding(.bottom, 168)
             }
-            .frame(width: 460, alignment: .top)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 36)
-            .padding(.bottom, 24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(LMColor.canvas)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LMColor.canvas)
     }
 
     // MARK: - 2. meetOverview
@@ -728,7 +730,7 @@ struct MacScreenView: View {
                 VStack(spacing: 14) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2), spacing: 10) {
                         ForEach(Array(callTiles.prefix(4).enumerated()), id: \.offset) { _, tile in
-                            callTile(tile.name, videoTrack: tile.videoTrack, isMuted: tile.isMuted)
+                            callTile(tile.name, videoTrack: tile.videoTrack, isMuted: tile.isMuted, isActiveSpeaker: tile.isSpeaking)
                         }
                     }
                 }
@@ -872,18 +874,18 @@ struct MacScreenView: View {
         return Array(NSOrderedSet(array: names).compactMap { $0 as? String }.prefix(8))
     }
 
-    private var callTiles: [(name: String, videoTrack: VideoTrack?, isMuted: Bool)] {
+    private var callTiles: [(name: String, videoTrack: VideoTrack?, isMuted: Bool, isSpeaking: Bool)] {
         if liveKitSession.isConnected {
             let selfName = appState.profile?.basicInfo?.name ?? "You"
-            var tiles: [(name: String, videoTrack: VideoTrack?, isMuted: Bool)] = [
-                (selfName, liveKitSession.localVideoTrack, liveKitSession.isMuted)
+            var tiles: [(name: String, videoTrack: VideoTrack?, isMuted: Bool, isSpeaking: Bool)] = [
+                (selfName, liveKitSession.localVideoTrack, liveKitSession.isMuted, liveKitSession.localIsSpeaking)
             ]
             tiles.append(contentsOf: liveKitSession.remoteParticipants.map {
-                ($0.displayName, $0.videoTrack, $0.isMuted)
+                ($0.displayName, $0.videoTrack, $0.isMuted, $0.isSpeaking)
             })
             return tiles
         }
-        return callParticipants.map { ($0, nil, false) }
+        return callParticipants.map { ($0, nil, false, false) }
     }
 
     private func participantIsMuted(_ name: String) -> Bool {
@@ -895,7 +897,7 @@ struct MacScreenView: View {
         return liveKitSession.remoteParticipants.first(where: { $0.displayName == name })?.isMuted ?? false
     }
 
-    private func callTile(_ name: String, videoTrack: VideoTrack? = nil, isMuted: Bool = false) -> some View {
+    private func callTile(_ name: String, videoTrack: VideoTrack? = nil, isMuted: Bool = false, isActiveSpeaker: Bool = false) -> some View {
         ZStack(alignment: .bottomLeading) {
             LinearGradient(colors: [MacPalette.coverSage, MacPalette.coverForestLight], startPoint: .topLeading, endPoint: .bottomTrailing)
             if let videoTrack {
@@ -917,7 +919,12 @@ struct MacScreenView: View {
         }
         .frame(height: 210)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(isActiveSpeaker ? LMColor.accent : Color.clear, lineWidth: 1.5)
+        )
         .accessibilityLabel("\(name) video tile")
+        .accessibilityValue(isActiveSpeaker ? "Speaking" : "Silent")
     }
 
     private var callControls: some View {
@@ -1276,14 +1283,17 @@ struct MacScreenView: View {
                                 .foregroundStyle(MacPalette.muted)
                                 .padding(.vertical, 12)
                         } else if filteredChatMatches.isEmpty {
-                            Text(chatMatchesSource.isEmpty
-                                  ? "No conversations yet. Mutual matches appear here after meetups."
-                                  : chatFilter == "Unread"
-                                    ? "No unread conversations."
-                                    : "No conversations match “\(chatSearch)”.")
-                                .font(MacType.body)
-                                .foregroundStyle(MacPalette.muted)
-                                .padding(.vertical, 12)
+                            LMEditorialEmptyState(
+                                title: chatMatchesSource.isEmpty ? "No conversations yet." : "Nothing in this filter.",
+                                message: chatMatchesSource.isEmpty
+                                    ? "Mutual matches appear here after meetups."
+                                    : chatFilter == "Unread"
+                                      ? "No unread conversations."
+                                      : "No conversations match “\(chatSearch)”."
+                            )
+                            if chatMatchesSource.isEmpty {
+                                LMHorizonEtching(viewportHeight: 820)
+                            }
                         }
 
                         ForEach(filteredChatMatches) { match in
@@ -1371,6 +1381,7 @@ struct MacScreenView: View {
                                             mine: isMyChatMessage(message, match: selectedMatch)
                                         )
                                         .id(message.id)
+                                        .transition(.opacity)
                                     }
                                 }
                                 .padding(20)
@@ -2584,6 +2595,7 @@ struct MacScreenView: View {
             .frame(width: 360)
         }
         }
+        .padding(.bottom, 180)
         .task {
             if appState.isSignedIn {
                 recapNote = meeting?.recapNote ?? ""
@@ -2970,10 +2982,11 @@ struct MacScreenView: View {
                     }
                 } else if appState.soulmateMatches.isEmpty {
                     MacPanel {
-                        Text("No mutual matches yet. After a meetup, a connection appears here only when you both privately choose each other.")
-                            .font(MacType.body)
-                            .foregroundStyle(MacPalette.muted)
-                            .fixedSize(horizontal: false, vertical: true)
+                        LMEditorialEmptyState(
+                            title: "No mutual matches yet.",
+                            message: "After a meetup, a connection appears here only when you both privately choose each other."
+                        )
+                        LMHorizonEtching(viewportHeight: 820)
                         if !appState.soulmatePendingSelections.isEmpty {
                             Text("A post-meet choice is waiting. Selection is not available in the Mac app yet; nothing is shared unless both people choose each other.")
                                 .font(MacType.small)
@@ -3024,6 +3037,12 @@ struct MacScreenView: View {
                 .font(LMType.body)
                 .foregroundStyle(LMColor.inkSecondary)
 
+            LMMutualReveal(
+                selfName: appState.profile?.basicInfo?.name ?? "You",
+                matchName: match.name
+            ) {
+                EmptyView()
+            }
             HStack(alignment: .top, spacing: 20) {
                 LMMonogramAvatar(name: match.name, size: 72)
                 VStack(alignment: .leading, spacing: 8) {
@@ -3057,23 +3076,25 @@ struct MacScreenView: View {
                     .buttonStyle(LMPrimaryButtonStyle())
                     .accessibilityLabel("Open introduction with \(match.name)")
 
-                    LMPairedActionRow {
-                        Button {
-                            selectedChatMatchId = match.matchId
-                            navigate?(.messages)
-                        } label: {
-                            LMPairedSecondaryLabel(title: "Message", systemImage: "bubble.left")
+                    LMDelayedReveal {
+                        LMPairedActionRow {
+                            Button {
+                                selectedChatMatchId = match.matchId
+                                navigate?(.messages)
+                            } label: {
+                                LMPairedSecondaryLabel(title: "Message", systemImage: "bubble.left")
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Message \(match.name)")
+                            .accessibilityIdentifier("soulmate-message-\(match.matchId)")
+                        } trailing: {
+                            Button { deferredSoulmateMatchId = match.matchId } label: {
+                                LMPairedSecondaryLabel(title: "Save", systemImage: "bookmark")
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Save")
+                            .accessibilityIdentifier("soulmate-defer-introduction")
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Message \(match.name)")
-                        .accessibilityIdentifier("soulmate-message-\(match.matchId)")
-                    } trailing: {
-                        Button { deferredSoulmateMatchId = match.matchId } label: {
-                            LMPairedSecondaryLabel(title: "Save", systemImage: "bookmark")
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Save")
-                        .accessibilityIdentifier("soulmate-defer-introduction")
                     }
 
                     Label("Private until the choice was mutual.", systemImage: "lock")
@@ -4159,10 +4180,13 @@ struct MacScreenView: View {
 
             ScrollView {
                 if filteredNotifications.isEmpty {
-                    Text(appState.notificationError ?? "No notifications in this filter.")
-                        .font(MacType.body)
-                        .foregroundStyle(MacPalette.muted)
-                        .padding(.vertical, 20)
+                    LMEditorialEmptyState(
+                        title: "All quiet.",
+                        message: appState.notificationError ?? "No notifications in this filter."
+                    )
+                    if appState.notifications.isEmpty {
+                        LMHorizonEtching(viewportHeight: 820)
+                    }
                 } else {
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(groupedNotificationSections, id: \.title) { section in
@@ -4795,7 +4819,12 @@ struct MacScreenView: View {
     private var profileVoiceStepPanel: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(spacing: 16) {
-                LMVoiceOrb(size: 120, isRecording: profileVoiceIsActive)
+                LMVoiceOrb(
+                    size: 120,
+                    isRecording: profileVoiceIsActive,
+                    audioLevel: appState.realtimeInputLevel,
+                    showsWaveform: true
+                )
                 Text("2:00")
                     .font(LMType.metric.monospacedDigit())
                     .foregroundStyle(LMColor.inkPrimary)
@@ -4816,6 +4845,8 @@ struct MacScreenView: View {
                     .buttonStyle(LMPrimaryButtonStyle())
                     .accessibilityLabel("Start voice profile")
                     .disabled(appState.isStartingVoice || profileVoiceIsActive)
+                    .sensoryFeedback(.impact(flexibility: .soft), trigger: profileVoiceIsActive)
+                    .sensoryFeedback(.success, trigger: appState.didPersistVoiceProfile)
                     if profileVoiceIsActive {
                         Button("Finish & save") {
                             Task { await appState.stopVoiceProfile() }
