@@ -493,7 +493,12 @@ struct MacScreenView: View {
     private var welcome: some View {
         GeometryReader { proxy in
             let horizonHeight = LMHorizonMetrics.height(viewport: proxy.size.height)
-            LMHorizonScaffold {
+            // Sit Terms just above the visible landscape. The etching stays
+            // behind a solid canvas plate so the legal line never washes out.
+            let welcomeClearance = horizonHeight * (1 - LMHorizonMetrics.fadeStop) + 18
+            ZStack(alignment: .bottom) {
+                LMColor.canvas
+                LMHorizonEtching(viewportHeight: proxy.size.height)
                 VStack(spacing: 0) {
                     MacScrollCanvas {
                         VStack(spacing: 8) {
@@ -547,6 +552,7 @@ struct MacScreenView: View {
                         .padding(.top, 8)
                         .padding(.bottom, 8)
                     }
+                    .background(LMColor.canvas)
 
                     AuthTermsFooter(
                         accent: LMColor.accent,
@@ -555,12 +561,12 @@ struct MacScreenView: View {
                     .accessibilityIdentifier("auth-terms-footer")
                     .frame(width: 460)
                     .frame(maxWidth: .infinity)
-                    .padding(.bottom, 8)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity)
                     .background(LMColor.canvas)
                 }
-                .padding(.bottom, horizonHeight)
+                .padding(.bottom, welcomeClearance)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(LMColor.canvas)
             }
         }
     }

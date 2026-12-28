@@ -129,6 +129,7 @@ struct SoulmatePrototypeView: View {
                         ProgressView("Loading matches")
                             .font(PrototypeTypography.metadata)
                     } else if appState.soulmateMatches.isEmpty {
+                        SoulmateHeroCard()
                         if !appState.soulmatePendingSelections.isEmpty {
                             Button { showingSelection = true } label: {
                                 SecondaryActionButton(title: "Choose later", systemImage: "heart.circle")
@@ -137,7 +138,6 @@ struct SoulmatePrototypeView: View {
                             .accessibilityLabel("Choose who you connected with")
                             .accessibilityHint("Opens a private selection from your recent meetup")
                         }
-                        SoulmateHeroCard()
                     } else if let featured = appState.soulmateMatches.first {
                         if deferredMatchId == featured.matchId {
                             deferredIntroduction(featured)
@@ -220,7 +220,7 @@ struct SoulmatePrototypeView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if appState.soulmateEnabled && appState.soulmateMatches.isEmpty && !appState.isLoadingSoulmate {
                     Color.clear
-                        .frame(height: LMHorizonMetrics.height(viewport: proxy.size.height))
+                        .frame(height: LMHorizonMetrics.height(viewport: proxy.size.height) + 12)
                         .accessibilityHidden(true)
                 }
             }
@@ -403,21 +403,21 @@ struct SoulmatePrototypeView: View {
 
 private struct SoulmateHeroCard: View {
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 10) {
             ZStack {
                 Circle()
                     .fill(PrototypePalette.accentSoft.opacity(0.55))
-                    .frame(width: 92, height: 92)
-                    .blur(radius: 18)
+                    .frame(width: 72, height: 72)
+                    .blur(radius: 14)
                 Circle()
                     .fill(PrototypePalette.surface)
-                    .frame(width: 84, height: 84)
+                    .frame(width: 64, height: 64)
                     .overlay(
                         Image(systemName: "heart")
-                            .font(LikemindedTypography.scaled(size: 34, weight: .medium, design: .default, textStyle: .largeTitle))
+                            .font(LikemindedTypography.scaled(size: 28, weight: .medium, design: .default, textStyle: .title))
                             .foregroundStyle(PrototypePalette.accent)
                     )
-                    .shadow(color: PrototypePalette.accent.opacity(0.12), radius: 18, y: 10)
+                    .shadow(color: PrototypePalette.accent.opacity(0.12), radius: 14, y: 8)
             }
             .accessibilityHidden(true)
 
@@ -429,10 +429,12 @@ private struct SoulmateHeroCard: View {
                 .font(PrototypeTypography.body)
                 .foregroundStyle(PrototypePalette.subink)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: 250)
+                .frame(maxWidth: 280)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
-        .padding(28)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
         .background(PrototypePalette.surface)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(PrototypePalette.rule, lineWidth: 1))

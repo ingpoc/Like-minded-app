@@ -12,26 +12,34 @@ struct LMHorizonEtching: View {
     }
 
     var body: some View {
-        Image("HorizonEtching")
-            .resizable()
-            .scaledToFill()
+        // Clip in a fixed band so scaledToFill cannot paint tree tops above the fade.
+        Color.clear
             .frame(maxWidth: .infinity)
             .frame(height: bandHeight)
-            .clipped()
-            .mask(horizonMask)
-            .overlay(alignment: .top) {
-                LinearGradient(
-                    colors: [
-                        LMColor.canvas,
-                        LMColor.canvas.opacity(0.92),
-                        LMColor.canvas.opacity(0)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: bandHeight * LMHorizonMetrics.fadeStop)
-                .allowsHitTesting(false)
+            .overlay {
+                Image("HorizonEtching")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: bandHeight)
+                    .clipped()
+                    .mask(horizonMask)
+                    .overlay(alignment: .top) {
+                        LinearGradient(
+                            colors: [
+                                LMColor.canvas,
+                                LMColor.canvas.opacity(0.92),
+                                LMColor.canvas.opacity(0)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .frame(height: bandHeight * LMHorizonMetrics.fadeStop)
+                        .allowsHitTesting(false)
+                    }
             }
+            .clipped()
+            .compositingGroup()
             .opacity(colorScheme == .dark ? 0.42 : 1)
             .offset(y: appeared || reduceMotion ? 0 : LMMotion.horizonSettleOffset)
             .opacity(appeared || reduceMotion ? 1 : 0)

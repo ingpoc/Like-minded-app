@@ -91,6 +91,12 @@ struct MacRootView: View {
             ZStack {
                 (displayedScreen == .meetVideoCall ? LMColor.callCanvas : MacPalette.background)
                     .ignoresSafeArea()
+                // Operational screens stay opaque warm paper so no horizon plate can show through.
+                if displayedScreen != .welcome && displayedScreen != .meetRecap {
+                    MacPalette.background
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                }
 
                 Group {
                     if displayedScreen == .welcome || isCirclesPlacementScreen || usesPinnedChrome {
