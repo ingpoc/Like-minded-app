@@ -69,7 +69,7 @@ final class RealtimeVoiceClient: NSObject {
     private let factory: LKRTCPeerConnectionFactory
 
     private var audioPlayerNode: AVAudioPlayerNode?
-    private let audioEngine = AVAudioEngine()
+    private var audioEngine: AVAudioEngine?
     private let playbackFormat = AVAudioFormat(
         commonFormat: .pcmFormatFloat32,
         sampleRate: 24_000,
@@ -263,7 +263,10 @@ final class RealtimeVoiceClient: NSObject {
         peerConnection?.close()
         peerConnection = nil
         audioTrack = nil
-        audioEngine.stop()
+        if let audioEngine, audioEngine.isRunning {
+            audioEngine.stop()
+        }
+        audioEngine = nil
         audioPlayerNode?.stop()
         ephemeralKey = nil
     }

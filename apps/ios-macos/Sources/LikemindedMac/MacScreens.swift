@@ -1619,27 +1619,8 @@ struct MacScreenView: View {
 
     // MARK: - 6. communitiesBrowse (mockup plate 06: horizontal filters + create tile in grid)
 
-    private struct CommunityBrowsePlate {
-        let id: String
-        let name: String
-        let summary: String
-        let members: Int
-    }
-
-    private let communityBrowsePlate: [CommunityBrowsePlate] = [
-        CommunityBrowsePlate(id: "ai-builders", name: "AI Builders", summary: "For builders and thinkers in AI and beyond.", members: 34),
-        CommunityBrowsePlate(id: "design-craft", name: "Design Circle", summary: "Design thinking, aesthetics and UI/UX.", members: 26),
-        CommunityBrowsePlate(id: "mindful-living", name: "Slow Living", summary: "Mindful living. Less rush, more beauty.", members: 28),
-        CommunityBrowsePlate(id: "creative-writing", name: "Writers' Corner", summary: "For storytellers and creative writers.", members: 24),
-        CommunityBrowsePlate(id: "startups", name: "Open Hearts", summary: "Conversations that heal and inspire.", members: 18),
-        CommunityBrowsePlate(id: "longform-reading", name: "The Thinkers' Room", summary: "Analytical · Calm · Curious", members: 22),
-    ]
-
     private func communityBrowseDisplay(for community: Community) -> (name: String, summary: String, members: Int) {
-        if let plate = communityBrowsePlate.first(where: { $0.id == community.id }) {
-            return (plate.name, plate.summary, plate.members)
-        }
-        return (community.name, community.summary, community.membersCount)
+        (community.name, community.summary, community.membersCount)
     }
 
     private var browseGridCommunities: [Community] {
@@ -1647,8 +1628,7 @@ struct MacScreenView: View {
         if !query.isEmpty || communityFilter != "All" {
             return filteredCommunities
         }
-        let byId = Dictionary(uniqueKeysWithValues: appState.communities.map { ($0.id, $0) })
-        return communityBrowsePlate.compactMap { byId[$0.id] }
+        return filteredCommunities
     }
 
     private var communitiesBrowse: some View {
@@ -2662,7 +2642,7 @@ struct MacScreenView: View {
                                 columns: [GridItem(.adaptive(minimum: 170, maximum: 240), spacing: 10, alignment: .top)],
                                 spacing: 10
                             ) {
-                                ForEach(profileSignalCards(from: profile.signals, signalsScreen: reviewingSignals), id: \.title) { item in
+                                ForEach(profileSignalCards(from: profile.signals), id: \.title) { item in
                                     profileSignalPill(item)
                                 }
                             }
@@ -3338,7 +3318,7 @@ struct MacScreenView: View {
                 }
             }
         }
-        .task(id: selectedSoulmateMatchId) {
+        .task(id: "\(appState.isSignedIn)-\(selectedSoulmateMatchId ?? "")-\(appState.soulmateMatches.map(\.matchId).joined(separator: ","))") {
             guard appState.isSignedIn else { return }
             await appState.fetchSoulmateStatus()
             if selectedSoulmateMatchId == nil
@@ -3380,11 +3360,15 @@ struct MacScreenView: View {
     }
 
     private func loadSelectedSoulmateMatchDetail() async {
-        guard let matchId = selectedSoulmateMatchId,
+        let matchId = selectedSoulmateMatchId ?? appState.soulmateMatches.first?.matchId
+        guard let matchId,
               appState.soulmateMatches.contains(where: { $0.matchId == matchId }) else {
             soulmateMatchDetail = nil
             soulmateMatchDetailError = nil
             return
+        }
+        if selectedSoulmateMatchId != matchId {
+            selectedSoulmateMatchId = matchId
         }
         isLoadingSoulmateMatchDetail = true
         soulmateMatchDetailError = nil
@@ -5819,7 +5803,7 @@ struct MacScreenView: View {
         case "Energy": "bolt.fill"
         case "Trust": "shield.fill"
         case "Mindset": "leaf.fill"
-        case "Creativity": "heart.fill"
+        case "Humor": "face.smiling"
         default: "sparkle"
         }
     }
@@ -5853,21 +5837,10 @@ struct MacScreenView: View {
         ]
     }
 
-    private func profileSignalCards(from signals: ProfileSignals, signalsScreen: Bool = false) -> [ProfileSignalLabel] {
-        if signalsScreen {
-            return profileSignalGridLabels(from: signals) + [
-                ProfileSignalLabel(title: "Creativity", value: creativityLabel(from: signals.bigFive.openness))
-            ]
-        }
-        return profileSignalGridLabels(from: signals) + [
+    private func profileSignalCards(from signals: ProfileSignals) -> [ProfileSignalLabel] {
+        profileSignalGridLabels(from: signals) + [
             ProfileSignalLabel(title: "Humor", value: displaySignal(signals.humorStyle))
         ]
-    }
-
-    private func creativityLabel(from openness: Double) -> String {
-        if openness >= 0.75 { return "Imaginative" }
-        if openness >= 0.55 { return "Curious" }
-        return "Grounded"
     }
 
     private func profileTraitRows(from signals: ProfileSignals?) -> [ProfileTraitRow] {

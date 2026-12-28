@@ -51,6 +51,7 @@ final class LiveKitMeetSession: NSObject, ObservableObject, RoomDelegate {
             return
         }
         errorMessage = nil
+        prepareCallAudioEngine()
 
         do {
             try await room.connect(url: url, token: token)
@@ -133,6 +134,22 @@ final class LiveKitMeetSession: NSObject, ObservableObject, RoomDelegate {
         if !isPrototypeFallback {
             statusMessage = "Disconnected"
         }
+    }
+
+    /// Simulator Core Audio deadlocks when LiveKit initializes RemoteIO against
+    /// this VM's virtual BlackHole device (`associating with audio session (0x0)`,
+    /// then `Initialize: RPC timeout. Apparently deadlocked`). Manual rendering
+    /// keeps the room connected without touching the simulator audio device.
+    /// Device builds keep LiveKit's normal microphone and playout path.
+    private func prepareCallAudioEngine() {
+        #if os(iOS) && targetEnvironment(simulator)
+        AudioManager.shared.audioSession.isAutomaticConfigurationEnabled = false
+        do {
+            try AudioManager.shared.setManualRenderingMode(true)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        #endif
     }
 
     private func refreshPublishedState() {
