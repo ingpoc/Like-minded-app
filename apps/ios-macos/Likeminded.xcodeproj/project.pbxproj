@@ -9,7 +9,6 @@
 /* Begin PBXBuildFile section */
 		00C5C47C4D3A69486DC493D3 /* LikemindedMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7700EF7A1FAAF31D9ACEF8F4 /* LikemindedMacApp.swift */; };
 		0306E5047E58AB8F66830636 /* AppleSignInSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FCE7C689C2FF701CCB18EB /* AppleSignInSupport.swift */; };
-		05B001C646AA1B3F804CFD10 /* LikemindedHorizon.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E2690441FA899C7B9E6DC0 /* LikemindedHorizon.swift */; };
 		098BC4D461B346FA532F7E46 /* LikemindedAnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34B1C936F3F736ECDD68ECA0 /* LikemindedAnalyticsTests.swift */; };
 		0F0F08547C69AA374756B919 /* LiveKitTokenProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A931FF701084ED1753234F3A /* LiveKitTokenProvider.swift */; };
 		0F7497EFAC0CD06A96238A40 /* AuthAppleSignInButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBE27F2E2DF0BD86E2ED6C93 /* AuthAppleSignInButton.swift */; };
@@ -45,6 +44,7 @@
 		59125D4886ED0C554BD0884E /* RealtimeVoiceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70685EA3FAE20FBC4827812B /* RealtimeVoiceClient.swift */; };
 		5B51DA9B15FF73752CC35F8D /* AmplitudeSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 9F40B0DB4B2C20170D219DF0 /* AmplitudeSwift */; };
 		5BF328C460E5D74DB230A51F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E4A27335D18C85FF61CE549E /* Assets.xcassets */; };
+		5DBC73D1C2A1DE6D1C619EBD /* LikemindedEmptyState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9EF6B01D603344FA5CA0F8 /* LikemindedEmptyState.swift */; };
 		5F0E79024B1B152EBBD80D88 /* LiveKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9109FD768D670024E68556DC /* LiveKit */; };
 		638037123B69B011D78BF5A7 /* LikemindedApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 704749A39D4B879E03561B1B /* LikemindedApp.swift */; };
 		676E4A1C5FC17EE494C1AB2F /* AuthGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B0C51AF9D64677B65F8D49A /* AuthGateView.swift */; };
@@ -58,6 +58,7 @@
 		73DDAF3BEE6DBF7B8E4626AB /* AuthAppleSignInButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBE27F2E2DF0BD86E2ED6C93 /* AuthAppleSignInButton.swift */; };
 		7682F25AC64F1A426B411750 /* MeetVenueStreamlineFieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A1E2884F9FFF95F47CA4932 /* MeetVenueStreamlineFieldView.swift */; };
 		78D2C9B5B7D72DEFFED0382E /* AmplitudeSwift in Frameworks */ = {isa = PBXBuildFile; productRef = CCD5390F953A56E5868BD190 /* AmplitudeSwift */; };
+		7C939A7F2465A13E5182B802 /* LikemindedEmptyState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9EF6B01D603344FA5CA0F8 /* LikemindedEmptyState.swift */; };
 		7CB71404A390802C745BF8F1 /* MacScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = F693CC73A97F4BA64FD34B2D /* MacScreens.swift */; };
 		7F7B71740885079BE3E64889 /* LikemindedPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = F56463ED6F545F2B4520D83D /* LikemindedPalette.swift */; };
 		8298F29B28F7DBDF337EDD96 /* MacRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40664BF795D4C75998E0D941 /* MacRootView.swift */; };
@@ -87,7 +88,6 @@
 		C0779A3AF07F111E9FD05005 /* LikemindedPrivacyPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D2CC8991B9726CA6E09FED /* LikemindedPrivacyPolicy.swift */; };
 		C5FFF5EC3997F782B426F8CC /* ConvergenceField.metal in Sources */ = {isa = PBXBuildFile; fileRef = 814F0CD652DC8A2F1DB1E0CB /* ConvergenceField.metal */; };
 		C7FC257C48FBC862FB3532DE /* AppleSignInSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FCE7C689C2FF701CCB18EB /* AppleSignInSupport.swift */; };
-		CBB44FD2F582DB4625E6A017 /* LikemindedHorizon.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9E2690441FA899C7B9E6DC0 /* LikemindedHorizon.swift */; };
 		CE50886875324458689A2D08 /* LiveKitWebRTC in Frameworks */ = {isa = PBXBuildFile; productRef = 02402CF435BA0C350E109525 /* LiveKitWebRTC */; };
 		CFE0601D6BF86208DE3761F3 /* LikemindedPrivacyPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63D2CC8991B9726CA6E09FED /* LikemindedPrivacyPolicy.swift */; };
 		D0960611CC66E6642F609ACD /* ProfilePrototypeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75C0F95C041A6C7D0D328202 /* ProfilePrototypeView.swift */; };
@@ -145,6 +145,7 @@
 		91283418B2AF65176447FE45 /* LikemindedMotionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedMotionTests.swift; sourceTree = "<group>"; };
 		93EF2FC7EFAF501203DADF49 /* LikemindedChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedChrome.swift; sourceTree = "<group>"; };
 		99419D847C29F69421A296E7 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		9B9EF6B01D603344FA5CA0F8 /* LikemindedEmptyState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedEmptyState.swift; sourceTree = "<group>"; };
 		9D7107FDFB96FB4B6E50291C /* MeetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetView.swift; sourceTree = "<group>"; };
 		A06162A83CAB5C8246F34918 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A520F954FE6986FB07C5038A /* LikemindedDesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedDesignSystem.swift; sourceTree = "<group>"; };
@@ -154,7 +155,6 @@
 		C716780C8187703C6E293080 /* PrototypeData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrototypeData.swift; sourceTree = "<group>"; };
 		C848990D583124075A5332A9 /* MacAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacAppState.swift; sourceTree = "<group>"; };
 		C8EEC5ED76303942DDB78154 /* MacCirclesRoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacCirclesRoomView.swift; sourceTree = "<group>"; };
-		C9E2690441FA899C7B9E6DC0 /* LikemindedHorizon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LikemindedHorizon.swift; sourceTree = "<group>"; };
 		CDF2490A9727FEEB417EED9F /* AuthSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSessionStore.swift; sourceTree = "<group>"; };
 		CE323EA9FB8B001BE3FD724E /* WalletSignInSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletSignInSupport.swift; sourceTree = "<group>"; };
 		CF864D6E37CD7289F92855DF /* CommunitiesPrototypeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommunitiesPrototypeView.swift; sourceTree = "<group>"; };
@@ -226,7 +226,7 @@
 				7B055E6A70526D0FD3D6B7C5 /* GoogleSignInSupport.swift */,
 				93EF2FC7EFAF501203DADF49 /* LikemindedChrome.swift */,
 				A520F954FE6986FB07C5038A /* LikemindedDesignSystem.swift */,
-				C9E2690441FA899C7B9E6DC0 /* LikemindedHorizon.swift */,
+				9B9EF6B01D603344FA5CA0F8 /* LikemindedEmptyState.swift */,
 				D6D2D92125E54B00E7C77DD5 /* LikemindedMotion.swift */,
 				F56463ED6F545F2B4520D83D /* LikemindedPalette.swift */,
 				63D2CC8991B9726CA6E09FED /* LikemindedPrivacyPolicy.swift */,
@@ -703,7 +703,7 @@
 				638037123B69B011D78BF5A7 /* LikemindedApp.swift in Sources */,
 				9C0A3750559BADF84EB6E022 /* LikemindedChrome.swift in Sources */,
 				A63BF1AE91583AD2536D5ED4 /* LikemindedDesignSystem.swift in Sources */,
-				05B001C646AA1B3F804CFD10 /* LikemindedHorizon.swift in Sources */,
+				5DBC73D1C2A1DE6D1C619EBD /* LikemindedEmptyState.swift in Sources */,
 				A743E062F42235032DA0D755 /* LikemindedMotion.swift in Sources */,
 				4342213A875947EF9B60ADE4 /* LikemindedPalette.swift in Sources */,
 				C0779A3AF07F111E9FD05005 /* LikemindedPrivacyPolicy.swift in Sources */,
@@ -744,7 +744,7 @@
 				95C72ECB30C332793A90844C /* LikemindedAnalytics.swift in Sources */,
 				EAC6C9CE9680EEFEB6FDE9FC /* LikemindedChrome.swift in Sources */,
 				700ECB6154F67EA380B9D2B2 /* LikemindedDesignSystem.swift in Sources */,
-				CBB44FD2F582DB4625E6A017 /* LikemindedHorizon.swift in Sources */,
+				7C939A7F2465A13E5182B802 /* LikemindedEmptyState.swift in Sources */,
 				00C5C47C4D3A69486DC493D3 /* LikemindedMacApp.swift in Sources */,
 				3E581949ECCE4CB4D75E20CB /* LikemindedMotion.swift in Sources */,
 				7F7B71740885079BE3E64889 /* LikemindedPalette.swift in Sources */,

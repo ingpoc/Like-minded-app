@@ -114,11 +114,6 @@ struct MeetView: View {
                     .environmentObject(appState)
                     .presentationDetents([.medium, .large])
             }
-            .overlay(alignment: .bottom) {
-                if appState.upcomingMeetings.isEmpty && appState.pastMeetings.isEmpty && !appState.isLoadingMeetings {
-                    LMHorizonBottomOverlay(bottomClearance: 88)
-                }
-            }
             .task {
                 await appState.fetchMeetings()
                 LikemindedAnalytics.shared.track(
@@ -631,7 +626,6 @@ struct PastMeetDetailView: View {
         .navigationTitle("Recap")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaPadding(.bottom, 28)
-        .padding(.bottom, 168)
         // Reserve explicit space for the custom action-backed control instead of overlaying content.
         .toolbar(.hidden, for: .navigationBar)
         .prototypeBackNavigation(label: "Back to meet") {
@@ -642,9 +636,6 @@ struct PastMeetDetailView: View {
             dismiss()
         }
         .likemindedTabBarHidden()
-        .overlay(alignment: .bottom) {
-            LMHorizonBottomOverlay()
-        }
         .sheet(isPresented: $showingSoulmateSelection) {
             SoulmateSelectionDialog(meetingId: meeting.id)
                 .environmentObject(appState)

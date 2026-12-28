@@ -60,6 +60,7 @@ private struct MacScrollContentHeightKey: PreferenceKey {
 /// Vertical scroller with a always-visible indicator and a "Scroll for more" cue
 /// when content overflows the default window (UI-08).
 struct MacScrollCanvas<Content: View>: View {
+    var centerContentWhenFits = false
     @ViewBuilder var content: Content
     @State private var contentHeight: CGFloat = 0
     @State private var viewportHeight: CGFloat = 0
@@ -82,17 +83,21 @@ struct MacScrollCanvas<Content: View>: View {
             VStack(spacing: 0) {
                 ScrollViewReader { scrollProxy in
                 ScrollView(.vertical, showsIndicators: true) {
-                    content
-                        .padding(.bottom, 20)
-                        .background {
-                            GeometryReader { geometry in
-                                Color.clear.preference(key: MacScrollContentHeightKey.self, value: geometry.size.height)
+                    VStack(spacing: 0) {
+                        // Measure intrinsic content before optional centering; keep the overflow cue accurate.
+                        content
+                            .padding(.bottom, 20)
+                            .background {
+                                GeometryReader { geometry in
+                                    Color.clear.preference(key: MacScrollContentHeightKey.self, value: geometry.size.height)
+                                }
                             }
-                        }
-                        .background { if showsCue { MacVisibleScroller() } }
-                    Color.clear
-                        .frame(height: 1)
-                        .id("mac-scroll-end")
+                            .frame(minHeight: centerContentWhenFits ? max(0, proxy.size.height - barHeight - 1) : nil, alignment: .center)
+                            .background { if showsCue { MacVisibleScroller() } }
+                        Color.clear
+                            .frame(height: 1)
+                            .id("mac-scroll-end")
+                    }
                 }
                 .onAppear {
                     guard scrollToEnd else { return }

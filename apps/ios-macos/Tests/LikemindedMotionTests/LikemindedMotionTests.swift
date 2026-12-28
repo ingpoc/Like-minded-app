@@ -21,32 +21,8 @@ final class LikemindedMotionTests: XCTestCase {
     func testReduceMotionUsesEighteenHundredthsCrossfade() {
         XCTAssertEqual(LMMotion.reduceMotionDuration, 0.18, accuracy: 0.0001)
         XCTAssertEqual(LMMotion.chatInsertDuration, 0.18, accuracy: 0.0001)
-        XCTAssertEqual(LMMotion.horizonFadeDuration, 0.45, accuracy: 0.0001)
-        XCTAssertEqual(LMMotion.horizonSettleOffset, 10, accuracy: 0.0001)
         XCTAssertEqual(LMMotion.macDetailCrossfadeDuration, 0.15, accuracy: 0.0001)
         XCTAssertEqual(LMMotion.soulmateActionsDelay, 0.12, accuracy: 0.0001)
-    }
-
-    func testHorizonHeightCaps() {
-        XCTAssertEqual(LMHorizonMetrics.iosMinFraction, 0.16, accuracy: 0.0001)
-        XCTAssertEqual(LMHorizonMetrics.iosMaxFraction, 0.22, accuracy: 0.0001)
-        XCTAssertEqual(LMHorizonMetrics.macMinFraction, 0.24, accuracy: 0.0001)
-        XCTAssertEqual(LMHorizonMetrics.macMaxFraction, 0.30, accuracy: 0.0001)
-        XCTAssertEqual(LMHorizonMetrics.fadeStop, 0.40, accuracy: 0.0001)
-
-        let iosHeight = LMHorizonMetrics.height(viewport: 800, isMac: false)
-        XCTAssertGreaterThanOrEqual(iosHeight, 800 * 0.16)
-        XCTAssertLessThanOrEqual(iosHeight, 800 * 0.22)
-
-        let macHeight = LMHorizonMetrics.height(viewport: 800, isMac: true)
-        XCTAssertGreaterThanOrEqual(macHeight, 800 * 0.24)
-        XCTAssertLessThanOrEqual(macHeight, 800 * 0.30)
-    }
-
-    func testReverseHorizonDoesNotExceedCaps() {
-        XCTAssertLessThan(LMHorizonMetrics.iosPreferredFraction, 0.23)
-        XCTAssertGreaterThan(LMHorizonMetrics.macPreferredFraction, 0.23)
-        XCTAssertNotEqual(LMHorizonMetrics.iosPreferredFraction, LMHorizonMetrics.macPreferredFraction)
     }
 
     func testVoiceRingScaleFollowsRMSAndReduceMotion() {

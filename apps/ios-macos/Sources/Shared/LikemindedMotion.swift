@@ -9,8 +9,6 @@ enum LMMotion {
     static let ceremonialResponse: Double = 0.55
     static let ceremonialDamping: Double = 0.88
     static let reduceMotionDuration: Double = 0.18
-    static let horizonSettleOffset: CGFloat = 10
-    static let horizonFadeDuration: Double = 0.45
     static let macDetailCrossfadeDuration: Double = 0.15
     static let soulmateActionsDelay: Double = 0.12
     static let chatInsertDuration: Double = 0.18
@@ -29,10 +27,6 @@ enum LMMotion {
 
     static var reduceMotionCrossfade: Animation {
         .easeInOut(duration: reduceMotionDuration)
-    }
-
-    static var horizonEntrance: Animation {
-        .easeOut(duration: horizonFadeDuration)
     }
 
     static var macDetailCrossfade: Animation {
@@ -59,32 +53,6 @@ extension Animation {
     static var ceremonial: Animation { LMMotion.ceremonial }
     static var interactive: Animation { LMMotion.smooth }
     static var celebratory: Animation { LMMotion.ceremonial }
-}
-
-enum LMHorizonMetrics {
-    static let iosMinFraction: CGFloat = 0.16
-    static let iosMaxFraction: CGFloat = 0.22
-    static let iosPreferredFraction: CGFloat = 0.19
-    static let macMinFraction: CGFloat = 0.24
-    static let macMaxFraction: CGFloat = 0.30
-    static let macPreferredFraction: CGFloat = 0.27
-    static let fadeStop: CGFloat = 0.40
-
-    static func height(viewport: CGFloat, isMac: Bool) -> CGFloat {
-        let preferred = isMac ? macPreferredFraction : iosPreferredFraction
-        let minFraction = isMac ? macMinFraction : iosMinFraction
-        let maxFraction = isMac ? macMaxFraction : iosMaxFraction
-        let raw = viewport * preferred
-        return min(max(raw, viewport * minFraction), viewport * maxFraction)
-    }
-
-    static func height(viewport: CGFloat) -> CGFloat {
-        #if os(macOS)
-        height(viewport: viewport, isMac: true)
-        #else
-        height(viewport: viewport, isMac: false)
-        #endif
-    }
 }
 
 enum LMVoiceMotion {

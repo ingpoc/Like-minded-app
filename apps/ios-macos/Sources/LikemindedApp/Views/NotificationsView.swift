@@ -87,7 +87,6 @@ struct NotificationsView: View {
                 .font(PrototypeTypography.caption)
                 .foregroundStyle(PrototypePalette.subink)
                 .multilineTextAlignment(.center)
-            LMHorizonEtching(viewportHeight: 780)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 60)

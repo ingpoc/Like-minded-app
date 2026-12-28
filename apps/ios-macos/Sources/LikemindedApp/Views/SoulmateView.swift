@@ -110,7 +110,6 @@ struct SoulmatePrototypeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        GeometryReader { proxy in
         NavigationStack {
             ScreenContainer(
                 title: "Soulmate",
@@ -217,19 +216,6 @@ struct SoulmatePrototypeView: View {
                     .environmentObject(appState)
                     .presentationDetents([.medium, .large])
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if appState.soulmateEnabled && appState.soulmateMatches.isEmpty && !appState.isLoadingSoulmate {
-                    Color.clear
-                        .frame(height: LMHorizonMetrics.height(viewport: proxy.size.height) + 12)
-                        .accessibilityHidden(true)
-                }
-            }
-            .overlay(alignment: .bottom) {
-                if appState.soulmateEnabled && appState.soulmateMatches.isEmpty && !appState.isLoadingSoulmate {
-                    LMHorizonBottomOverlay(bottomClearance: 96)
-                }
-            }
-        }
         }
     }
 
@@ -768,8 +754,6 @@ struct ConversationListView: View {
                         .accessibilityLabel("Open conversation with \(ChatDisplayNames.displayName(match.name))")
                     }
                 }
-            } else {
-                LMHorizonEtching(viewportHeight: 780)
             }
         }
         .task {

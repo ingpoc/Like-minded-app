@@ -491,84 +491,74 @@ struct MacScreenView: View {
     // MARK: - 1. welcome
 
     private var welcome: some View {
-        GeometryReader { proxy in
-            let horizonHeight = LMHorizonMetrics.height(viewport: proxy.size.height)
-            // Sit Terms just above the visible landscape. The etching stays
-            // behind a solid canvas plate so the legal line never washes out.
-            let welcomeClearance = horizonHeight * (1 - LMHorizonMetrics.fadeStop) + 18
-            ZStack(alignment: .bottom) {
-                LMColor.canvas
-                LMHorizonEtching(viewportHeight: proxy.size.height)
-                VStack(spacing: 0) {
-                    MacScrollCanvas {
-                        VStack(spacing: 8) {
-                            Text("Likeminded")
-                                .font(LMType.sectionTitle)
-                                .foregroundStyle(LMColor.accent)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            LMVoiceOrb(size: 96)
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("When you meet,\nit matters.")
-                                    .font(LMType.display)
-                                    .tracking(LMType.displayTracking)
-                                    .lineSpacing(4)
-                                    .foregroundStyle(LMColor.inkPrimary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Text("Start with a two-minute voice profile. Just talk. Nothing is shared without your say.")
-                                    .font(LMType.body)
-                                    .lineSpacing(LMType.bodyLineSpacing)
-                                    .foregroundStyle(LMColor.inkSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            AuthAppleSignInButton(isAuthenticating: appState.isAuthenticating, isActiveProvider: appState.activeAuthProvider == "apple") {
-                                Task { await appState.signInWithApple(using: appleSignInController) }
-                            }
-
-                            SocialAuthButtonsView(
-                                isAuthenticating: appState.isAuthenticating,
-                                activeAuthProvider: appState.activeAuthProvider,
-                                titleColor: LMColor.inkPrimary,
-                                borderColor: LMColor.hairline,
-                                onGoogleSignIn: { Task { await appState.signInWithGoogle() } },
-                                onMetaMaskSignIn: { Task { await appState.signInWithWallet(.metamask) } },
-                                onSolflareSignIn: { Task { await appState.signInWithWallet(.solflare) } }
-                            )
-                            if appState.isAuthenticating, appState.activeAuthProvider == "apple" {
-                                ProgressView("Signing in")
-                                    .font(LMType.secondary)
-                                    .foregroundStyle(LMColor.inkSecondary)
-                            }
-
-                            if let authError = appState.authError {
-                                Text(authError)
-                                    .font(LMType.secondary)
-                                    .foregroundStyle(LMColor.destructive)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .frame(width: 460, alignment: .top)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 8)
-                        .padding(.bottom, 8)
+        VStack(spacing: 0) {
+            MacScrollCanvas(centerContentWhenFits: true) {
+                VStack(spacing: 8) {
+                    Text("Likeminded")
+                        .font(LMType.sectionTitle)
+                        .foregroundStyle(LMColor.accent)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    LMVoiceOrb(size: 96)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("When you meet,\nit matters.")
+                            .font(LMType.display)
+                            .tracking(LMType.displayTracking)
+                            .lineSpacing(4)
+                            .foregroundStyle(LMColor.inkPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("Start with a two-minute voice profile. Just talk. Nothing is shared without your say.")
+                            .font(LMType.body)
+                            .lineSpacing(LMType.bodyLineSpacing)
+                            .foregroundStyle(LMColor.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .background(LMColor.canvas)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    AuthAppleSignInButton(isAuthenticating: appState.isAuthenticating, isActiveProvider: appState.activeAuthProvider == "apple") {
+                        Task { await appState.signInWithApple(using: appleSignInController) }
+                    }
 
-                    AuthTermsFooter(
-                        accent: LMColor.accent,
-                        muted: LMColor.inkPrimary
+                    SocialAuthButtonsView(
+                        isAuthenticating: appState.isAuthenticating,
+                        activeAuthProvider: appState.activeAuthProvider,
+                        titleColor: LMColor.inkPrimary,
+                        borderColor: LMColor.hairline,
+                        onGoogleSignIn: { Task { await appState.signInWithGoogle() } },
+                        onMetaMaskSignIn: { Task { await appState.signInWithWallet(.metamask) } },
+                        onSolflareSignIn: { Task { await appState.signInWithWallet(.solflare) } }
                     )
-                    .accessibilityIdentifier("auth-terms-footer")
-                    .frame(width: 460)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-                    .frame(maxWidth: .infinity)
-                    .background(LMColor.canvas)
+                    if appState.isAuthenticating, appState.activeAuthProvider == "apple" {
+                        ProgressView("Signing in")
+                            .font(LMType.secondary)
+                            .foregroundStyle(LMColor.inkSecondary)
+                    }
+
+                    if let authError = appState.authError {
+                        Text(authError)
+                            .font(LMType.secondary)
+                            .foregroundStyle(LMColor.destructive)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                .padding(.bottom, welcomeClearance)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(width: 460, alignment: .top)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 20)
+                .padding(.bottom, 8)
             }
+            .background(LMColor.canvas)
+
+            AuthTermsFooter(
+                accent: LMColor.accent,
+                muted: LMColor.inkPrimary
+            )
+            .accessibilityIdentifier("auth-terms-footer")
+            .frame(width: 460)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            .background(LMColor.canvas)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(LMColor.canvas)
     }
 
     // MARK: - 2. meetOverview
@@ -1307,9 +1297,6 @@ struct MacScreenView: View {
                                       ? "No unread conversations."
                                       : "No conversations match “\(chatSearch)”."
                             )
-                            if chatMatchesSource.isEmpty {
-                                LMHorizonEtching(viewportHeight: 820)
-                            }
                         }
 
                         ForEach(filteredChatMatches) { match in
@@ -3002,7 +2989,6 @@ struct MacScreenView: View {
                             title: "No mutual matches yet.",
                             message: "After a meetup, a connection appears here only when you both privately choose each other."
                         )
-                        LMHorizonEtching(viewportHeight: 820)
                         if !appState.soulmatePendingSelections.isEmpty {
                             Text("A post-meet choice is waiting. Selection is not available in the Mac app yet; nothing is shared unless both people choose each other.")
                                 .font(MacType.small)
@@ -4200,9 +4186,6 @@ struct MacScreenView: View {
                         title: "All quiet.",
                         message: appState.notificationError ?? "No notifications in this filter."
                     )
-                    if appState.notifications.isEmpty {
-                        LMHorizonEtching(viewportHeight: 820)
-                    }
                 } else {
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(groupedNotificationSections, id: \.title) { section in

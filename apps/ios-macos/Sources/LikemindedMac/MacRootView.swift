@@ -91,12 +91,7 @@ struct MacRootView: View {
             ZStack {
                 (displayedScreen == .meetVideoCall ? LMColor.callCanvas : MacPalette.background)
                     .ignoresSafeArea()
-                // Operational screens stay opaque warm paper so no horizon plate can show through.
-                if displayedScreen != .welcome && displayedScreen != .meetRecap {
-                    MacPalette.background
-                        .ignoresSafeArea()
-                        .allowsHitTesting(false)
-                }
+                    .allowsHitTesting(false)
 
                 Group {
                     if displayedScreen == .welcome || isCirclesPlacementScreen || usesPinnedChrome {
@@ -123,18 +118,6 @@ struct MacRootView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .macDetailCrossfade(id: displayedScreen)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if displayedScreen == .meetRecap {
-                        Color.clear
-                            .frame(height: LMHorizonMetrics.height(viewport: MacWindowMetrics.defaultHeight))
-                            .accessibilityHidden(true)
-                    }
-                }
-                .overlay(alignment: .bottom) {
-                    if displayedScreen == .meetRecap {
-                        LMHorizonBottomOverlay()
-                    }
-                }
                 .overlay(alignment: .topLeading) {
                     if appState.isSignedIn,
                        displayedScreen != .welcome,
