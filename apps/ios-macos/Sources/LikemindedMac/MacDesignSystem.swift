@@ -50,118 +50,36 @@ enum MacType {
     static var coverMeta: Font { LMType.label }
 }
 
-private struct MacScrollContentHeightKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
-    }
-}
-
-/// Vertical scroller with a always-visible indicator and a "Scroll for more" cue
-/// when content overflows the default window (UI-08).
+/// Use the full canvas without a separate overflow affordance. Native scrolling remains available when
+/// accessibility text or longer live data needs more room.
 struct MacScrollCanvas<Content: View>: View {
     var centerContentWhenFits = false
     @ViewBuilder var content: Content
-    @State private var contentHeight: CGFloat = 0
-    @State private var viewportHeight: CGFloat = 0
-    @State private var atBottom = false
-
-    private var showsCue: Bool {
-        // A few points of bottom padding is not hidden content. The cue stays
-        // off once the legal line is already on screen (UI-20).
-        guard viewportHeight > 0 else { return false }
-        return contentHeight - viewportHeight > 44 && !atBottom
-    }
 
     var body: some View {
         GeometryReader { proxy in
-            // Bound the scroller to the space above the cue. An unbounded
-            // ScrollView grows with its content and the window clips the
-            // last rows under the cue (UI-16).
-            let barHeight: CGFloat = showsCue ? 44 : 0
             let scrollToEnd = ProcessInfo.processInfo.arguments.contains("--likeminded-scroll-end")
-            VStack(spacing: 0) {
-                ScrollViewReader { scrollProxy in
-                ScrollView(.vertical, showsIndicators: true) {
+            ScrollViewReader { scrollProxy in
+                ScrollView(.vertical) {
                     VStack(spacing: 0) {
-                        // Measure intrinsic content before optional centering; keep the overflow cue accurate.
                         content
                             .padding(.bottom, 20)
-                            .background {
-                                GeometryReader { geometry in
-                                    Color.clear.preference(key: MacScrollContentHeightKey.self, value: geometry.size.height)
-                                }
-                            }
-                            .frame(minHeight: centerContentWhenFits ? max(0, proxy.size.height - barHeight - 1) : nil, alignment: .center)
-                            .background { if showsCue { MacVisibleScroller() } }
+                            .frame(minHeight: centerContentWhenFits ? max(0, proxy.size.height - 1) : nil, alignment: .center)
                         Color.clear
                             .frame(height: 1)
                             .id("mac-scroll-end")
                     }
                 }
+                .scrollBounceBehavior(.basedOnSize)
                 .onAppear {
                     guard scrollToEnd else { return }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                         scrollProxy.scrollTo("mac-scroll-end", anchor: .bottom)
                     }
                 }
-                }
-                .frame(width: proxy.size.width, height: max(0, proxy.size.height - barHeight), alignment: .top)
-                .clipped()
-                .scrollIndicators(.visible)
-                .onScrollGeometryChange(for: Bool.self) { geometry in
-                    geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 40
-                } action: { _, nowAtBottom in
-                    atBottom = nowAtBottom
-                }
-                if showsCue {
-                    MacScrollCue()
-                }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
-            .onAppear { viewportHeight = proxy.size.height }
-            .onChange(of: proxy.size.height) { _, height in viewportHeight = height }
-            .onPreferenceChange(MacScrollContentHeightKey.self) { contentHeight = $0 }
-        }
-    }
-}
-
-struct MacScrollCue: View {
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "chevron.down")
-            Text("Scroll for more")
-        }
-        .font(MacType.caption)
-        .foregroundStyle(LMColor.inkSecondary)
-        .frame(maxWidth: .infinity)
-        .frame(height: 40)
-        .padding(.bottom, 4)
-        .background(MacPalette.background)
-        .overlay(alignment: .top) {
-            Rectangle()
-                .fill(MacPalette.line)
-                .frame(height: 1)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Scroll for more")
-        .accessibilityIdentifier("scroll-for-more")
-    }
-}
-
-/// Keeps this scroll view's indicator on screen. Overlay scrollers disappear
-/// in a still shot, so Communities would look like it has no scrollbar (UI-08).
-private struct MacVisibleScroller: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView {
-        NSView(frame: .zero)
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {
-        DispatchQueue.main.async {
-            guard let scroll = nsView.enclosingScrollView else { return }
-            scroll.scrollerStyle = .legacy
-            scroll.autohidesScrollers = false
-            scroll.hasVerticalScroller = true
+            .clipped()
         }
     }
 }
@@ -280,10 +198,11 @@ struct MacPanel<Content: View>: View {
     var title: String? = nil
     var dark: Bool = false
     var glass: Bool = false
+    var compact: Bool = false
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: compact ? 8 : 16) {
             if let title {
                 Text(title)
                     .font(MacType.section)
@@ -291,7 +210,7 @@ struct MacPanel<Content: View>: View {
             }
             content
         }
-        .padding(22)
+        .padding(compact ? 14 : 22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(bgView)
         .overlay(
@@ -617,7 +536,8 @@ struct MacRadioCard: View {
                         .accessibilityHidden(true)
                 }
             }
-            .padding(14)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(
@@ -759,9 +679,10 @@ struct MacFilterTab: View {
 
 enum MacWindowMetrics {
     static let minWidth: CGFloat = 1120
-    static let minHeight: CGFloat = 720
+    // Fixed-screen layout budget; growing collections scroll natively.
+    static let minHeight: CGFloat = 800
     static let defaultWidth: CGFloat = 1200
-    static let defaultHeight: CGFloat = 760
+    static let defaultHeight: CGFloat = 820
 }
 
 enum MacWindowChrome {

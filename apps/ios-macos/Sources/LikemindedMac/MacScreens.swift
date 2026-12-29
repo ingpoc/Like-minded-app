@@ -160,6 +160,7 @@ private enum MacSettingsInfoContent {
 struct MacScreenView: View {
     let screen: MacPrototypeScreen
     @ObservedObject var appState: MacAppState
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     var navigate: ((MacPrototypeScreen) -> Void)?
     @State private var showSignOutConfirm = false
     @State private var selectedCommunityId: String?
@@ -223,6 +224,8 @@ struct MacScreenView: View {
     @State private var deleteAccountError: String?
     @State private var isCallMuted = false
     @State private var callSidePanel = "Participants"
+    @State private var selectedPrivacyPolicySection = 0
+    @State private var showPlacementConcernDetails = false
     @State private var selectedSettingsPane: MacSettingsPane = MacScreenView.initialSettingsPane()
     @AppStorage("likeminded.appearance") private var appearancePreference = "system"
     @State private var profileOnboardingStep = Self.initialProfileOnboardingStep()
@@ -304,10 +307,25 @@ struct MacScreenView: View {
         Group {
             if screen == .welcome {
                 content
-            } else if screen == .chat || screen == .messages || screen == .circleDetail || screen == .communityDetail || screen == .communityMembers || screen == .createEvent || screen == .createCommunity || screen == .meetVideoCall || screen == .meetOverview || screen == .meetRecap || screen == .circlesRoom || screen == .profileOnboarding || screen == .notifications || screen == .profileEdit || screen == .soulmateDiscover || screen == .soulmateOverview || screen == .soulmateDetail {
+            } else if screen == .chat || screen == .messages || screen == .circleDetail || screen == .communityDetail || screen == .communityMembers || screen == .createEvent || screen == .createCommunity || screen == .meetVideoCall || screen == .meetOverview || screen == .meetRecap || screen == .circlesRoom || screen == .profileOnboarding || screen == .notifications || screen == .profileEdit || screen == .soulmateDiscover || screen == .soulmateOverview || screen == .soulmateDetail || screen == .settingsSoulmate {
                 content
+            } else if screen == .myProfile || screen == .profileSignals {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(dynamicTitle)
+                            .font(MacType.title)
+                            .foregroundStyle(MacPalette.ink)
+                        Spacer(minLength: 8)
+                        Text(subtitleText)
+                            .font(MacType.small)
+                            .foregroundStyle(MacPalette.muted)
+                            .frame(maxWidth: 340, alignment: .trailing)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    content
+                }
             } else {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 12) {
                     header
                     content
                 }
@@ -682,7 +700,7 @@ struct MacScreenView: View {
     private var meetVideoCall: some View {
         let meeting = activeCallMeeting
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 16) {
+            HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(meeting?.title ?? "Sunday Circle Meetup")
                         .font(MacType.section)
@@ -699,7 +717,7 @@ struct MacScreenView: View {
                 )
                 callStatus(icon: "person.2", title: "\(liveParticipantCount(for: meeting)) participants", detail: nil)
             }
-            .padding(.bottom, 12)
+            .padding(.bottom, 6)
 
             if liveKitSession.isPrototypeFallback {
                 Text("Video room is offline right now — preview mode")
@@ -708,7 +726,7 @@ struct MacScreenView: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .background(Color(red: 0.141, green: 0.192, blue: 0.173), in: Capsule())
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 6)
             }
 
             if let errorMessage = liveKitSession.errorMessage, !errorMessage.isEmpty {
@@ -718,7 +736,7 @@ struct MacScreenView: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .background(Color(red: 0.141, green: 0.192, blue: 0.173), in: Capsule())
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 6)
             }
 
             if !liveKitSession.isConnected, liveKitSession.errorMessage != nil || liveKitSession.isPrototypeFallback {
@@ -729,11 +747,11 @@ struct MacScreenView: View {
                 .foregroundStyle(Color(red: 0.953, green: 0.937, blue: 0.902))
                 .tint(Color(red: 0.953, green: 0.937, blue: 0.902))
                 .accessibilityLabel("Retry")
-                .padding(.bottom, 12)
+                .padding(.bottom, 6)
             }
 
             HStack(alignment: .top, spacing: 20) {
-                VStack(spacing: 14) {
+                VStack(spacing: 8) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2), spacing: 10) {
                         ForEach(Array(callTiles.prefix(4).enumerated()), id: \.offset) { _, tile in
                             callTile(tile.name, videoTrack: tile.videoTrack, isMuted: tile.isMuted, isActiveSpeaker: tile.isSpeaking)
@@ -742,8 +760,8 @@ struct MacScreenView: View {
                 }
                 .frame(maxWidth: .infinity)
 
-                VStack(spacing: 16) {
-                    MacPanel {
+                VStack(spacing: 8) {
+                    MacPanel(compact: true) {
                         HStack(spacing: 12) {
                             ForEach(["Participants", "Agenda"], id: \.self) { panel in
                                 Button(panel) { callSidePanel = panel }
@@ -762,7 +780,7 @@ struct MacScreenView: View {
                             let overflow = max(0, callParticipants.count - visible.count)
                             ForEach(visible, id: \.self) { participant in
                                 HStack(spacing: 10) {
-                                    MacAvatar(initials: String(participant.prefix(1)), size: 32)
+                                    MacAvatar(initials: String(participant.prefix(1)), size: 28)
                                     Text(participant)
                                     if participant == meeting?.hostName {
                                         MacPill(text: "Host", isSelected: true)
@@ -798,7 +816,7 @@ struct MacScreenView: View {
                             .font(MacType.body)
                         }
                     }
-                    MacPanel {
+                    MacPanel(compact: true) {
                         Label("A safe, respectful space", systemImage: "shield.checkered")
                             .font(MacType.button)
                         Text("Be present, be kind, and listen with an open heart.")
@@ -808,7 +826,7 @@ struct MacScreenView: View {
                             .lineLimit(3)
                     }
                 }
-                .frame(width: 330)
+                .frame(width: 300)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
@@ -923,7 +941,7 @@ struct MacScreenView: View {
                 .foregroundStyle(LikemindedPalette.inverseText)
                 .padding(12)
         }
-        .frame(height: 210)
+        .frame(height: 176)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -1066,8 +1084,8 @@ struct MacScreenView: View {
         let profile = appState.profile
         let signals = profile?.signals
         let traits = profileTraitRows(from: signals)
-        return HStack(alignment: .top, spacing: 28) {
-            VStack(alignment: .leading, spacing: 16) {
+        return HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
                 Text("Living profile")
                     .font(MacType.section)
                     .foregroundStyle(LikemindedPalette.inverseText)
@@ -1092,7 +1110,7 @@ struct MacScreenView: View {
                 Label(signals?.communicationStyle?.primary.map { "\($0.capitalized) communicator" } ?? "Voice profile signals", systemImage: "message")
                     .font(MacType.coverTitleSmall)
                     .foregroundStyle(LikemindedPalette.inverseText)
-                VStack(spacing: 12) {
+                VStack(spacing: 8) {
                     ForEach(traits, id: \.label) { trait in
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
@@ -1119,11 +1137,11 @@ struct MacScreenView: View {
                     }
                 }
             }
-            .padding(22)
+            .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(MacPalette.accentDeep, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .frame(width: 480)
-            MacPanel(title: "Interests") {
+            .frame(width: 430)
+            MacPanel(title: "Interests", compact: true) {
                 let interests = profile?.interests.map(\.label) ?? []
                 tagWrap(interests.isEmpty ? ["Interests appear after your voice profile"] : interests)
                 Divider()
@@ -1909,13 +1927,12 @@ struct MacScreenView: View {
         let nextMeeting = appState.upcomingMeetings.first(where: { $0.kind == "circle" && $0.targetId == circle?.id })
         let fitBadge = circle.map(circleFitBadge)
         let placementCopy = circle.map(circlePlacementCopy)
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: 10) {
                 ZStack(alignment: .topLeading) {
                 ZStack(alignment: .bottomLeading) {
                     DoodleCover(
                         assetName: DoodleArt.circle(circle?.id ?? "reflective-builders"),
-                        height: 250,
+                        height: 200,
                         cornerRadius: 18,
                         scrimStyle: .heroOverlay
                     )
@@ -1957,9 +1974,9 @@ struct MacScreenView: View {
                         }
                     }
                     .doodleOverlayText()
-                    .padding(24)
+                    .padding(16)
                 }
-                .frame(height: 250)
+                .frame(height: 200)
 
                 Button {
                     navigate?(.circlesRoom)
@@ -1972,7 +1989,7 @@ struct MacScreenView: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(MacPalette.accent)
                 .accessibilityLabel("Back to circles")
-                .padding(18)
+                .padding(12)
 
                 HStack(spacing: 8) {
                     if let circle, appState.joinedCircles.contains(where: { $0.id == circle.id }) {
@@ -2008,7 +2025,7 @@ struct MacScreenView: View {
                     .accessibilityValue(showCircleOptions ? "Expanded" : "Collapsed")
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .padding(18)
+                .padding(12)
             }
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
 
@@ -2063,7 +2080,7 @@ struct MacScreenView: View {
                         Button("Close") { showCircleOptions = false }
                             .buttonStyle(.plain)
                     }
-                    .padding(18)
+                    .padding(12)
                     .frame(width: 320, alignment: .leading)
                     .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(MacPalette.line, lineWidth: 1))
@@ -2102,11 +2119,10 @@ struct MacScreenView: View {
                 }
             }
 
-            MacPanel(title: circleDetailTab == "About" ? "About this circle" : circleDetailTab) {
+            MacPanel(title: circleDetailTab == "About" ? "About this circle" : circleDetailTab, compact: true) {
                 circleDetailTabContent(circle: circle, nextMeeting: nextMeeting)
             }
             .frame(maxWidth: .infinity)
-            }
         }
         .task {
             await appState.loadCurrentPlacement()
@@ -2281,12 +2297,12 @@ struct MacScreenView: View {
         let isJoined = community.map(isCommunityJoined) ?? false
         let nextMeeting = appState.upcomingMeetings.first(where: { $0.kind == "community" && $0.targetId == community?.id })
         return HStack(alignment: .top, spacing: 18) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 10) {
                 ZStack(alignment: .topTrailing) {
                     ZStack(alignment: .bottomLeading) {
                         DoodleCover(
                             assetName: DoodleArt.community(community?.id ?? "design-craft"),
-                            height: 250,
+                            height: 200,
                             cornerRadius: 18,
                             scrimStyle: .heroOverlay
                         )
@@ -2309,9 +2325,9 @@ struct MacScreenView: View {
                             }
                         }
                         .doodleOverlayText()
-                        .padding(24)
+                        .padding(16)
                     }
-                    .frame(height: 250)
+                    .frame(height: 200)
                     HStack(spacing: 8) {
                         Button(isJoined ? "Joined" : "Join") {
                             guard let community else { return }
@@ -2394,13 +2410,13 @@ struct MacScreenView: View {
                     }
                 }
 
-                MacPanel(title: communityDetailTab) {
+                MacPanel(title: communityDetailTab, compact: true) {
                     communityDetailTabContent
                 }
             }
             .frame(maxWidth: .infinity)
 
-            MacPanel(title: "About") {
+            MacPanel(title: "About", compact: true) {
                 Text(community?.summary ?? "A seeded community from the validation database.")
                     .font(MacType.body)
                     .foregroundStyle(MacPalette.muted)
@@ -2427,7 +2443,7 @@ struct MacScreenView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .frame(width: 300)
+            .frame(width: 280)
         }
         .sheet(isPresented: $showCommunityOptions) {
             communityOptionsSheet(community: community)
@@ -2478,7 +2494,7 @@ struct MacScreenView: View {
                 .accessibilityValue("Community Meetup")
                 .accessibilityIdentifier("community-detail-plan-event")
             } else {
-                ForEach(communityMeetings) { meeting in
+                MacPagedCollection(items: communityMeetings, pageSize: 3) { meeting in
                     Button {
                         selectedRecapMeetingId = meeting.id
                         navigate?(.meetOverview)
@@ -2509,7 +2525,8 @@ struct MacScreenView: View {
     private var meetRecap: some View {
         let meeting = currentRecapMeeting
         let connectedPeople = appState.soulmateMatches
-        return VStack(alignment: .leading, spacing: 12) {
+        return ScrollView(.vertical) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(meeting.map { LikemindedDate.full($0.scheduledAt) } ?? "Past meetup")
                 .font(LMType.eyebrow)
                 .tracking(LMType.eyebrowTracking)
@@ -2525,8 +2542,8 @@ struct MacScreenView: View {
                 .foregroundStyle(LMColor.inkPrimary)
                 .frame(maxWidth: 620, alignment: .leading)
         HStack(alignment: .top, spacing: 16) {
-            VStack(alignment: .leading, spacing: 12) {
-                MacPanel(title: "Meeting insights") {
+            VStack(alignment: .leading, spacing: 8) {
+                MacPanel(title: "Meeting insights", compact: true) {
                     metricRow([
                         ("\(meeting?.groupSize ?? 0)", "People attended"),
                         ("\(connectedPeople.count)", "Mutual matches"),
@@ -2536,12 +2553,13 @@ struct MacScreenView: View {
                         .padding(.bottom, 4)
                     tagWrap(meeting?.compositionSummary.split(separator: ".").prefix(3).map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) } ?? [])
                 }
-                MacPanel(title: "Your notes") {
-                    VStack(alignment: .leading, spacing: 12) {
+                MacPanel(title: "Your notes", compact: true) {
+                    VStack(alignment: .leading, spacing: 8) {
                         TextField("Add a private note...", text: $recapNote, axis: .vertical)
                             .font(MacType.body)
+                            .lineLimit(2...4)
                             .textFieldStyle(.plain)
-                            .padding(14)
+                            .padding(8)
                             .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 12))
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(MacPalette.line, lineWidth: 1))
                             .frame(minHeight: 56)
@@ -2566,14 +2584,14 @@ struct MacScreenView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            MacPanel(title: "People you connected with") {
+            MacPanel(title: "People you connected with", compact: true) {
                 if connectedPeople.isEmpty {
                     Text("No mutual matches from seeded meetups yet.")
                         .font(MacType.body)
                         .foregroundStyle(MacPalette.muted)
                 }
-                ForEach(connectedPeople) { match in
-                    HStack(spacing: 12) {
+                MacPagedCollection(items: connectedPeople, pageSize: 5) { match in
+                    HStack(spacing: 8) {
                         LMMonogramAvatar(name: match.name, size: 40)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(match.name)
@@ -2595,10 +2613,12 @@ struct MacScreenView: View {
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(MacPalette.line, lineWidth: 1))
                 }
             }
-            .frame(width: 360)
+            .frame(width: 340)
         }
         }
-        .padding(.bottom, 24)
+        .padding(.bottom, 8)
+        }
+        .scrollBounceBehavior(.basedOnSize)
         .task {
             if appState.isSignedIn {
                 recapNote = meeting?.recapNote ?? ""
@@ -2625,17 +2645,81 @@ struct MacScreenView: View {
 
     private func profileSurface(mode: ProfileSurfaceMode) -> some View {
         let reviewingSignals = mode == .signals
-        return HStack(alignment: .top, spacing: 24) {
+        return VStack(alignment: .leading, spacing: 8) {
+            if !reviewingSignals && appState.concernFlag && appState.profile != nil {
+                MacPanel(compact: true) {
+                    HStack(spacing: 8) {
+                        Label("Circle feels off", systemImage: "arrow.triangle.2.circlepath")
+                            .font(MacType.section)
+                            .foregroundStyle(MacPalette.ink)
+                        Spacer(minLength: 8)
+                        Button("Review concern") { showPlacementConcernDetails = true }
+                            .buttonStyle(MacSecondaryButtonStyle())
+                        Button("Start re-interview") {
+                            shouldHoldProfileInterviewStep = true
+                            profileOnboardingStep = 2
+                            navigate?(.profileOnboarding)
+                        }
+                        .buttonStyle(MacPrimaryButtonStyle())
+                        Button("Open Circles") { navigate?(.circlesRoom) }
+                            .buttonStyle(MacSecondaryButtonStyle())
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel("Circle feels off")
+                    .accessibilityValue(appState.displayPlacementConcern)
+                }
+                .sheet(isPresented: $showPlacementConcernDetails) {
+                    ScrollView {
+                        profilePlacementConcernCard
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .frame(width: 640, height: 300)
+                    .safeAreaInset(edge: .bottom) {
+                        Button("Done") { showPlacementConcernDetails = false }
+                            .buttonStyle(MacPrimaryButtonStyle())
+                            .padding(12)
+                    }
+                }
+            }
+            HStack(alignment: .top, spacing: 12) {
             if let profile = appState.profile {
                 let name = appState.profileDisplayName ?? "You"
                 let location = profile.basicInfo?.city ?? "Your location"
-                profileCard(name: name, location: location, profile: profile, editing: reviewingSignals)
-                VStack(spacing: 18) {
-                    if !reviewingSignals && appState.concernFlag {
-                        profilePlacementConcernCard
+                VStack(spacing: 10) {
+                    profileCard(name: name, location: location, profile: profile, editing: reviewingSignals)
+                    MacPanel(compact: true) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("Top interests")
+                                .font(MacType.section)
+                                .foregroundStyle(MacPalette.ink)
+                            Spacer()
+                            let interests = profile.interests.map(\.label)
+                            if interests.count > 5 {
+                                Button(showAllInterests ? "Show less" : "View all") {
+                                    showAllInterests.toggle()
+                                }
+                                .font(MacType.small.weight(.semibold))
+                                .foregroundStyle(MacPalette.accent)
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(showAllInterests ? "Show less" : "View all")
+                            }
+                        }
+                        let interests = profile.interests.map(\.label)
+                        if interests.isEmpty {
+                            Text("Interests appear after your voice profile.")
+                                .font(MacType.body)
+                                .foregroundStyle(MacPalette.muted)
+                        } else if showAllInterests {
+                            tagWrap(interests)
+                        } else {
+                            tagWrap(Array(interests.prefix(5)) + (interests.count > 5 ? ["+\(interests.count - 5)"] : []))
+                        }
                     }
-                    MacPanel {
-                        VStack(alignment: .leading, spacing: 12) {
+                }
+                .frame(width: 264)
+                VStack(spacing: 10) {
+                    MacPanel(compact: true) {
+                        VStack(alignment: .leading, spacing: 8) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text("What you care about")
                                     .font(MacType.section)
@@ -2664,8 +2748,8 @@ struct MacScreenView: View {
                         }
                     }
                     if let placement = appState.placement?.placement {
-                        MacPanel {
-                            VStack(alignment: .leading, spacing: 12) {
+                        MacPanel(compact: true) {
+                            VStack(alignment: .leading, spacing: 8) {
                                 Text("Why this placement")
                                     .font(MacType.section)
                                     .foregroundStyle(MacPalette.ink)
@@ -2673,7 +2757,7 @@ struct MacScreenView: View {
                                     .font(MacType.body)
                                     .foregroundStyle(MacPalette.muted)
                                 if !placement.fitReasons.isEmpty {
-                                    VStack(alignment: .leading, spacing: 10) {
+                                    VStack(alignment: .leading, spacing: 6) {
                                         ForEach(Array(placement.fitReasons.prefix(3).enumerated()), id: \.offset) { index, reason in
                                             HStack(alignment: .top, spacing: 10) {
                                                 Image(systemName: ["person.2", "target", "mountain.2"][index])
@@ -2716,38 +2800,11 @@ struct MacScreenView: View {
                             }
                         }
                     }
-                    MacPanel {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text("Top interests")
-                                .font(MacType.section)
-                                .foregroundStyle(MacPalette.ink)
-                            Spacer()
-                            let interests = profile.interests.map(\.label)
-                            if interests.count > 5 {
-                                Button(showAllInterests ? "Show less" : "View all") {
-                                    showAllInterests.toggle()
-                                }
-                                .font(MacType.small.weight(.semibold))
-                                .foregroundStyle(MacPalette.accent)
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(showAllInterests ? "Show less" : "View all")
-                            }
-                        }
-                        let interests = profile.interests.map(\.label)
-                        if interests.isEmpty {
-                            Text("Interests appear after your voice profile.")
-                                .font(MacType.body)
-                                .foregroundStyle(MacPalette.muted)
-                        } else if showAllInterests {
-                            tagWrap(interests)
-                        } else {
-                            tagWrap(Array(interests.prefix(5)) + (interests.count > 5 ? ["+\(interests.count - 5)"] : []))
-                        }
-                    }
+
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
             } else if appState.isSignedIn {
-                MacPanel(title: appState.isLoading ? "Loading profile..." : "Profile not ready") {
+                MacPanel(title: appState.isLoading ? "Loading profile..." : "Profile not ready", compact: true) {
                     Text(appState.loadError ?? "Complete your voice profile to see your placement, interests, and private signals here.")
                         .font(MacType.body)
                         .foregroundStyle(MacPalette.muted)
@@ -2763,6 +2820,7 @@ struct MacScreenView: View {
                     .foregroundStyle(MacPalette.muted)
             }
         }
+        }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .task {
             if appState.isSignedIn {
@@ -2777,9 +2835,9 @@ struct MacScreenView: View {
 
     private func profileCard(name: String, location: String, profile: UserProfile, editing: Bool) -> some View {
         let gender = profile.basicInfo?.gender
-        return MacPanel {
-            VStack(spacing: 16) {
-                MacProfilePortrait(assetName: "", size: 132, displayName: name)
+        return MacPanel(compact: true) {
+            VStack(spacing: 8) {
+                MacProfilePortrait(assetName: "", size: 88, displayName: name)
                     .padding(.top, 6)
                 Text(name)
                     .font(MacType.title)
@@ -2834,7 +2892,7 @@ struct MacScreenView: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .frame(width: 360)
+        .frame(maxWidth: .infinity)
     }
 
     private func profileSignalPill(_ item: ProfileSignalLabel) -> some View {
@@ -2842,7 +2900,7 @@ struct MacScreenView: View {
             Image(systemName: profileSignalIcon(for: item.title))
                 .font(LikemindedTypography.title3)
                 .foregroundStyle(MacPalette.accent)
-                .frame(width: 34, height: 34)
+                .frame(width: 28, height: 28)
                 .background(MacPalette.accentSoft, in: Circle())
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
@@ -2857,8 +2915,8 @@ struct MacScreenView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
         .background(MacPalette.background, in: Capsule())
         .overlay(Capsule().stroke(MacPalette.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
@@ -2866,8 +2924,8 @@ struct MacScreenView: View {
 
     private var profilePlacementConcernCard: some View {
         // Editorial alert — dense, actionable; never a sparse empty panel with harness copy.
-        MacPanel {
-            HStack(alignment: .top, spacing: 16) {
+        MacPanel(compact: true) {
+            HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "arrow.triangle.2.circlepath")
                     .font(MacType.iconMedium)
                     .foregroundStyle(MacPalette.accent)
@@ -2875,7 +2933,7 @@ struct MacScreenView: View {
                     .background(MacPalette.accentSoft.opacity(0.7), in: Circle())
                     .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text("Circle feels off")
                         .font(MacType.section)
                         .foregroundStyle(MacPalette.ink)
@@ -2888,8 +2946,11 @@ struct MacScreenView: View {
                         .foregroundStyle(MacPalette.muted)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    HStack(spacing: 10) {
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .trailing, spacing: 6) {
                         Button {
+                            showPlacementConcernDetails = false
                             shouldHoldProfileInterviewStep = true
                             profileOnboardingStep = 2
                             navigate?(.profileOnboarding)
@@ -2901,6 +2962,7 @@ struct MacScreenView: View {
                         .accessibilityLabel("Start re-interview")
 
                         Button {
+                            showPlacementConcernDetails = false
                             navigate?(.circlesRoom)
                         } label: {
                             Text("Open Circles")
@@ -2914,8 +2976,7 @@ struct MacScreenView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("Open Circles")
                     }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+
             }
         }
         .accessibilityElement(children: .contain)
@@ -2938,7 +2999,7 @@ struct MacScreenView: View {
     private var soulmateDiscover: some View {
         VStack(alignment: .leading, spacing: 18) {
             if !appState.hasLoadedSoulmateStatus && appState.isLoadingSoulmate {
-                MacPanel {
+                MacPanel(compact: true) {
                     HStack(spacing: 12) {
                         ProgressView()
                         Text("Loading Soulmate…")
@@ -2947,7 +3008,7 @@ struct MacScreenView: View {
                     }
                 }
             } else if !appState.hasLoadedSoulmateStatus, let error = appState.soulmateError {
-                MacPanel(title: "Soulmate unavailable") {
+                MacPanel(title: "Soulmate unavailable", compact: true) {
                     Text(error)
                         .font(MacType.body)
                         .foregroundStyle(MacPalette.muted)
@@ -2958,7 +3019,7 @@ struct MacScreenView: View {
                     .tint(MacPalette.accent)
                 }
             } else if !appState.soulmateEnabled {
-                MacPanel(title: "Soulmate is off") {
+                MacPanel(title: "Soulmate is off", compact: true) {
                     Text("Soulmate is off. Turn it on from Profile → Soulmate settings to see mutual connections after meetups.")
                         .font(MacType.body)
                         .foregroundStyle(MacPalette.muted)
@@ -2973,7 +3034,7 @@ struct MacScreenView: View {
                 }
             } else {
                 if let error = appState.soulmateError, appState.soulmateMatches.isEmpty {
-                    MacPanel(title: "Matches unavailable") {
+                    MacPanel(title: "Matches unavailable", compact: true) {
                         Text(error)
                             .font(MacType.body)
                             .foregroundStyle(MacPalette.muted)
@@ -2984,7 +3045,7 @@ struct MacScreenView: View {
                         .tint(MacPalette.accent)
                     }
                 } else if appState.soulmateMatches.isEmpty {
-                    MacPanel {
+                    MacPanel(compact: true) {
                         LMEditorialEmptyState(
                             title: "No mutual matches yet.",
                             message: "After a meetup, a connection appears here only when you both privately choose each other."
@@ -2997,20 +3058,26 @@ struct MacScreenView: View {
                         }
                     }
                 } else if let featured = appState.soulmateMatches.first {
-                    if deferredSoulmateMatchId == featured.matchId {
-                        soulmateDeferredMatchPlate(featured)
-                    } else {
-                        soulmateFeaturedMatchPlate(featured)
-                    }
-                    if appState.soulmateMatches.count > 1 {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Other thoughtful possibilities")
-                                .font(MacType.section)
-                                .foregroundStyle(MacPalette.ink)
-                            ForEach(appState.soulmateMatches.dropFirst()) { match in
-                                soulmateMatchCard(match)
-                                    .accessibilityElement(children: .contain)
+                    HStack(alignment: .top, spacing: 12) {
+                        Group {
+                            if deferredSoulmateMatchId == featured.matchId {
+                                soulmateDeferredMatchPlate(featured)
+                            } else {
+                                soulmateFeaturedMatchPlate(featured)
                             }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        if appState.soulmateMatches.count > 1 {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Other thoughtful possibilities")
+                                    .font(MacType.section)
+                                    .foregroundStyle(MacPalette.ink)
+                                MacPagedCollection(items: Array(appState.soulmateMatches.dropFirst()), pageSize: 4) { match in
+                                    soulmateMatchCard(match)
+                                        .accessibilityElement(children: .contain)
+                                }
+                            }
+                            .frame(width: 268)
                         }
                     }
                 }
@@ -3030,24 +3097,29 @@ struct MacScreenView: View {
     private func soulmateFeaturedMatchPlate(_ match: SoulmateMatch) -> some View {
         let detail = soulmateMatchDetail?.matchId == match.matchId ? soulmateMatchDetail : nil
         let reasons = soulmateConnectionReasons(for: match, detail: detail)
-        return VStack(alignment: .leading, spacing: 16) {
-            Text("This week's introduction.")
-                .font(LMType.screenTitle)
-                .tracking(LMType.screenTitleTracking)
-                .foregroundStyle(LMColor.inkPrimary)
-            Text("A slower way to meet someone, shaped by how you connect.")
-                .font(LMType.body)
-                .foregroundStyle(LMColor.inkSecondary)
-
-            LMMutualReveal(
-                selfName: appState.profile?.basicInfo?.name ?? "You",
-                matchName: match.name
-            ) {
-                EmptyView()
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("This week's introduction.")
+                        .font(LMType.screenTitle)
+                        .tracking(LMType.screenTitleTracking)
+                        .foregroundStyle(LMColor.inkPrimary)
+                    Text("A slower way to meet someone, shaped by how you connect.")
+                        .font(LMType.body)
+                        .foregroundStyle(LMColor.inkSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                LMMutualReveal(
+                    selfName: appState.profile?.basicInfo?.name ?? "You",
+                    matchName: match.name
+                ) {
+                    EmptyView()
+                }
+                .frame(width: 180)
             }
-            HStack(alignment: .top, spacing: 20) {
-                LMMonogramAvatar(name: match.name, size: 72)
-                VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 10) {
+                LMMonogramAvatar(name: match.name, size: 52)
+                VStack(alignment: .leading, spacing: 6) {
                     Text(match.name)
                         .font(LMType.screenTitle)
                         .foregroundStyle(LMColor.inkPrimary)
@@ -3056,7 +3128,14 @@ struct MacScreenView: View {
                         .foregroundStyle(LMColor.inkSecondary)
                     LMVoiceNotePreview()
                     if let detail, !detail.interests.isEmpty {
-                        LMChipOverflowRow(items: detail.interests.map(\.label), limit: 4)
+                        FlowLayout(spacing: 6) {
+                            ForEach(Array(detail.interests.prefix(4)), id: \.label) { interest in
+                                LMChip(text: interest.label)
+                            }
+                            if detail.interests.count > 4 {
+                                LMChip(text: "+\(detail.interests.count - 4)")
+                            }
+                        }
                     }
                     Text("Why you may connect")
                         .font(LMType.cardTitle)
@@ -3105,7 +3184,7 @@ struct MacScreenView: View {
                 }
             }
         }
-        .padding(24)
+        .padding(12)
         .frame(maxWidth: 760, alignment: .leading)
         .lmE1Card()
     }
@@ -3171,7 +3250,7 @@ struct MacScreenView: View {
             soulmateMatchDetailError = nil
             navigate?(.soulmateDetail)
         } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: 8) {
                 Text(matchInitials(match.name))
                     .font(MacType.roundedInitials)
                     .foregroundStyle(MacPalette.accent)
@@ -3185,17 +3264,17 @@ struct MacScreenView: View {
                     Text(soulmateMeetingLine(meetingId: match.meetingId, meetingDate: match.meetingDate))
                         .font(MacType.small)
                         .foregroundStyle(MacPalette.muted)
+                    Text("Mutual choice")
+                        .font(MacType.small)
+                        .foregroundStyle(MacPalette.muted)
                 }
-                Spacer(minLength: 12)
-                Text("Mutual choice")
-                    .font(MacType.small)
-                    .foregroundStyle(MacPalette.muted)
+                Spacer(minLength: 4)
                 Image(systemName: "chevron.right")
                     .font(MacType.iconSmall)
                     .foregroundStyle(MacPalette.muted)
                     .accessibilityHidden(true)
             }
-            .padding(14)
+            .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(MacPalette.line, lineWidth: 1))
@@ -3226,7 +3305,7 @@ struct MacScreenView: View {
         } ?? appState.soulmateMatches.first
         return Group {
             if appState.isLoadingSoulmate || isLoadingSoulmateMatchDetail {
-                MacPanel {
+                MacPanel(compact: true) {
                     HStack(spacing: 12) {
                         ProgressView()
                         Text("Loading mutual match…")
@@ -3235,7 +3314,7 @@ struct MacScreenView: View {
                     }
                 }
             } else if !appState.hasLoadedSoulmateStatus, let error = appState.soulmateError {
-                MacPanel(title: "Match unavailable") {
+                MacPanel(title: "Match unavailable", compact: true) {
                     Text(error)
                         .font(MacType.body)
                         .foregroundStyle(MacPalette.muted)
@@ -3249,13 +3328,13 @@ struct MacScreenView: View {
                     .tint(MacPalette.accent)
                 }
             } else if !appState.hasLoadedSoulmateStatus {
-                MacPanel(title: "Match unavailable") {
+                MacPanel(title: "Match unavailable", compact: true) {
                     Text("Soulmate status has not loaded yet.")
                         .font(MacType.body)
                         .foregroundStyle(MacPalette.muted)
                 }
             } else if let error = soulmateMatchDetailError {
-                MacPanel(title: "Match unavailable") {
+                MacPanel(title: "Match unavailable", compact: true) {
                     Text(error)
                         .font(MacType.body)
                         .foregroundStyle(MacPalette.muted)
@@ -3266,9 +3345,9 @@ struct MacScreenView: View {
                     .tint(MacPalette.accent)
                 }
             } else if let match = selectedMatch {
-                HStack(alignment: .top, spacing: 20) {
+                HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 10) {
-                        ForEach(appState.soulmateMatches) { item in
+                        MacPagedCollection(items: appState.soulmateMatches, pageSize: 6) { item in
                             Button {
                                 selectedSoulmateMatchId = item.matchId
                                 soulmateMatchDetail = nil
@@ -3286,10 +3365,10 @@ struct MacScreenView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    .frame(width: 280)
+                    .frame(width: 240)
 
-                    VStack(alignment: .leading, spacing: 16) {
-                        HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .center, spacing: 10) {
                             LMMonogramAvatar(name: match.name, size: 72)
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(match.name)
@@ -3330,7 +3409,7 @@ struct MacScreenView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
             } else {
-                MacPanel(title: "Match unavailable") {
+                MacPanel(title: "Match unavailable", compact: true) {
                     Text("This mutual match is no longer available. Return to your matches and choose another connection.")
                         .font(MacType.body)
                         .foregroundStyle(MacPalette.muted)
@@ -3759,16 +3838,19 @@ struct MacScreenView: View {
 
     private var createEvent: some View {
         VStack(alignment: .leading, spacing: 0) {
-        ScrollView {
-        VStack(alignment: .leading, spacing: 20) {
+        ScrollView(.vertical) {
+        VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(screen.title)
-                    .font(MacType.title)
-                    .foregroundStyle(MacPalette.ink)
-                Text(screen.subtitle)
-                    .font(MacType.body)
-                    .foregroundStyle(MacPalette.muted)
-                    .frame(maxWidth: 520, alignment: .leading)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(screen.title)
+                        .font(MacType.title)
+                        .foregroundStyle(MacPalette.ink)
+                    Text(screen.subtitle)
+                        .font(MacType.body)
+                        .foregroundStyle(MacPalette.muted)
+                        .frame(maxWidth: 520, alignment: .leading)
+                    Spacer(minLength: 0)
+                }
                 HStack(spacing: 10) {
                     compactEventTypePill("Meetup", icon: "person.3")
                     compactEventTypePill("Listening Session", icon: "waveform")
@@ -3776,10 +3858,10 @@ struct MacScreenView: View {
                 }
             }
 
-            HStack(alignment: .top, spacing: 28) {
-                VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
                     labeledTextField("Event name", text: $eventName, placeholder: "Saturday Jazz Listening Session")
-                    HStack(spacing: 12) {
+                    HStack(spacing: 8) {
                         labeledTextField("Date", text: $eventDate, placeholder: "Sat, Jul 5, 2025")
                         labeledTextField("Time", text: $eventTime, placeholder: "7:00 PM")
                             .frame(width: 150)
@@ -3789,15 +3871,15 @@ struct MacScreenView: View {
                         Text("Details")
                             .font(MacType.small.weight(.semibold))
                         TextField("What should people know?", text: $eventDetails, axis: .vertical)
-                            .lineLimit(4...6)
+                            .lineLimit(3...5)
                             .font(MacType.body)
                             .textFieldStyle(.plain)
-                            .padding(12)
+                            .padding(8)
                             .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 12))
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(MacPalette.line, lineWidth: 1))
                             .accessibilityLabel("Event details")
                     }
-                    HStack(spacing: 12) {
+                    HStack(spacing: 8) {
                         eventSecondaryButton(eventCoverAdded ? "Cover added" : "Add cover", icon: "photo") {
                             eventCoverAdded = true
                             createEventStatus = "Jazz listening cover added to preview."
@@ -3815,14 +3897,14 @@ struct MacScreenView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .topLeading)
 
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text("Live preview")
                         .font(MacType.section)
                         .foregroundStyle(MacPalette.ink)
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 8) {
                         DoodleCover(
                             assetName: eventPreviewCoverAsset,
-                            height: 168,
+                            height: 128,
                             cornerRadius: 14,
                             scrim: false
                         )
@@ -3853,7 +3935,7 @@ struct MacScreenView: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    .padding(20)
+                    .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .overlay(
@@ -3861,11 +3943,12 @@ struct MacScreenView: View {
                             .stroke(MacPalette.line, lineWidth: 1)
                     )
                 }
-                .frame(width: 380)
+                .frame(width: 340)
                 .frame(maxHeight: .infinity, alignment: .top)
             }
         }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         LMStickyFooter {
             Button(isCreatingEvent ? "Creating…" : "Create event") {
@@ -3967,7 +4050,7 @@ struct MacScreenView: View {
             TextField(placeholder, text: text)
                 .font(MacType.body)
                 .textFieldStyle(.plain)
-                .padding(12)
+                .padding(8)
                 .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(MacPalette.line, lineWidth: 1))
                 .accessibilityLabel(label)
@@ -4031,10 +4114,10 @@ struct MacScreenView: View {
 
     private var createCommunity: some View {
         VStack(spacing: 0) {
-        ScrollView {
-        HStack(alignment: .top, spacing: 24) {
-            MacPanel(title: "Community details") {
-                VStack(alignment: .leading, spacing: 14) {
+        ScrollView(.vertical) {
+        HStack(alignment: .top, spacing: 10) {
+            MacPanel(title: "Community details", compact: true) {
+                VStack(alignment: .leading, spacing: 8) {
                     // Same labeledTextField path as create-event so AX type/set-value
                     // binds SwiftUI state (plain TextField + mismatched label was flaky).
                     labeledTextField("Community name", text: $newCommunityName, placeholder: "Slow Sundays")
@@ -4043,9 +4126,9 @@ struct MacScreenView: View {
                             .font(MacType.small.weight(.semibold))
                         TextField("What should this community help people do?", text: $newCommunitySummary, axis: .vertical)
                             .font(MacType.body)
-                            .lineLimit(3...5)
+                            .lineLimit(2...4)
                             .textFieldStyle(.plain)
-                            .padding(12)
+                            .padding(8)
                             .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 12))
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(MacPalette.line, lineWidth: 1))
                             .accessibilityLabel("Community summary")
@@ -4059,9 +4142,9 @@ struct MacScreenView: View {
                     }
                 }
             }
-            MacPanel(title: "Preview") {
-                VStack(alignment: .leading, spacing: 16) {
-                    DoodleCover(assetName: DoodleArt.community("draft"), height: 150, cornerRadius: 18, scrimStyle: .bottomBand)
+            MacPanel(title: "Preview", compact: true) {
+                VStack(alignment: .leading, spacing: 10) {
+                    DoodleCover(assetName: DoodleArt.community("draft"), height: 128, cornerRadius: 18, scrimStyle: .bottomBand)
                         .overlay(alignment: .bottomLeading) {
                             // Keep placeholder distinct from the form field AX label
                             // ("Community name") so CUA focus/type hits the TextField.
@@ -4088,6 +4171,7 @@ struct MacScreenView: View {
             }
         }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity, alignment: .leading)
         LMStickyFooter {
             Button(isCreatingCommunity ? "Creating" : "Create community") {
@@ -4512,7 +4596,8 @@ struct MacScreenView: View {
     // MARK: - 16. profileOnboarding
 
     private var profileOnboarding: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        ScrollView(.vertical) {
+        VStack(alignment: .leading, spacing: 10) {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(LMColor.surfaceMuted)
@@ -4539,11 +4624,11 @@ struct MacScreenView: View {
                     profileBasicsStepPanel
                 }
             }
-            .frame(maxWidth: 640, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .frame(minWidth: MacWindowMetrics.minWidth - 220, minHeight: MacWindowMetrics.minHeight - 48)
-        .padding(.bottom, 24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
         .task {
             if appState.isSignedIn {
                 await appState.loadCurrentProfile()
@@ -4609,7 +4694,7 @@ struct MacScreenView: View {
     }
 
     private var profileBasicsStepPanel: some View {
-        MacPanel {
+        MacPanel(compact: true) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("About you")
@@ -4729,7 +4814,7 @@ struct MacScreenView: View {
             .disabled(isSavingProfileBasics || !isProfileBasicsValid)
             .accessibilityLabel("Continue")
         }
-        .frame(width: 450)
+        .frame(maxWidth: 720)
     }
 
     private var profileBasicsAvatarInitials: String {
@@ -4816,8 +4901,12 @@ struct MacScreenView: View {
     }
 
     private var profileVoiceStepPanel: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(spacing: 16) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+        return layout {
+            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 LMVoiceOrb(
                     size: 120,
                     isRecording: profileVoiceIsActive,
@@ -4834,7 +4923,7 @@ struct MacScreenView: View {
                     .font(LMType.body)
                     .foregroundStyle(LMColor.inkSecondary)
                     .multilineTextAlignment(.center)
-                HStack(spacing: 10) {
+                VStack(spacing: 6) {
                     Button {
                         Task { await appState.startVoiceProfile() }
                     } label: {
@@ -4855,13 +4944,13 @@ struct MacScreenView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(24)
+            .padding(14)
             .lmE1Card()
 
             if !MacAppState.devProfileEmptyPreview {
-            MacPanel(dark: false) {
-                HStack(alignment: .top, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 12) {
+            MacPanel(dark: false, compact: true) {
+                HStack(alignment: .top, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("Or type your answers")
                             .font(LMType.cardTitle)
                             .foregroundStyle(LMColor.inkPrimary)
@@ -4887,13 +4976,15 @@ struct MacScreenView: View {
                         audioLevel: appState.realtimeInputLevel,
                         exposesAudioLevel: appState.realtimeStatus == RealtimeVoicePhase.streaming.rawValue
                     )
-                        .frame(width: 120, height: 100)
+                        .frame(width: 72, height: 64)
                 }
                 .frame(maxWidth: .infinity)
             }
             }
+            }
+            .frame(width: dynamicTypeSize.isAccessibilitySize ? nil : (MacAppState.devProfileEmptyPreview ? 450 : 260))
             if !MacAppState.devProfileEmptyPreview {
-            MacPanel(title: "AI profile interview") {
+            MacPanel(title: "AI profile interview", compact: true) {
                 Text("Reply by typing below, or use voice. Your answers stay private and shape your placement.")
                     .font(MacType.small)
                     .foregroundStyle(MacPalette.muted)
@@ -4933,15 +5024,15 @@ struct MacScreenView: View {
                         }
                     }
                 }
-                .frame(minHeight: 220, maxHeight: 280)
+                .frame(minHeight: 120, maxHeight: 160)
                 VStack(alignment: .leading, spacing: 10) {
                     TextField("Reply to the AI…", text: $voiceReflectionDraft, axis: .vertical)
-                        .lineLimit(2...5)
+                        .lineLimit(2...4)
                         .font(MacType.body)
                         .textFieldStyle(.plain)
-                        .padding(12)
+                        .padding(8)
                         .accessibilityLabel("Reply to the AI")
-                    HStack(spacing: 12) {
+                    HStack(spacing: 8) {
                         Button {
                             Task {
                                 if appState.realtimeStatus == RealtimeVoicePhase.streaming.rawValue
@@ -4960,9 +5051,6 @@ struct MacScreenView: View {
                             )
                         }
                         .buttonStyle(.bordered)
-                        Text("Voice and typed replies are equally powerful.")
-                            .font(MacType.small)
-                            .foregroundStyle(MacPalette.muted)
                         Spacer(minLength: 8)
                         Button(isSavingVoiceReflection ? "Thinking…" : "Send reply") {
                             Task { await sendProfileInterviewReply() }
@@ -4972,6 +5060,9 @@ struct MacScreenView: View {
                         .accessibilityLabel("Send reply")
                         .disabled(isSavingVoiceReflection || profileInterviewReady || voiceReflectionDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
+                    Text("Voice and typed replies are equally powerful.")
+                        .font(MacType.small)
+                        .foregroundStyle(MacPalette.muted)
                 }
                 .padding(8)
                 .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -4987,7 +5078,7 @@ struct MacScreenView: View {
                     }
                     .buttonStyle(.bordered)
                 }
-                HStack(spacing: 12) {
+                HStack(spacing: 8) {
                     if profileInterviewReady {
                         Button(isSavingVoiceReflection ? "Saving…" : "Complete profile") {
                             Task { await completeProfileInterview() }
@@ -5009,7 +5100,7 @@ struct MacScreenView: View {
     }
 
     private var profileJoinCircleStepPanel: some View {
-        MacPanel(title: appState.placement?.placement == nil ? "Your circle comes next" : "Your circle is ready") {
+        MacPanel(title: appState.placement?.placement == nil ? "Your circle comes next" : "Your circle is ready", compact: true) {
             Text(appState.placement?.placement == nil
                 ? "Complete your AI profile and we'll explain the circle chosen for you."
                 : "Your interview shaped this placement. Open your circle when you're ready to meet the people in it.")
@@ -5031,7 +5122,7 @@ struct MacScreenView: View {
             .disabled(appState.placement?.placement == nil)
             .opacity(1)
         }
-        .frame(width: 450)
+        .frame(maxWidth: 720)
         .task {
             if appState.isSignedIn {
                 await appState.loadCurrentPlacement()
@@ -5228,8 +5319,8 @@ struct MacScreenView: View {
     // MARK: - 17. settingsSoulmate
 
     private var settingsSoulmate: some View {
-        HStack(alignment: .top, spacing: 22) {
-            MacPanel(title: "Settings") {
+        HStack(alignment: .top, spacing: 14) {
+            MacPanel(title: "Settings", compact: true) {
                 VStack(alignment: .leading, spacing: 4) {
                     settingsNavButton(.account)
                     settingsNavButton(.privacy)
@@ -5259,7 +5350,7 @@ struct MacScreenView: View {
                     .disabled(isDeletingAccount)
                 }
             }
-            .frame(width: 290)
+            .frame(width: 248)
             settingsDetailPanel
         }
         .task {
@@ -5356,7 +5447,7 @@ struct MacScreenView: View {
     private var settingsDetailPanel: some View {
         switch selectedSettingsPane {
         case .account:
-            MacPanel(title: "Account") {
+            MacPanel(title: "Account", compact: true) {
                 formLine("Name", value: appState.profile?.basicInfo?.name ?? "Not set")
                 formLine("City", value: appState.profile?.basicInfo?.city ?? "Not set")
                 formLine("Gender", value: appState.profile?.basicInfo?.gender?.label ?? "Not set")
@@ -5366,7 +5457,7 @@ struct MacScreenView: View {
                     .padding(.top, 8)
             }
         case .privacy:
-            MacPanel(title: "Privacy & safety") {
+            MacPanel(title: "Privacy & safety", compact: true) {
                 Toggle("Share product analytics", isOn: Binding(
                     get: { !LikemindedAnalytics.shared.isOptedOut },
                     set: { LikemindedAnalytics.shared.setOptedOut(!$0) }
@@ -5380,7 +5471,7 @@ struct MacScreenView: View {
                 macPrivacyPolicyContent
             }
         case .notifications:
-            MacPanel(title: "Notifications") {
+            MacPanel(title: "Notifications", compact: true) {
                 Toggle("Meet reminders", isOn: .constant(true))
                     .toggleStyle(.switch)
                     .tint(MacPalette.accent)
@@ -5395,7 +5486,7 @@ struct MacScreenView: View {
                     .foregroundStyle(MacPalette.muted)
             }
         case .connectedApps:
-            MacPanel(title: "Connected apps") {
+            MacPanel(title: "Connected apps", compact: true) {
                 Text("No integrations connected yet.")
                     .font(MacType.body)
                     .foregroundStyle(MacPalette.muted)
@@ -5403,14 +5494,14 @@ struct MacScreenView: View {
                 Label("LiveKit group meets (when scheduled)", systemImage: "video")
             }
         case .appearance:
-            MacPanel(title: "Appearance") {
+            MacPanel(title: "Appearance", compact: true) {
                 appearanceThemePicker
                 Text("Choose light, dark, or match your Mac.")
                     .font(MacType.small)
                     .foregroundStyle(MacPalette.muted)
             }
         case .language:
-            MacPanel(title: "Language") {
+            MacPanel(title: "Language", compact: true) {
                 Picker("App language", selection: .constant("en")) {
                     Text("English").tag("en")
                     Text("Hindi").tag("hi")
@@ -5420,19 +5511,20 @@ struct MacScreenView: View {
                     .foregroundStyle(MacPalette.muted)
             }
         case .helpSupport:
-            MacPanel(title: "Help & support") {
+            MacPanel(title: "Help & support", compact: true) {
                 settingsInfoPanel(
                     title: "Help & FAQ",
                     sections: MacSettingsInfoContent.helpFAQ
                 )
-                Divider().padding(.vertical, 8)
+                Divider().padding(.vertical, 4)
                 Text("Send a tester support note. It is saved through the authenticated feedback API.")
                     .font(MacType.small)
                     .foregroundStyle(MacPalette.muted)
+                HStack(alignment: .bottom, spacing: 8) {
                 TextField("What needs help?", text: $supportNote, axis: .vertical)
-                    .lineLimit(3...6)
+                    .lineLimit(2...4)
                     .textFieldStyle(.plain)
-                    .padding(12)
+                    .padding(8)
                     .background(MacPalette.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(MacPalette.line, lineWidth: 1))
                     .accessibilityLabel("What needs help?")
@@ -5451,6 +5543,7 @@ struct MacScreenView: View {
                 .tint(MacPalette.accent)
                 .accessibilityLabel("Send support note")
                 .disabled(isSendingSupport || supportNote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
                 if let supportStatus {
                     Text(supportStatus)
                         .font(MacType.small)
@@ -5460,7 +5553,7 @@ struct MacScreenView: View {
         case .soulmate:
             soulmateSettingsPanel
         case .howItWorks:
-            MacPanel(title: "How Soulmate works") {
+            MacPanel(title: "How Soulmate works", compact: true) {
                 settingsInfoPanel(
                     title: "How Soulmate works",
                     sections: MacSettingsInfoContent.howSoulmateWorks,
@@ -5470,56 +5563,52 @@ struct MacScreenView: View {
         }
     }
 
-    @ViewBuilder
     private var macPrivacyPolicyContent: some View {
-        ScrollView(.vertical, showsIndicators: true) {
-            VStack(alignment: .leading, spacing: 18) {
-                Text(LikemindedPrivacyPolicy.title)
-                    .font(MacType.section)
-                    .foregroundStyle(MacPalette.ink)
-                    .accessibilityIdentifier("privacy-policy-title")
-
+        VStack(alignment: .leading, spacing: 8) {
+            Text(LikemindedPrivacyPolicy.title)
+                .font(MacType.section)
+                .foregroundStyle(MacPalette.ink)
+                .accessibilityIdentifier("privacy-policy-title")
+            Picker("Privacy policy section", selection: $selectedPrivacyPolicySection) {
+                Text("Overview").tag(0)
+                ForEach(Array(LikemindedPrivacyPolicy.sections.enumerated()), id: \.offset) { index, section in
+                    Text(section.title).tag(index + 1)
+                }
+            }
+            .pickerStyle(.menu)
+            if selectedPrivacyPolicySection == 0 {
                 Text(LikemindedPrivacyPolicy.intro)
                     .font(MacType.body)
-                    .foregroundStyle(MacPalette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-
-                ForEach(LikemindedPrivacyPolicy.sections, id: \.title) { section in
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(section.title.uppercased())
-                            .font(MacType.eyebrow)
-                            .foregroundStyle(MacPalette.accent)
-                        Divider().overlay(MacPalette.line)
-                        ForEach(section.items, id: \.self) { item in
-                            Text("•  \(item)")
-                                .font(MacType.body)
-                                .foregroundStyle(MacPalette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
+            } else if LikemindedPrivacyPolicy.sections.indices.contains(selectedPrivacyPolicySection - 1) {
+                let section = LikemindedPrivacyPolicy.sections[selectedPrivacyPolicySection - 1]
+                Text(section.title)
+                    .font(MacType.cardTitle)
+                ForEach(section.items, id: \.self) { item in
+                    Text("•  \(item)")
+                        .font(MacType.body)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-
-                Text(LikemindedPrivacyPolicy.footer)
-                    .font(MacType.body)
-                    .foregroundStyle(MacPalette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
-
-                Link("Open public privacy policy", destination: LikemindedPrivacyPolicy.publicURL)
-                    .font(MacType.body.weight(.semibold))
-                    .foregroundStyle(MacPalette.accent)
             }
+            Text(LikemindedPrivacyPolicy.footer)
+                .font(MacType.small)
+                .foregroundStyle(MacPalette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Link("Open public privacy policy", destination: LikemindedPrivacyPolicy.publicURL)
+                .font(MacType.body.weight(.semibold))
+                .foregroundStyle(MacPalette.accent)
         }
-        .frame(maxHeight: 520)
     }
 
     private var soulmateSettingsPanel: some View {
-        MacPanel {
-            VStack(alignment: .leading, spacing: 22) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Soulmate")
-                        .font(MacType.subheading)
-                        .foregroundStyle(MacPalette.ink)
+        MacPanel(compact: true) {
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("Soulmate")
+                            .font(MacType.subheading)
+                            .foregroundStyle(MacPalette.ink)
+                        Spacer(minLength: 8)
                     Toggle("Enable Soulmate", isOn: Binding(
                         get: { appState.soulmateEnabled },
                         set: { enabled in
@@ -5531,6 +5620,7 @@ struct MacScreenView: View {
                     .font(MacType.button)
                     .accessibilityLabel("Enable Soulmate")
                     .accessibilityValue(appState.soulmateEnabled ? "On" : "Off")
+                    }
                     Text("Soulmate currently creates connections only after people attend the same meetup and privately choose each other.")
                         .font(MacType.body)
                         .foregroundStyle(MacPalette.muted)
@@ -5541,7 +5631,7 @@ struct MacScreenView: View {
                     .font(MacType.small)
                     .foregroundStyle(MacPalette.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(12)
+                    .padding(8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(MacPalette.accentSoft.opacity(0.45), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
@@ -5571,7 +5661,7 @@ struct MacScreenView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Visibility")
                         .font(MacType.small.weight(.semibold))
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 6) {
                         MacRadioCard(
                             title: "Circles only",
                             detail: "Saved visibility preference: circles only.",
@@ -5596,7 +5686,8 @@ struct MacScreenView: View {
                     }
                 }
 
-                Button(isSavingSoulmatePrefs ? "Saving…" : "Save preferences") {
+                HStack(spacing: 12) {
+                    Button(isSavingSoulmatePrefs ? "Saving…" : "Save preferences") {
                     Task {
                         isSavingSoulmatePrefs = true
                         let saved = await appState.saveSoulmatePreferences(appState.soulmatePreferences)
@@ -5609,14 +5700,8 @@ struct MacScreenView: View {
                 .accessibilityLabel("Save preferences")
                 .accessibilityAddTraits(.isButton)
                 .disabled(isSavingSoulmatePrefs)
-                if let soulmatePrefsStatus {
-                    Text(soulmatePrefsStatus)
-                        .font(MacType.small)
-                        .foregroundStyle(MacPalette.muted)
-                }
-
-                Divider()
-                Button("How Soulmate works") {
+                    Spacer(minLength: 0)
+                    Button("How Soulmate works") {
                     selectedSettingsPane = .howItWorks
                 }
                 .font(MacType.button)
@@ -5625,6 +5710,12 @@ struct MacScreenView: View {
                 .accessibilityLabel("How Soulmate works")
                 .accessibilityAddTraits(.isButton)
                 .underline()
+                }
+                if let soulmatePrefsStatus {
+                    Text(soulmatePrefsStatus)
+                        .font(MacType.small)
+                        .foregroundStyle(MacPalette.muted)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
@@ -5707,18 +5798,18 @@ struct MacScreenView: View {
                 if index > 0 {
                     Divider()
                         .overlay(MacPalette.line)
-                        .padding(.vertical, 18)
+                        .padding(.vertical, 6)
                 }
-                HStack(alignment: .top, spacing: 14) {
+                HStack(alignment: .top, spacing: 5) {
                     ZStack {
                         Circle()
                             .fill(MacPalette.accentSoft)
-                            .frame(width: 44, height: 44)
+                            .frame(width: 32, height: 32)
                         Image(systemName: section.icon)
                             .font(MacType.icon)
                             .foregroundStyle(MacPalette.accent)
                     }
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 5) {
                         Text(section.eyebrow.uppercased())
                             .font(MacType.eyebrow)
                             .foregroundStyle(MacPalette.accent)
@@ -5726,7 +5817,7 @@ struct MacScreenView: View {
                             .font(MacType.serifCallout)
                             .foregroundStyle(MacPalette.ink)
                         ForEach(section.bullets, id: \.self) { bullet in
-                            HStack(alignment: .top, spacing: 8) {
+                            HStack(alignment: .top, spacing: 5) {
                                 Text("•")
                                 Text(bullet)
                                     .font(MacType.body)
@@ -5747,7 +5838,7 @@ struct MacScreenView: View {
                         .foregroundStyle(MacPalette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, 20)
+                .padding(.top, 8)
             }
         }
     }
@@ -6189,6 +6280,60 @@ struct FlowLayout: Layout {
             subview.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
             x += size.width + spacing
             lineHeight = max(lineHeight, size.height)
+        }
+    }
+}
+
+/// Keep fixed panels bounded without dropping any live rows. Growing collection
+/// views elsewhere retain their ordinary native scroll surfaces.
+private struct MacPagedCollection<Item: Identifiable, Row: View>: View {
+    let items: [Item]
+    let pageSize: Int
+    @ViewBuilder var row: (Item) -> Row
+    @State private var page = 0
+
+    init(items: [Item], pageSize: Int, @ViewBuilder row: @escaping (Item) -> Row) {
+        precondition(pageSize > 0)
+        self.items = items
+        self.pageSize = pageSize
+        self.row = row
+    }
+
+    private var pageCount: Int { max(1, (items.count + pageSize - 1) / pageSize) }
+    private var currentPage: Int { min(page, pageCount - 1) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(items.dropFirst(currentPage * pageSize).prefix(pageSize))) { item in
+                row(item)
+            }
+            if pageCount > 1 {
+                HStack(spacing: 8) {
+                    Button {
+                        page = max(0, currentPage - 1)
+                    } label: {
+                        Image(systemName: "chevron.left")
+                    }
+                    .accessibilityLabel("Previous page")
+                    .disabled(currentPage == 0)
+                    Spacer(minLength: 0)
+                    Text("\(currentPage + 1) of \(pageCount)")
+                        .font(MacType.small)
+                        .foregroundStyle(MacPalette.muted)
+                    Spacer(minLength: 0)
+                    Button {
+                        page = min(pageCount - 1, currentPage + 1)
+                    } label: {
+                        Image(systemName: "chevron.right")
+                    }
+                    .accessibilityLabel("Next page")
+                    .disabled(currentPage + 1 >= pageCount)
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+        .onChange(of: pageCount) { _, count in
+            page = min(page, count - 1)
         }
     }
 }

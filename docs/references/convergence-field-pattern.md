@@ -202,7 +202,7 @@ separator reappears.
 
 SwiftUI `.frame(minWidth:minHeight:)` does **not** stop macOS resize.
 `MacWindowChromeHider` sets `window.contentMinSize` and `window.minSize` from
-`MacWindowMetrics` (currently **1200×820** default and min). Compare captures
+`MacWindowMetrics` (currently **1200×820** default, **1120×800** minimum). Compare captures
 at **min and tall** heights — rim fades and title-bar bleed only show on one
 extreme.
 

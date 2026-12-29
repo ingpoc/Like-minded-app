@@ -105,7 +105,10 @@ struct MacRootView: View {
                                     VStack(spacing: 18) {
                                         screenContent
                                     }
-                                    .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 48), alignment: .top)
+                                    // Include 18 + 36 outer insets, the canvas's 20-point inset
+                                    // and its 1-point validation end marker. Otherwise even short
+                                    // content overflows every window size by 27 points.
+                                    .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 75), alignment: .top)
                                     .padding(.horizontal, 28)
                                     .padding(.top, 18)
                                     .padding(.bottom, 36)
