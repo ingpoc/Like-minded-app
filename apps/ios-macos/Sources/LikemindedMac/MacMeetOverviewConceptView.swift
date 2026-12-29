@@ -85,9 +85,13 @@ struct MacMeetOverviewConceptView: View {
                     .foregroundStyle(LMColor.inkSecondary)
                 HStack(spacing: 10) {
                     LMAttendeeStack(names: ["Priya Shah", "Gurusharan Gupta", "Meera Iyer", "Arjun Nair"], extraCount: max(0, going - 4))
-                    Text("\(going) going · hosted by \(meeting?.hostName ?? "Priya Shah")")
+                    if isReserved {
+                        LMMonogramAvatar(name: "You", size: 28)
+                    }
+                    Text("\(going + (isReserved ? 1 : 0)) going · hosted by \(meeting?.hostName ?? "Priya Shah")")
                         .font(LMType.label)
                         .foregroundStyle(LMColor.inkSecondary)
+                        .contentTransition(.numericText())
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -100,11 +104,17 @@ struct MacMeetOverviewConceptView: View {
                         }
                         navigate?(.meetVideoCall)
                     } else {
-                        isReserved = true
+                        withAnimation(LMMotion.snappy) {
+                            isReserved = true
+                        }
                     }
                 } label: {
-                    Text(isReserved ? "You're in" : "I'm in")
-                        .frame(maxWidth: .infinity)
+                    HStack(spacing: 8) {
+                        Image(systemName: isReserved ? "checkmark.circle.fill" : "hand.raised")
+                            .symbolEffect(.bounce.up, value: isReserved)
+                        Text(isReserved ? "You're in" : "I'm in")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(LMPrimaryButtonStyle())
                 .accessibilityLabel(isReserved ? "You're in" : "I'm in")

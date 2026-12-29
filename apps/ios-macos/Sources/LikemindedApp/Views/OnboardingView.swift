@@ -353,7 +353,7 @@ struct OnboardingView: View {
         isSavingBasics = false
         if saved {
             basicsStatus = "Saved"
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
+            withAnimation(LMMotion.smooth) {
                 step = 2
             }
         } else {
@@ -381,7 +381,7 @@ struct OnboardingView: View {
         isSavingVoice = false
         if saved {
             voiceStatus = "Voice profile refreshed."
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
+            withAnimation(LMMotion.smooth) {
                 step = 3
             }
         } else {

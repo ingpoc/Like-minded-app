@@ -773,7 +773,7 @@ final class MacAppState: ObservableObject {
     func setSoulmateEnabled(_ enabled: Bool) async {
         do {
             try await client.setSoulmateEnabled(enabled)
-            withAnimation(.spring(response: 0.38, dampingFraction: 0.82)) {
+            withAnimation(LMMotion.smooth) {
                 soulmateEnabled = enabled
             }
             await fetchSoulmateStatus()

@@ -104,6 +104,7 @@ targets:
       testTargets:
         - LikemindedAnalyticsTests
         - LikemindedAuthTests
+        - LikemindedMotionTests
 
   LikemindedMac:
     type: application
@@ -174,6 +175,7 @@ targets:
       gatherCoverageData: false
       testTargets:
         - LikemindedMacAuthTests
+        - LikemindedMacMotionTests
 
   LikemindedAnalyticsTests:
     type: bundle.unit-test
@@ -216,5 +218,31 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gurusharan.likeminded.mac-auth-tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+
+  LikemindedMotionTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Tests/LikemindedMotionTests
+      - path: Sources/Shared/LikemindedMotion.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gurusharan.likeminded.motion-tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+
+  LikemindedMacMotionTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Tests/LikemindedMacMotionTests
+      - path: Sources/Shared/LikemindedMotion.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gurusharan.likeminded.mac-motion-tests
         GENERATE_INFOPLIST_FILE: YES
         CODE_SIGNING_ALLOWED: NO

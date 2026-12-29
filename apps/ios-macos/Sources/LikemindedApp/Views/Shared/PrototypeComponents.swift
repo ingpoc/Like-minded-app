@@ -474,14 +474,7 @@ struct LikemindedEntranceModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(isActive ? 1 : 0)
-            .blur(radius: isActive ? 0 : 4)
-            .scaleEffect(isActive ? 1 : scale, anchor: .topLeading)
-            .offset(x: isActive ? 0 : x, y: isActive ? 0 : y)
-            .animation(
-                .spring(response: 0.78, dampingFraction: 0.9)
-                    .delay(Double(order) * 0.045),
-                value: isActive
-            )
+            .animation(LMMotion.chatInsert, value: isActive)
     }
 }
 

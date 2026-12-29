@@ -64,7 +64,7 @@ struct MacRootView: View {
     private var usesPinnedChrome: Bool {
         switch displayedScreen {
         case .chat, .messages, .meetVideoCall, .createEvent, .createCommunity, .profileOnboarding,
-             .notifications:
+             .notifications, .meetRecap:
             return true
         default:
             return false
@@ -91,6 +91,7 @@ struct MacRootView: View {
             ZStack {
                 (displayedScreen == .meetVideoCall ? LMColor.callCanvas : MacPalette.background)
                     .ignoresSafeArea()
+                    .allowsHitTesting(false)
 
                 Group {
                     if displayedScreen == .welcome || isCirclesPlacementScreen || usesPinnedChrome {
@@ -104,7 +105,10 @@ struct MacRootView: View {
                                     VStack(spacing: 18) {
                                         screenContent
                                     }
-                                    .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 48), alignment: .top)
+                                    // Include 18 + 36 outer insets, the canvas's 20-point inset
+                                    // and its 1-point validation end marker. Otherwise even short
+                                    // content overflows every window size by 27 points.
+                                    .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 75), alignment: .top)
                                     .padding(.horizontal, 28)
                                     .padding(.top, 18)
                                     .padding(.bottom, 36)
@@ -116,6 +120,7 @@ struct MacRootView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .macDetailCrossfade(id: displayedScreen)
                 .overlay(alignment: .topLeading) {
                     if appState.isSignedIn,
                        displayedScreen != .welcome,
@@ -189,6 +194,12 @@ struct MacRootView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .macPrototypeSelectSoulmate)) { _ in
             selectedScreen = .soulmateDiscover
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .macPrototypeSelectSettings)) { _ in
+            selectedScreen = .settingsSoulmate
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .macPrototypeFocusSearch)) { _ in
+            selectedScreen = .messages
         }
         .onAppear {
             NSApplication.shared.setActivationPolicy(.regular)
@@ -334,7 +345,7 @@ struct MacLeftSidebar: View {
         }
         .frame(width: 220)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(LMColor.sidebarRail)
+        .lmSidebarGlass()
         .overlay(alignment: .trailing) {
             Rectangle()
                 .fill(LMColor.hairline)

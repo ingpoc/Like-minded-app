@@ -22,7 +22,7 @@ esac
 USER_TOKEN="${LIKEMINDED_VALIDATION_USER:-validation-gurusharan}"
 USER_NAME="${LIKEMINDED_VALIDATION_NAME:-Gurusharan Gupta}"
 WINDOW_WIDTH="${LIKEMINDED_MAC_WINDOW_WIDTH:-1200}"
-WINDOW_HEIGHT="${LIKEMINDED_MAC_WINDOW_HEIGHT:-760}"
+WINDOW_HEIGHT="${LIKEMINDED_MAC_WINDOW_HEIGHT:-820}"
 
 if ! "$ROOT_DIR/script/run_validation_api.sh" --check; then
   echo "Start the validation API first: npm run dev:api:validation" >&2

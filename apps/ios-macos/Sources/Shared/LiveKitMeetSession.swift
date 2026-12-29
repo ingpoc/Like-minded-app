@@ -5,6 +5,7 @@ struct LiveKitMeetRemoteParticipant: Identifiable {
     let id: String
     let displayName: String
     let isMuted: Bool
+    let isSpeaking: Bool
     let videoTrack: VideoTrack?
 }
 
@@ -19,6 +20,7 @@ final class LiveKitMeetSession: NSObject, ObservableObject, RoomDelegate {
     @Published private(set) var connectionState: ConnectionState = .disconnected
     @Published private(set) var remoteParticipants: [LiveKitMeetRemoteParticipant] = []
     @Published private(set) var localVideoTrack: VideoTrack?
+    @Published private(set) var localIsSpeaking = false
     @Published var statusMessage = "Connecting"
     @Published var errorMessage: String?
 
@@ -157,6 +159,7 @@ final class LiveKitMeetSession: NSObject, ObservableObject, RoomDelegate {
         isConnected = room.connectionState == .connected || room.connectionState == .reconnecting
         isCameraEnabled = room.localParticipant.isCameraEnabled()
         localVideoTrack = isCameraEnabled ? room.localParticipant.firstCameraVideoTrack : nil
+        localIsSpeaking = room.localParticipant.isSpeaking
         remoteParticipants = room.remoteParticipants.values
             .map { participant in
                 let identity = participant.identity?.stringValue ?? "participant"
@@ -166,6 +169,7 @@ final class LiveKitMeetSession: NSObject, ObservableObject, RoomDelegate {
                     id: identity,
                     displayName: trimmedName.isEmpty ? identity : trimmedName,
                     isMuted: !participant.isMicrophoneEnabled(),
+                    isSpeaking: participant.isSpeaking,
                     videoTrack: cameraOn ? participant.firstCameraVideoTrack : nil
                 )
             }

@@ -123,7 +123,7 @@ Session routing may use only a screen-specific concept plate (with placement pla
 | Reset seed | `npm run reset:validation-data` |
 | macOS native proof (one screen) | `testing:ledger-run -- --platform macos --screen <id> --card-only` → canonical launch → bundled `@Computer` |
 | Stale screen list | `node script/ledger_stale_screens.js --platform ios\|macos` |
-| macOS validation window | Canonical launch defaults to 1200×760; resize only through the app's supported window controls |
+| macOS validation window | Canonical launch defaults to 1200×820, minimum 1120×800; resize only through the app's supported window controls |
 | Phase checklist | `npm run phase:preflight -- <N>` |
 | External gate | `npm run verify:external-preflight` |
 | Signed iOS export gate | `npm run verify:ios-release-candidate -- /absolute/path/to/export/Payload/Likeminded.app` |
@@ -280,7 +280,41 @@ Profile, Signals, Soulmate, and Settings captures are snapshot-only. Redesigned 
 - `soulmate-match/match-back-to-soulmate` must return to `Your mutual matches`. `soulmate-match/message` must preserve the selected match name and open `Open conversation with <same name>`; a generic Messages destination is insufficient.
 - `settings/settings-discovery-details` must show the saved-but-not-enforced disclaimer, select `Circles only`, `Circles and communities`, and `Mutual matches only`, set the inclusive age bounds to 18–80, save, and require authenticated API readback with `ageMin=18`, `ageMax=80`, and `visibility=matches_only` before stamping with `api-persist`.
 
-The responsive capture matrix for these five macOS surfaces is 1120×901, 1200×760, and 1440×900. Each size requires a live capture comparison; compile success or one-size capture does not establish responsive parity.
+The responsive capture matrix for these five macOS surfaces is 1120×800, 1200×820, and 1440×900. Each size requires a live capture comparison; compile success or one-size capture does not establish responsive parity.
+
+The 1120×800 content floor uses an 844 pt signed-in canvas and 75 pt total outer
+insets (48 pt on pinned screens). The P2 contract computes default-type budgets
+from frame sizes, spacing, compact-panel insets, 130% font line-height envelopes,
+and representative wrapped seed copy. These are source estimates, not native
+measurements. Collections are not window-size owners: the Communities grid,
+Members roster, Chats/Messages, Notifications and Circles lists scroll natively
+without a cue. Fixed panels use adjacent columns, narrower insets, or explicit
+page controls (Soulmate, Recap, community events, and privacy policy sections).
+Long user text and accessibility sizes retain overflow reachability.
+
+| Fixed surface | Estimated height at minimum (pt) |
+| --- | ---: |
+| Welcome, all providers expanded | 683 |
+| Meet | 678 |
+| Profile / with placement concern / Edit / Signals | 701 / 778 / 473 / 652 |
+| Settings Account / Privacy longest page / Notifications | 559 / 692 / 559 |
+| Settings Soulmate / Connected apps / Appearance / Language | 727 / 559 / 559 / 559 |
+| Settings Help / How it works | 725 / 618 |
+| Circle Detail / Community Detail tabs | 684 / 650 |
+| Soulmate overview / detail | 731 / 493 |
+| Create Event / Community | 755 / 456 |
+| Onboarding basics / interview / circle | 701 / 707 / 504 |
+| Recap / Call | 656 / 741 |
+
+Publisher acceptance: capture each fixed route and each listed pane at actual
+1120×800 content size, normal text and the longest seeded variant; verify bottom
+controls without scrolling, including expanded sign-in, privacy policy pages,
+the placement concern sheet, page navigation across all matches/events, active
+voice and typed completion, and call fallback. Verify AX1 and growing-list
+reachability separately. Confirm the actual display's visible frame can contain
+the window and the AppKit resize clamp, maximize and restore work. Do not
+stamp a native pass from the source budget alone.
+
 
 macOS visual capture resolves the canonical app by full path and PID. It must not fall back to the shared display name or bundle ID; identity or focus failures stop proof.
 
